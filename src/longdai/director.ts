@@ -3,7 +3,7 @@ import { FighterRenderState } from './heroes';
 import { PixelParticlePool } from './vfxEngine';
 
 export type PlayMode = 'cinema' | 'sandbox';
-export type HeroVisualStyle = 'chibi' | 'hero3d';
+export type HeroVisualStyle = 'master' | 'chibi' | 'hero3d';
 export type SandboxSkillId = 'dragons' | 'clash' | 'flurry' | 'beam' | 'chains' | 'rift';
 
 export interface DialogueCue {
@@ -69,7 +69,7 @@ function lerp(a: number, b: number, t: number): number {
  */
 export class LongDaiDirector {
   mode: PlayMode = 'cinema';
-  heroStyle: HeroVisualStyle = 'chibi';
+  heroStyle: HeroVisualStyle = 'master';
   showMirror = true;
   showBloom = true;
   slowMo = false;

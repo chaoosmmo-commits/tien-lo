@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thượng Cổ Long Đài — Lôi Long vs Bạch Long (100% Code · 3D→2D Pixel Art + Shader VFX)</title>
+  <title>Thượng Cổ Long Đài — Master Pixel 52px Siêu Chi Tiết + 3D→2D Rồng Sóng Sin</title>
 </head>
 <body>
   <div class="ld-app">
     <header class="ld-top">
       <div class="ld-brand">
-        <h1>THƯỢNG CỔ LONG ĐÀI — LÔI LONG vs BẠCH LONG (100% CODE · 3D → 2D PIXEL ART + MIRROR + HDR BLOOM)</h1>
-        <p>Tái dựng 100% toàn bộ 7 phân cảnh video + Nâng cấp chế độ Tự Chơi, Bấm Chiêu [1–6], Đẩy Chưởng [Space], và Đổi Nhân Vật 3D→Pixel trực tiếp!</p>
+        <h1>THƯỢNG CỔ LONG ĐÀI — NHÂN VẬT MASTER PIXEL 52PX SIÊU CHI TIẾT + 3D→2D RỒNG SÓNG SIN</h1>
+        <p>Nâng cấp trọn bộ nhân vật lên Master Pixel 52px (mắt chớp có sáng, vương miện sừng, tiên đái lượn số 8, giáp vai, pháp luân 2 tầng, tàn ảnh) + Soi cận 3× ngay bên dưới!</p>
       </div>
       <div class="ld-row">
         <a class="ld-btn link" href="./upgrade3d.html">← 3D 48 Khớp → Pixel</a>
@@ -22,11 +22,16 @@
     <section class="ld-stage-card">
       <div class="ld-bar">
         <div class="ld-row">
-          <button class="ld-btn gold active" id="ld-mode-cinema">🎬 Xem Phim 36s (100% Video)</button>
+          <button class="ld-btn gold active" id="ld-mode-cinema">🎬 Xem Phim 36s</button>
           <button class="ld-btn jade" id="ld-mode-sandbox">🎮 Tự Đánh &amp; Bấm Chiêu</button>
         </div>
         <div class="ld-row">
-          <button class="ld-btn active" id="ld-hero-style">Dáng: Chibi Video (32px)</button>
+          <span class="ld-lbl">Dáng nhân vật:</span>
+          <button class="ld-btn jade active" data-style="master">✨ Master Pixel 52px (MỚI)</button>
+          <button class="ld-btn" data-style="chibi">Chibi Video 32px (Cũ)</button>
+          <button class="ld-btn" data-style="hero3d">3D→Pixel</button>
+        </div>
+        <div class="ld-row">
           <button class="ld-btn active" id="ld-mirror">Sàn Gương: BẬT</button>
           <button class="ld-btn active" id="ld-bloom">HDR Bloom: BẬT</button>
           <button class="ld-btn" id="ld-slow">Quay Chậm 0.35×</button>
@@ -38,7 +43,7 @@
         <canvas id="ld-canvas" width="960" height="540"></canvas>
         <div class="ld-hud-top">
           <span class="ld-chip"><b id="ld-fps">60 FPS</b> · <b id="ld-beat">1/7 · SONG LONG GIÁNG THẾ</b></span>
-          <span class="ld-chip" id="ld-tech-chip">3D→2D SÓNG SIN · MIRROR · HDR BLOOM</span>
+          <span class="ld-chip" id="ld-tech-chip">MASTER PIXEL 52PX · RỒNG 3D→2D · SÀN GƯƠNG · BLOOM</span>
         </div>
         <div class="ld-hud-bot" id="ld-sandbox-hint" style="display:none">
           <span class="ld-hint">Phím <b>[A/D]</b> di chuyển · <b>[1–6]</b> tung tuyệt kỹ · Đang Đọ Chưởng hãy bấm <b>[SPACE]</b> liên tục để đẩy thắng Bạch Long!</span>
@@ -68,7 +73,7 @@
       <!-- SANDBOX 6-SKILL HOTBAR -->
       <div class="ld-bar ld-skill-bar">
         <div class="ld-row">
-          <span class="ld-lbl gold">Kích Hoạt Chiêu Tức Thì (Chế Độ Tự Chơi):</span>
+          <span class="ld-lbl gold">Kích Hoạt Chiêu Tức Thì (Tự Chơi):</span>
           <button class="ld-btn" data-skill="dragons">[1] Song Long Sóng Sin</button>
           <button class="ld-btn" data-skill="clash">[2] Đọ Binh Khí</button>
           <button class="ld-btn" data-skill="flurry">[3] Tử Quyền Liên Hoàn</button>
@@ -79,20 +84,29 @@
       </div>
     </section>
 
-    <!-- PROOF BREAKDOWN CARDS -->
-    <section class="ld-cards">
-      <article class="ld-card">
-        <h3>1. Song Long 3D → 2D Chạy Sóng Hình Sin Thật</h3>
-        <p>Hai con rồng 30 đốt 3D (đầu, sừng nhánh, râu, vây lưng, 4 vuốt, đuôi) chạy trực tiếp trên Three.js với sóng truyền <code>y = y0 + A·sin(ωt − k·i)</code> + lượn chiều sâu Z rồi chiếu thẳng xuống lưới pixel 480×180 — <b>0 sprite vẽ tay, 0 video AI!</b></p>
-      </article>
-      <article class="ld-card">
-        <h3>2. Sàn Gương Phản Chiếu + HDR Bloom Tắt/Bật Trực Tiếp</h3>
-        <p>Thử bấm tắt/bật 2 nút <b>Sàn Gương</b> và <b>HDR Bloom</b> ngay thanh trên cùng để thấy rõ "phép màu" nhân đôi độ điện ảnh bằng đúng ~40 dòng code lật ngược ảnh theo gợn sóng + phát sáng cộng dồn!</p>
-      </article>
-      <article class="ld-card">
-        <h3>3. Nâng Cấp Hơn Video: Đổi Dáng 3D→Pixel &amp; Tự Đọ Chưởng!</h3>
-        <p>Bấm nút <b>Dáng: Chibi Video ↔ Tiên Lộ 3D→Pixel</b> để thay ngay 2 nhân vật chibi 32px bằng nhân vật 3D→Pixel cao cấp hơn ngay giữa trận, hoặc vào <b>Tự Đánh</b> bấm <b>[4] + [Space]</b> tự đẩy thắng chưởng Bạch Long!</p>
-      </article>
+    <!-- LIVE 3x PIXEL LOUPE HERO DETAIL COMPARISON STRIP (OLD 32PX vs NEW 52PX MASTER + TIÊN LỘ HERO!) -->
+    <section class="ld-showcase-card" id="ld-showcase-card">
+      <div class="ld-bar">
+        <div class="ld-row">
+          <span class="ld-lbl gold">🔍 SOI CẬN 3× PIXEL · SO SÁNH CŨ 32PX ↔ MỚI 52PX MASTER (100% CODE):</span>
+        </div>
+        <div class="ld-row">
+          <span class="ld-lbl">Trạng thái:</span>
+          <button class="ld-btn active" data-pose="idle">Đứng Thở &amp; Chớp Mắt</button>
+          <button class="ld-btn" data-pose="dash">Lao Tới + Tàn Ảnh</button>
+          <button class="ld-btn" data-pose="flurry">Quyền Pháp</button>
+          <button class="ld-btn" data-pose="beam">Tụ Chưởng Gió Lớn</button>
+        </div>
+        <div class="ld-row">
+          <span class="ld-lbl">Vũ khí Tiên Lộ:</span>
+          <button class="ld-btn jade active" data-tlwpn="sword">Linh Kiếm</button>
+          <button class="ld-btn jade" data-tlwpn="bow">Thần Cung</button>
+          <button class="ld-btn jade" data-tlwpn="spear">Hỏa Long Thương</button>
+        </div>
+      </div>
+      <div class="ld-showcase-wrap">
+        <canvas id="ld-showcase-canvas" width="1140" height="270"></canvas>
+      </div>
     </section>
   </div>
   <script type="module" src="/src/longdai/main.ts"></script>

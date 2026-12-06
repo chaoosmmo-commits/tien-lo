@@ -1,6 +1,7 @@
 import { LongDaiDirector, SceneSnapshot } from './director';
 import { LongDai3DPixelizer } from './dragons3d';
 import { drawChibiFighter, drawFloatingWeapon } from './heroes';
+import { drawMasterFighter, drawMasterWeapon } from './masterHeroes';
 import {
   drawBeamStruggle,
   drawChainPrison,
@@ -115,53 +116,66 @@ export class LongDaiRenderer {
       drawSpaceRift(u, 175, 78, snap.riftOpen, snap.time);
     }
 
-    // D. Fighters: Chibi 32px (100% Video Style) OR Upgraded Tiên Lộ 3D->Pixel Heroes!
-    if (director.heroStyle === 'hero3d') {
+    // D. Fighters: ✨ Master Pixel 52px (NEW!) | Chibi 32px (Video) | 3D->Pixel!
+    const isMaster = director.heroStyle === 'master';
+    const vfxLift = isMaster ? 8 : 0;
+
+    if (director.heroStyle === 'master') {
+      drawMasterFighter(u, snap.loi, 'loi', snap.time, true);
+      drawMasterFighter(u, snap.bach, 'bach', snap.time, true);
+      if (snap.loi.weaponVisible && snap.loi.state !== 'hidden') {
+        drawMasterWeapon(u, snap.loi.x + snap.loi.weaponOffsetX * 1.25, snap.loi.y + snap.loi.weaponOffsetY - 8, snap.loi.weaponAngle, 'loi_halberd', snap.time);
+      }
+      if (snap.bach.weaponVisible && snap.bach.state !== 'hidden') {
+        drawMasterWeapon(u, snap.bach.x + snap.bach.weaponOffsetX * 1.25, snap.bach.y + snap.bach.weaponOffsetY - 8, snap.bach.weaponAngle, 'bach_sword', snap.time);
+      }
+    } else if (director.heroStyle === 'hero3d') {
       this.pixel3d.renderHeroes3D(
         { x: snap.loi.x, y: snap.loi.y, facing: snap.loi.facing, state: snap.loi.state, t: snap.time },
         { x: snap.bach.x, y: snap.bach.y, facing: snap.bach.facing, state: snap.bach.state, t: snap.time },
       );
       u.drawImage(this.pixel3d.heroCanvas, 0, 0);
+      drawFloatingWeapon(u, snap.loi, true, snap.time);
+      drawFloatingWeapon(u, snap.bach, false, snap.time);
     } else {
       drawChibiFighter(u, snap.loi, true, snap.time);
       drawChibiFighter(u, snap.bach, false, snap.time);
+      drawFloatingWeapon(u, snap.loi, true, snap.time);
+      drawFloatingWeapon(u, snap.bach, false, snap.time);
     }
-
-    // E. Floating Rotating Spirit Weapons
-    drawFloatingWeapon(u, snap.loi, true, snap.time);
-    drawFloatingWeapon(u, snap.bach, false, snap.time);
 
     // F. Weapon Clash Starburst
     if (snap.weaponClashProgress > 0 && snap.weaponClashProgress < 1) {
-      drawWeaponClash(u, snap.weaponClashX, snap.weaponClashY, snap.weaponClashProgress);
+      drawWeaponClash(u, snap.weaponClashX, snap.weaponClashY - vfxLift, snap.weaponClashProgress);
     }
 
     // G. Rapid Fist Barrage + Horizontal Speed-Lines
     if (snap.flurryIntensity > 0.01) {
-      drawFistFlurry(u, snap.flurryX, 158, W, snap.time, snap.flurryIntensity);
+      drawFistFlurry(u, snap.flurryX, 158 - vfxLift, W, snap.time, snap.flurryIntensity);
     }
 
     // H. Rotating Magic Seals + Crackling Pixel Lightning
     if (snap.magicSealsCharge > 0.01 && snap.beamIntensity < 0.5) {
-      drawMagicSeals(u, snap.loi.x, snap.bach.x, 158, snap.time, snap.magicSealsCharge);
+      drawMagicSeals(u, snap.loi.x, snap.bach.x, 158 - vfxLift, snap.time, snap.magicSealsCharge);
     }
 
     // I. EPIC BEAM STRUGGLE ('Tuyệt Kỹ Long Tộc')!
     if (snap.beamIntensity > 0.01) {
-      drawBeamStruggle(u, snap.loi.x, snap.bach.x, 156, snap.time, snap.beamBalance, snap.beamIntensity);
+      drawBeamStruggle(u, snap.loi.x, snap.bach.x, 156 - vfxLift, snap.time, snap.beamBalance, snap.beamIntensity);
     }
 
     // J. 4-Circle Interlocking Crimson 'X' Chain Prison
     if (snap.chainProgress > 0.01) {
-      drawChainPrison(u, snap.bach.x, 154, snap.chainProgress, snap.time);
+      drawChainPrison(u, snap.bach.x, 154 - vfxLift, snap.chainProgress, snap.time);
     }
 
     // K. Pixel Particles
     director.particles.draw(u);
 
-    // L. Dialogue Bubbles (drawn inside upperCanvas so they EVEN REFLECT IN THE MIRROR FLOOR like the video!!)
+    // L. Dialogue Bubbles (lifted cleanly above taller 52px sculpted crowns + reflected in mirror floor!)
+    const dlgLift = isMaster ? 22 : 0;
     for (const d of snap.dialogues) {
-      drawDialogueBubble(u, d.cx, d.y, d.text, d.reveal, d.style, snap.time);
+      drawDialogueBubble(u, d.cx, Math.max(12, d.y - dlgLift), d.text, d.reveal, d.style, snap.time);
     }
 
     u.restore();

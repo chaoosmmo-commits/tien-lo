@@ -1,8 +1,11 @@
 import '../longdai.css';
-import { CINEMA_DURATION, LongDaiDirector, SandboxSkillId } from './director';
+import { CINEMA_DURATION, HeroVisualStyle, LongDaiDirector, SandboxSkillId } from './director';
+import { drawChibiFighter, HeroAnimState } from './heroes';
+import { drawHeroShowcaseStrip, TienLoWeapon } from './masterHeroes';
 import { LongDaiRenderer } from './renderer';
 
 const canvas = document.getElementById('ld-canvas') as HTMLCanvasElement;
+const showcaseCanvas = document.getElementById('ld-showcase-canvas') as HTMLCanvasElement;
 const fpsEl = document.getElementById('ld-fps')!;
 const beatEl = document.getElementById('ld-beat')!;
 const techChipEl = document.getElementById('ld-tech-chip')!;
@@ -13,7 +16,6 @@ const timeEl = document.getElementById('ld-time')!;
 
 const btnCinema = document.getElementById('ld-mode-cinema')!;
 const btnSandbox = document.getElementById('ld-mode-sandbox')!;
-const btnHeroStyle = document.getElementById('ld-hero-style')!;
 const btnMirror = document.getElementById('ld-mirror')!;
 const btnBloom = document.getElementById('ld-bloom')!;
 const btnSlow = document.getElementById('ld-slow')!;
@@ -25,6 +27,8 @@ const director = new LongDaiDirector();
 const renderer = new LongDaiRenderer(canvas);
 
 let paused = false;
+let showcasePose: HeroAnimState = 'idle';
+let showcaseWeapon: TienLoWeapon = 'sword';
 
 function syncUI(): void {
   btnCinema.classList.toggle('active', director.mode === 'cinema');
@@ -32,8 +36,15 @@ function syncUI(): void {
   cinemaBarEl.style.display = director.mode === 'cinema' ? 'flex' : 'none';
   sandboxHintEl.style.display = director.mode === 'sandbox' ? 'flex' : 'none';
 
-  btnHeroStyle.textContent = director.heroStyle === 'chibi' ? 'Dáng: Chibi Video (32px)' : 'Dáng: Tiên Lộ 3D→Pixel!';
-  btnHeroStyle.classList.toggle('jade', director.heroStyle === 'hero3d');
+  document.querySelectorAll<HTMLButtonElement>('[data-style]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.style === director.heroStyle);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-pose]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.pose === showcasePose);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-tlwpn]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tlwpn === showcaseWeapon);
+  });
 
   btnMirror.textContent = `Sàn Gương: ${director.showMirror ? 'BẬT' : 'TẮT'}`;
   btnMirror.classList.toggle('active', director.showMirror);
@@ -48,8 +59,11 @@ function syncUI(): void {
   btnPlayPause.textContent = paused ? '▶ Tiếp Tục' : '⏸ Tạm Dừng';
   btnPushBeam.style.display = director.mode === 'sandbox' && director.activeSkill === 'beam' ? 'inline-block' : 'none';
 
+  const styleTag = director.heroStyle === 'master'
+    ? 'MASTER PIXEL 52PX'
+    : (director.heroStyle === 'chibi' ? 'CHIBI VIDEO 32PX' : '3D→2D PIXEL');
   techChipEl.textContent = [
-    director.heroStyle === 'chibi' ? 'CHIBI 32PX + RỒNG 3D→2D' : 'TOÀN BỘ 3D→2D PIXEL',
+    `${styleTag} + RỒNG 3D→2D`,
     director.showMirror ? 'SÀN GƯƠNG' : 'TẮT GƯƠNG',
     director.showBloom ? 'HDR BLOOM' : 'TẮT BLOOM',
   ].join(' · ');
@@ -59,50 +73,40 @@ function syncUI(): void {
   });
 }
 
-btnCinema.addEventListener('click', () => {
-  director.mode = 'cinema';
-  paused = false;
-  syncUI();
+btnCinema.addEventListener('click', () => { director.mode = 'cinema'; paused = false; syncUI(); });
+btnSandbox.addEventListener('click', () => { director.triggerSandboxSkill(director.activeSkill); paused = false; syncUI(); });
+btnMirror.addEventListener('click', () => { director.showMirror = !director.showMirror; syncUI(); });
+btnBloom.addEventListener('click', () => { director.showBloom = !director.showBloom; syncUI(); });
+btnSlow.addEventListener('click', () => { director.slowMo = !director.slowMo; syncUI(); });
+btnSfx.addEventListener('click', () => { director.audio.toggle(); syncUI(); });
+btnPlayPause.addEventListener('click', () => { paused = !paused; syncUI(); });
+btnPushBeam.addEventListener('click', () => { director.mashBeamPush(); });
+
+document.querySelectorAll<HTMLButtonElement>('[data-style]').forEach((b) => {
+  b.addEventListener('click', () => {
+    director.heroStyle = b.dataset.style as HeroVisualStyle;
+    syncUI();
+    renderStep(0.001);
+  });
 });
-btnSandbox.addEventListener('click', () => {
-  director.triggerSandboxSkill(director.activeSkill);
-  paused = false;
-  syncUI();
+document.querySelectorAll<HTMLButtonElement>('[data-pose]').forEach((b) => {
+  b.addEventListener('click', () => {
+    showcasePose = b.dataset.pose as HeroAnimState;
+    syncUI();
+    drawHeroShowcaseStrip(showcaseCanvas, director.totalTime, showcasePose, showcaseWeapon, drawChibiFighter);
+  });
 });
-btnHeroStyle.addEventListener('click', () => {
-  director.heroStyle = director.heroStyle === 'chibi' ? 'hero3d' : 'chibi';
-  syncUI();
-});
-btnMirror.addEventListener('click', () => {
-  director.showMirror = !director.showMirror;
-  syncUI();
-});
-btnBloom.addEventListener('click', () => {
-  director.showBloom = !director.showBloom;
-  syncUI();
-});
-btnSlow.addEventListener('click', () => {
-  director.slowMo = !director.slowMo;
-  syncUI();
-});
-btnSfx.addEventListener('click', () => {
-  director.audio.toggle();
-  syncUI();
-});
-btnPlayPause.addEventListener('click', () => {
-  paused = !paused;
-  syncUI();
-});
-btnPushBeam.addEventListener('click', () => {
-  director.mashBeamPush();
+document.querySelectorAll<HTMLButtonElement>('[data-tlwpn]').forEach((b) => {
+  b.addEventListener('click', () => {
+    showcaseWeapon = b.dataset.tlwpn as TienLoWeapon;
+    syncUI();
+    drawHeroShowcaseStrip(showcaseCanvas, director.totalTime, showcasePose, showcaseWeapon, drawChibiFighter);
+  });
 });
 
 scrubEl.addEventListener('input', () => {
   director.jumpToCinemaTime(Number(scrubEl.value));
-  const snap = director.step(0.001);
-  renderer.render(director, snap);
-  beatEl.textContent = snap.beatName;
-  timeEl.textContent = `${director.timelineT.toFixed(1).padStart(4, '0')}s / ${CINEMA_DURATION.toFixed(1)}s`;
+  renderStep(0.001);
 });
 
 document.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach((b) => {
@@ -122,12 +126,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-skill]').forEach((b) => {
 });
 
 const SKILL_KEYS: Record<string, SandboxSkillId> = {
-  '1': 'dragons',
-  '2': 'clash',
-  '3': 'flurry',
-  '4': 'beam',
-  '5': 'chains',
-  '6': 'rift',
+  '1': 'dragons', '2': 'clash', '3': 'flurry', '4': 'beam', '5': 'chains', '6': 'rift',
 };
 
 window.addEventListener('keydown', (e) => {
@@ -146,7 +145,8 @@ window.addEventListener('keydown', (e) => {
       syncUI();
     }
   } else if (k === 'q') {
-    director.heroStyle = director.heroStyle === 'chibi' ? 'hero3d' : 'chibi';
+    const order: HeroVisualStyle[] = ['master', 'chibi', 'hero3d'];
+    director.heroStyle = order[(order.indexOf(director.heroStyle) + 1) % order.length];
     syncUI();
   } else if (k === 'r') {
     director.showMirror = !director.showMirror;
@@ -164,6 +164,7 @@ window.addEventListener('keyup', (e) => {
 function renderStep(dt: number): void {
   const snap = director.step(dt);
   renderer.render(director, snap);
+  drawHeroShowcaseStrip(showcaseCanvas, director.totalTime, showcasePose, showcaseWeapon, drawChibiFighter);
   beatEl.textContent = snap.beatName;
   if (director.mode === 'cinema') {
     scrubEl.value = director.timelineT.toFixed(2);
@@ -176,6 +177,12 @@ function renderStep(dt: number): void {
   director,
   syncUI,
   setPaused: (v: boolean) => { paused = v; syncUI(); },
+  setShowcase: (pose: HeroAnimState, wpn: TienLoWeapon) => {
+    showcasePose = pose;
+    showcaseWeapon = wpn;
+    syncUI();
+    drawHeroShowcaseStrip(showcaseCanvas, director.totalTime, showcasePose, showcaseWeapon, drawChibiFighter);
+  },
   snapAtCinema: (sec: number) => {
     director.jumpToCinemaTime(Math.max(0, sec - 0.14));
     syncUI();
@@ -189,7 +196,6 @@ function renderStep(dt: number): void {
 };
 
 syncUI();
-// Render opening frame cleanly right away
 renderStep(0.016);
 
 let lastTs = performance.now();
