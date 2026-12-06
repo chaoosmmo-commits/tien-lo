@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiên Lộ — Demo 5 Cấp Độ Nhân Vật 100% Bằng Code (0 Ảnh Ngoài · 0 File 3D)</title>
+</head>
+<body>
+  <div class="c5-app">
+    <header class="c5-topbar">
+      <div class="c5-brand">
+        <h1>TIÊN LỘ — Đỉnh Cao Nhân Vật 100% Bằng Code (Đủ 5 Cấp Độ · 0 Ảnh AI · 0 File 3D)</h1>
+        <p>So sánh trực tiếp cả 5 cấp từ Code Pixel Art → Painterly Vector → Dead Cells 3D-to-Pixel GLSL → 3D Cel HD → Hybrid Trần Tối Đa (chạy đồng bộ 60 FPS)</p>
+      </div>
+      <div class="c5-row">
+        <button class="c5-btn active" data-layout="grid">So Sánh Cả 5 Cấp</button>
+        <button class="c5-btn jade" data-layout="focus">Phóng To 1 Cấp</button>
+        <button class="c5-btn active" id="c5-auto">Tự Đánh Liên Hoàn: BẬT</button>
+        <button class="c5-btn" id="c5-slow">Quay Chậm 0.3×</button>
+        <button class="c5-btn" id="c5-skel">Soi Khung Xương</button>
+        <button class="c5-btn" id="c5-day">Đêm Hang Ngọc</button>
+        <a class="c5-btn link" href="./index.html">← Về Rig 18 Khớp Ảnh</a>
+      </div>
+    </header>
+
+    <section class="c5-controls">
+      <div class="c5-ctrl-group">
+        <span class="c5-lbl">3 Hệ Vũ Khí:</span>
+        <button class="c5-btn active" data-wpn="sword">Kiếm Tu</button>
+        <button class="c5-btn jade" data-wpn="bow">Cung Tu</button>
+        <button class="c5-btn" data-wpn="spear">Giáo Tu</button>
+      </div>
+      <div class="c5-ctrl-group">
+        <span class="c5-lbl">4 Bộ Giáp (100% Code):</span>
+        <button class="c5-btn active" data-outfit="mortal">Phàm Nhân</button>
+        <button class="c5-btn" data-outfit="qingyun">Thanh Vân</button>
+        <button class="c5-btn" data-outfit="flame">Xích Viêm</button>
+        <button class="c5-btn" data-outfit="shadow">U Minh</button>
+      </div>
+      <div class="c5-ctrl-group">
+        <span class="c5-lbl">Biên Đạo Võ Thuật:</span>
+        <button class="c5-btn" data-move="idle">Đứng Thở</button>
+        <button class="c5-btn" data-move="run">Chạy</button>
+        <button class="c5-btn" data-move="attack1">Đòn 1</button>
+        <button class="c5-btn" data-move="attack2">Đòn 2</button>
+        <button class="c5-btn jade" data-move="attack3">Chốt Hạ [3]</button>
+        <button class="c5-btn" data-move="skill">Tuyệt Kỹ [E]</button>
+        <button class="c5-btn" data-move="dodge">Lăn 360°</button>
+        <button class="c5-btn" data-move="parry">Phản Đòn</button>
+        <button class="c5-btn" data-move="jump">Nhảy Lộn</button>
+      </div>
+      <div class="c5-ctrl-group c5-slider-box">
+        <span class="c5-lbl">Thanh Trượt Cấp 5 (Pixel ↔ Ink HD): <b id="c5-morph-val">45%</b></span>
+        <input id="c5-morph" type="range" min="0" max="100" value="45" />
+        <button class="c5-btn" id="c5-cam-reset">Đặt Lại Góc 3D</button>
+        <span class="c5-chip"><b id="c5-fps">60 FPS</b> · <b id="c5-phase">KATA</b></span>
+      </div>
+    </section>
+
+    <!-- MODE 1: ALL 5 LEVELS RUNNING SIMULTANEOUSLY SIDE-BY-SIDE -->
+    <section id="c5-grid-view" class="c5-grid-view">
+      <div class="c5-grid-row r2">
+        <article class="c5-card" data-card="1">
+          <div class="c5-card-head">
+            <div><strong>Cấp 1 · Code Pixel Art + Rim-Light</strong><span>Katana ZERO · 160×210 + 1px Outline</span></div>
+            <button class="c5-mini" data-zoom="1">Phóng To</button>
+          </div>
+          <canvas id="cv-t1" width="540" height="270"></canvas>
+          <div class="c5-card-foot"><b>Mạnh:</b> ~30 KB, 60 FPS mọi máy · <b>Giới hạn:</b> 2D phẳng, zoom sát hơi hình học</div>
+        </article>
+        <article class="c5-card" data-card="2">
+          <div class="c5-card-head">
+            <div><strong>Cấp 2 · HD-2D Painterly Vector + Uốn Lụa</strong><span>Nine Sols · Hollow Knight · Sắc Nét 4K</span></div>
+            <button class="c5-mini" data-zoom="2">Phóng To</button>
+          </div>
+          <canvas id="cv-t2" width="540" height="270"></canvas>
+          <div class="c5-card-foot"><b>Mạnh:</b> 0 hở khớp, mặt chớp mắt/cau mày · <b>Giới hạn:</b> 2D hoạt hình, không xoay 3D</div>
+        </article>
+      </div>
+      <div class="c5-grid-row r3">
+        <article class="c5-card" data-card="3">
+          <div class="c5-card-head">
+            <div><strong>Cấp 3 · Dead Cells (3D → Pixel GLSL)</strong><span>26 Khớp 3D · Sobel Depth Outline 1px</span></div>
+            <button class="c5-mini" data-zoom="3">Phóng To</button>
+          </div>
+          <canvas id="cv-t3" width="440" height="270"></canvas>
+          <div class="c5-card-foot"><b>Mạnh:</b> Xoay vai/hông 360° thật! · <b>Giới hạn:</b> Mặt 3D tối giản kiểu Dead Cells</div>
+        </article>
+        <article class="c5-card" data-card="4">
+          <div class="c5-card-head">
+            <div><strong>Cấp 4 · Stylized 3D Cel Full HD</strong><span>Hades · Tunic · Cloth Verlet 3D</span></div>
+            <button class="c5-mini" data-zoom="4">Phóng To</button>
+          </div>
+          <canvas id="cv-t4" width="440" height="270"></canvas>
+          <div class="c5-card-foot"><b>Mạnh:</b> Xoay camera 360°, áo choàng 3D thật · <b>Giới hạn:</b> Khối cách điệu (không ZBrush)</div>
+        </article>
+        <article class="c5-card highlight" data-card="5">
+          <div class="c5-card-head">
+            <div><strong>Cấp 5 · TRẦN TỐI ĐA Hybrid 2.5D</strong><span>3D + Face HD + Morph Pixel↔Ink</span></div>
+            <button class="c5-mini gold" data-zoom="5">Phóng To</button>
+          </div>
+          <canvas id="cv-t5" width="440" height="270"></canvas>
+          <div class="c5-card-foot"><b>Mạnh:</b> Mặt Anime sống + 3D + Morph mượt · <b>Trần:</b> Cực hạn của 100% thuần Code!</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MODE 2: FULL-SIZE FOCUS STAGE (1 TIER AT 900x520 + 360° ORBIT + HONEST VERDICT) -->
+    <section id="c5-focus-view" class="c5-focus-view hidden">
+      <div class="c5-focus-main">
+        <div class="c5-tier-tabs">
+          <button class="c5-tab" data-focus-tier="1">Cấp 1 · Code Pixel</button>
+          <button class="c5-tab" data-focus-tier="2">Cấp 2 · Ink Vector</button>
+          <button class="c5-tab" data-focus-tier="3">Cấp 3 · Dead Cells 3D</button>
+          <button class="c5-tab" data-focus-tier="4">Cấp 4 · 3D Cel HD</button>
+          <button class="c5-tab active" data-focus-tier="5">Cấp 5 · Hybrid Trần</button>
+        </div>
+        <div class="c5-stage-box">
+          <canvas id="cv-focus" width="900" height="500"></canvas>
+          <div class="c5-stage-hint" id="c5-orbit-hint">Kéo chuột trực tiếp trên sân khấu để xoay camera 360° quanh nhân vật 3D 100% code!</div>
+        </div>
+      </div>
+      <aside class="c5-verdict" id="c5-verdict-box"></aside>
+    </section>
+  </div>
+  <script type="module" src="/src/code5/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+:root {
+  --bg: #050811;
+  --card: #0c1324;
+  --card2: #121c34;
+  --border: #223150;
+  --fg: #eef2ff;
+  --muted: #94a3b8;
+  --gold: #eab308;
+  --gold-hi: #fde047;
+  --jade: #14b8a6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+.c5-app {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 10px 14px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.c5-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #0d162b 0%, #152240 100%);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.c5-brand h1 { font-size: 16px; color: var(--gold-hi); }
+.c5-brand p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.c5-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.c5-btn {
+  padding: 5.5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--fg);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.12s, background 0.12s;
+}
+.c5-btn:hover { border-color: var(--gold); color: var(--gold-hi); }
+.c5-btn.active { background: var(--gold); color: #111827; border-color: var(--gold); }
+.c5-btn.jade { border-color: var(--jade); color: #99f6e4; }
+.c5-btn.jade.active, .c5-btn.jade:hover { background: var(--jade); color: #042f2e; }
+.c5-btn.link { border-color: #38bdf8; color: #bae6fd; }
+
+.c5-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 9px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.c5-ctrl-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.c5-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+.c5-lbl b { color: var(--gold-hi); }
+.c5-slider-box { margin-left: auto; gap: 8px; }
+.c5-slider-box input[type='range'] { width: 120px; accent-color: var(--jade); cursor: pointer; }
+.c5-chip {
+  background: #070d1c;
+  border: 1px solid #2b3c60;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+.c5-chip b { color: var(--gold-hi); }
+
+.hidden { display: none !important; }
+
+/* Grid View: All 5 Tiers Side-by-Side */
+.c5-grid-view { display: flex; flex-direction: column; gap: 10px; }
+.c5-grid-row { display: grid; gap: 10px; }
+.c5-grid-row.r2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.c5-grid-row.r3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 960px) {
+  .c5-grid-row.r2, .c5-grid-row.r3 { grid-template-columns: 1fr; }
+}
+.c5-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.c5-card.highlight { border-color: rgba(234, 179, 8, 0.72); }
+.c5-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #10192e;
+  border-bottom: 1px solid var(--border);
+}
+.c5-card-head strong { display: block; font-size: 12.5px; color: #f8fafc; }
+.c5-card.highlight .c5-card-head strong { color: var(--gold-hi); }
+.c5-card-head span { font-size: 10.5px; color: #2dd4bf; }
+.c5-mini {
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #172440;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.c5-mini:hover { border-color: var(--gold); color: var(--gold-hi); }
+.c5-mini.gold { background: var(--gold); color: #111827; border-color: var(--gold); }
+.c5-card canvas {
+  width: 100%;
+  height: 270px;
+  display: block;
+  background: #060a14;
+  cursor: grab;
+}
+.c5-card canvas:active { cursor: grabbing; }
+.c5-card-foot {
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  background: #0a1020;
+  border-top: 1px solid var(--border);
+}
+.c5-card-foot b { color: #e2e8f0; }
+
+/* Focus Mode */
+.c5-focus-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.75fr);
+  gap: 11px;
+  align-items: start;
+}
+@media (max-width: 980px) { .c5-focus-view { grid-template-columns: 1fr; } }
+.c5-focus-main {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.c5-tier-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+}
+.c5-tab {
+  padding: 9px 6px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: #0b1222;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.c5-tab.active { color: var(--gold-hi); background: #14203b; border-bottom-color: var(--gold); }
+.c5-stage-box { position: relative; background: #060a14; }
+#cv-focus {
+  width: 100%;
+  height: 500px;
+  display: block;
+  cursor: grab;
+}
+#cv-focus:active { cursor: grabbing; }
+.c5-stage-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  background: rgba(7, 11, 20, 0.86);
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  color: #99f6e4;
+  pointer-events: none;
+}
+
+.c5-verdict {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.c5-verdict h2 { font-size: 15px; color: var(--gold-hi); }
+.c5-vbadge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2dd4bf;
+  background: rgba(20, 184, 166, 0.14);
+  border: 1px solid rgba(20, 184, 166, 0.4);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.c5-vsec {
+  background: #0f172b;
+  border: 1px solid #1e2d4a;
+  border-radius: 9px;
+  padding: 9px 10px;
+}
+.c5-vsec h4 { font-size: 11.5px; color: #fde047; margin-bottom: 4px; }
+.c5-vsec.warn h4 { color: #fb7185; }
+.c5-vsec.jade h4 { color: #2dd4bf; }
+.c5-vsec p { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
