@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiên Lộ — So Sánh Chuẩn Studio: Đề Xuất 1 (3D .GLB 67 Xương → Pixel) vs Đề Xuất 2 (2D Spine 36 Khớp Mesh-Deform)</title>
+</head>
+<body>
+  <div class="p-app">
+    <header class="p-top">
+      <div class="p-brand">
+        <h1>TIÊN LỘ STUDIO — ĐỀ XUẤT 1 (3D .GLB 67 XƯƠNG → PIXEL DEAD CELLS) vs ĐỀ XUẤT 2 (2D SPINE 36 KHỚP MESH-DEFORM)</h1>
+        <p>Hai giải pháp chuẩn ngành game thật sự (KHÔNG vẽ hình hộp code): nạp model .GLB 67 xương thật kéo thả được &amp; lắp 15 ảnh minh họa tách lớp lên lưới tam giác Spine Pro uốn dẻo!</p>
+      </div>
+      <div class="p-row">
+        <a class="p-btn link" href="./longdai.html">← Thượng Cổ Long Đài</a>
+        <a class="p-btn link" href="./upgrade3d.html">← 3D 48 Khớp Code</a>
+      </div>
+    </header>
+
+    <!-- GLOBAL SYNCED COMBAT & LAYOUT CONTROLS -->
+    <section class="p-global-bar">
+      <div class="p-row">
+        <span class="p-lbl gold">Chế độ xem:</span>
+        <button class="p-btn gold active" data-layout="both">⚖️ So Sánh Song Song (1 vs 2)</button>
+        <button class="p-btn" data-layout="p1">🥇 Phóng To Đề Xuất 1 (3D .GLB)</button>
+        <button class="p-btn jade" data-layout="p2">🥈 Phóng To Đề Xuất 2 (2D Spine Mesh)</button>
+      </div>
+      <div class="p-row">
+        <span class="p-lbl gold">Đồng bộ đòn võ (Cả 2 bên):</span>
+        <button class="p-btn" data-act="idle">Đứng Thở</button>
+        <button class="p-btn" data-act="run">Chạy Mocap</button>
+        <button class="p-btn active" data-act="sword">Kiếm Liên Kích</button>
+        <button class="p-btn jade" data-act="bow">Cung Kéo Dây</button>
+        <button class="p-btn" data-act="spear">Thương Xung Kích</button>
+        <button class="p-btn gold" data-act="beam">Tụ Chưởng Beam</button>
+        <button class="p-btn" id="p-slow">Quay Chậm 0.35×</button>
+      </div>
+    </section>
+
+    <!-- DUAL STUDIO PANELS -->
+    <main class="p-grid" id="p-grid">
+      <!-- PROPOSAL 1: REAL 67-BONE .GLB -> DEAD CELLS PIXEL ART -->
+      <section class="p-card" id="card-p1">
+        <div class="p-card-head">
+          <div>
+            <h2>🥇 ĐỀ XUẤT 1 · MODEL 3D .GLB THẬT (67 XƯƠNG MIXAMO) → PIXEL ART DEAD CELLS</h2>
+            <p id="p1-meta">Đang nạp model 3D .glb 67 xương thật...</p>
+          </div>
+          <label class="p-btn gold p-upload">
+            📂 Nạp File .GLB Của Bạn
+            <input id="p1-file" type="file" accept=".glb,.gltf" hidden />
+          </label>
+        </div>
+
+        <div class="p-subbar">
+          <div class="p-row">
+            <span class="p-lbl">Model 3D:</span>
+            <button class="p-btn active" data-glb="xbot">Xbot (67 Xương + Giáp Tiên)</button>
+            <button class="p-btn" data-glb="soldier">Soldier (49 Xương Chiến Binh)</button>
+          </div>
+          <div class="p-row">
+            <span class="p-lbl">Kênh:</span>
+            <button class="p-btn gold active" data-ch="split">Chia Đôi 3D ↔ Pixel</button>
+            <button class="p-btn jade" data-ch="pixel">100% Pixel</button>
+            <button class="p-btn" data-ch="hd">Full 3D HD</button>
+            <button class="p-btn" data-ch="normal">Normal Map 3D</button>
+          </div>
+        </div>
+
+        <div class="p-stage-wrap" id="p1-dropzone">
+          <canvas id="p1-canvas" width="640" height="440"></canvas>
+          <div class="p-hud-top">
+            <span class="p-chip"><b id="p1-fps">60 FPS</b> · <b id="p1-bones">67 XƯƠNG THẬT</b></span>
+            <span class="p-chip" id="p1-ch-tag">CHIA ĐÔI 3D 67 XƯƠNG ↔ DEAD CELLS 128PX</span>
+          </div>
+          <div class="p-hud-bot">
+            <span class="p-hint">Kéo chuột xoay 360° · Kéo thả bất kỳ file .GLB từ Tripo3D / Meshy / VRoid / Mixamo vào đây!</span>
+          </div>
+        </div>
+
+        <div class="p-subbar">
+          <div class="p-row">
+            <button class="p-btn" id="p1-skel">Soi 67 Xương Mixamo</button>
+            <button class="p-btn active" id="p1-gear">Trang Bị Tiên Hiệp: BẬT</button>
+            <button class="p-btn" id="p1-hat">Đội Nón Lá</button>
+            <button class="p-btn" data-p1px="96">96px</button>
+            <button class="p-btn active" data-p1px="128">128px</button>
+            <button class="p-btn" data-p1px="164">164px</button>
+          </div>
+          <div class="p-row">
+            <span class="p-lbl">Gạt:</span>
+            <input id="p1-split" type="range" min="5" max="95" value="50" />
+            <button class="p-btn jade" id="p1-bake">📸 Bake 8F PNG</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROPOSAL 2: TRUE 36-BONE ILLUSTRATED SPINE-PRO MESH-DEFORM RIG -->
+      <section class="p-card" id="card-p2">
+        <div class="p-card-head">
+          <div>
+            <h2>🥈 ĐỀ XUẤT 2 · 2D SPINE-PRO 36 KHỚP + LƯỚI MESH DEFORM (15 ẢNH MINH HỌA TÁCH LỚP)</h2>
+            <p>15 bộ phận minh họa tách lớp độ nét cao (0 hình hộp code!) · Lưới tam giác uốn dẻo Thân, Tóc, Áo Choàng, Tà Áo + 2-Bone IK!</p>
+          </div>
+        </div>
+
+        <div class="p-subbar">
+          <div class="p-row">
+            <span class="p-lbl">Xuất hình:</span>
+            <button class="p-btn jade active" data-p2mode="hd2d">✨ HD-2D Minh Họa (Ender Lilies)</button>
+            <button class="p-btn gold" data-p2mode="pixel">Đẩy Về Pixel Art (152px)</button>
+          </div>
+          <div class="p-row">
+            <button class="p-btn" id="p2-skel">Soi 36 Khớp Xương</button>
+            <button class="p-btn" id="p2-wire">Soi Lưới Mesh Tam Giác</button>
+          </div>
+        </div>
+
+        <div class="p-stage-wrap">
+          <canvas id="p2-canvas" width="640" height="440"></canvas>
+          <div class="p-hud-top">
+            <span class="p-chip"><b id="p2-fps">60 FPS</b> · <b>36 KHỚP + 224 TAM GIÁC MESH</b></span>
+            <span class="p-chip" id="p2-mode-tag">HD-2D MINH HỌA · SÀN GƯƠNG · BLOOM</span>
+          </div>
+          <div class="p-hud-bot">
+            <span class="p-hint">Bật <b>Soi Lưới Mesh Tam Giác</b> để thấy thân áo, tóc dài, áo choàng &amp; tà áo uốn cong dẻo thật chứ không cắt cứng!</span>
+          </div>
+        </div>
+
+        <div class="p-subbar">
+          <div class="p-row">
+            <span class="p-lbl gold">Đổi Trang Bị Minh Họa (Ảnh Tách Lớp):</span>
+            <button class="p-btn" id="p2-hat">Nón Lá U Minh</button>
+            <button class="p-btn active" id="p2-pauldron">Giáp Vai Rồng Đỏ: BẬT</button>
+            <button class="p-btn active" id="p2-gourd">Hồ Lô Linh Tửu: BẬT</button>
+            <button class="p-btn active" id="p2-mirror">Sàn Gương: BẬT</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BAKED 8-FRAME SPRITE SHEET + NORMAL MAP PREVIEW FROM PROPOSAL 1 .GLB -->
+    <section class="p-bake-panel" id="p-bake-panel">
+      <div class="p-bake-head">
+        <div>
+          <h3>📸 SPRITE SHEET 8 FRAME + NORMAL MAP 3D BAKE TRỰC TIẾP TỪ MODEL .GLB 67 XƯƠNG (ĐỀ XUẤT 1)</h3>
+          <p>Đổi Model / Đòn Võ / Độ Phân Giải Pixel ở Đề Xuất 1 rồi bấm <b>📸 Bake 8F PNG</b> để xuất liền bộ Sprite Sheet Pixel + Normal Map 3D thật!</p>
+        </div>
+        <button class="p-btn jade" id="p1-download">⬇ Tải Sprite Sheet PNG</button>
+      </div>
+      <div class="p-sheets">
+        <div class="p-sheet-box">
+          <span>1. Kênh Màu Pixel Art (Diffuse · 8 Frame @ 128×128 · 1px Ink Outline)</span>
+          <canvas id="p1-bake-diff" width="1024" height="128"></canvas>
+        </div>
+        <div class="p-sheet-box">
+          <span>2. Kênh Pháp Tuyến 3D (Normal Map · 8 Frame @ 128×128 — chiếu đèn động Mức 2!)</span>
+          <canvas id="p1-bake-norm" width="1024" height="128"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="/src/pro2d3d/main.ts"></script>
+</body>
+</html>

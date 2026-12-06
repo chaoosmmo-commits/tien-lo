@@ -13,6 +13,7 @@ export default defineConfig({
         code5: resolve(__dirname, 'code5.html'),
         upgrade3d: resolve(__dirname, 'upgrade3d.html'),
         longdai: resolve(__dirname, 'longdai.html'),
+        pro2d3d: resolve(__dirname, 'pro2d3d.html'),
       },
     },
   },
