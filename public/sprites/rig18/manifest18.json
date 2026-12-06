@@ -1,0 +1,543 @@
+{
+  "canvas": {
+    "w": 224,
+    "h": 300,
+    "footY": 284,
+    "centerX": 111
+  },
+  "joints": {
+    "pelvis": [
+      111,
+      132
+    ],
+    "waist": [
+      111,
+      118
+    ],
+    "neck": [
+      108,
+      66
+    ],
+    "shoulderF": [
+      89,
+      80
+    ],
+    "elbowF": [
+      84,
+      117
+    ],
+    "wristF": [
+      88,
+      155
+    ],
+    "shoulderB": [
+      128,
+      84
+    ],
+    "elbowB": [
+      138,
+      114
+    ],
+    "wristB": [
+      160,
+      124
+    ],
+    "hipF": [
+      100,
+      154
+    ],
+    "kneeF": [
+      96,
+      212
+    ],
+    "ankleF": [
+      95,
+      265
+    ],
+    "hipB": [
+      121,
+      154
+    ],
+    "kneeB": [
+      124,
+      210
+    ],
+    "ankleB": [
+      125,
+      260
+    ],
+    "gourd": [
+      99,
+      120
+    ],
+    "eyeLeft": [
+      112,
+      44
+    ],
+    "eyeRight": [
+      122,
+      44
+    ],
+    "mark": [
+      118,
+      39
+    ]
+  },
+  "head": {
+    "base": {
+      "file": "head_base.png",
+      "w": 39,
+      "h": 46,
+      "ox": 15,
+      "oy": 41
+    }
+  },
+  "hats": {
+    "mortal": {
+      "file": "hat_mortal.png",
+      "w": 36,
+      "h": 30,
+      "ox": 19,
+      "oy": 32
+    },
+    "qingyun": {
+      "file": "hat_qingyun.png",
+      "w": 31,
+      "h": 17,
+      "ox": 16,
+      "oy": 53
+    },
+    "flame": {
+      "file": "hat_flame.png",
+      "w": 34,
+      "h": 19,
+      "ox": 19,
+      "oy": 57
+    },
+    "shadow": {
+      "file": "hat_shadow.png",
+      "w": 73,
+      "h": 31,
+      "ox": 31,
+      "oy": 47
+    }
+  },
+  "tops": {
+    "mortal": {
+      "chest": {
+        "file": "top_mortal_chest.png",
+        "w": 48,
+        "h": 66,
+        "ox": 26,
+        "oy": 58
+      },
+      "pelvis": {
+        "file": "top_mortal_pelvis.png",
+        "w": 60,
+        "h": 52,
+        "ox": 26,
+        "oy": 17
+      },
+      "upperArmF": {
+        "file": "top_mortal_uarmF.png",
+        "w": 28,
+        "h": 57,
+        "ox": 20,
+        "oy": 12
+      },
+      "forearmF": {
+        "file": "top_mortal_farmF.png",
+        "w": 28,
+        "h": 66,
+        "ox": 15,
+        "oy": 6
+      },
+      "upperArmB": {
+        "file": "top_mortal_uarmB.png",
+        "w": 24,
+        "h": 52,
+        "ox": 7,
+        "oy": 10
+      },
+      "forearmB": {
+        "file": "top_mortal_farmB.png",
+        "w": 41,
+        "h": 64,
+        "ox": 5,
+        "oy": 39
+      },
+      "gourd": {
+        "file": "top_mortal_gourd.png",
+        "w": 19,
+        "h": 33,
+        "ox": 14,
+        "oy": 2
+      }
+    },
+    "qingyun": {
+      "chest": {
+        "file": "top_qingyun_chest.png",
+        "w": 47,
+        "h": 66,
+        "ox": 22,
+        "oy": 58
+      },
+      "pelvis": {
+        "file": "top_qingyun_pelvis.png",
+        "w": 53,
+        "h": 40,
+        "ox": 22,
+        "oy": 17
+      },
+      "upperArmF": {
+        "file": "top_qingyun_uarmF.png",
+        "w": 31,
+        "h": 57,
+        "ox": 23,
+        "oy": 12
+      },
+      "forearmF": {
+        "file": "top_qingyun_farmF.png",
+        "w": 44,
+        "h": 66,
+        "ox": 29,
+        "oy": 6
+      },
+      "upperArmB": {
+        "file": "top_qingyun_uarmB.png",
+        "w": 24,
+        "h": 52,
+        "ox": 7,
+        "oy": 10
+      },
+      "forearmB": {
+        "file": "top_qingyun_farmB.png",
+        "w": 41,
+        "h": 95,
+        "ox": 5,
+        "oy": 40
+      },
+      "gourd": null
+    },
+    "flame": {
+      "chest": {
+        "file": "top_flame_chest.png",
+        "w": 60,
+        "h": 66,
+        "ox": 31,
+        "oy": 58
+      },
+      "pelvis": {
+        "file": "top_flame_pelvis.png",
+        "w": 56,
+        "h": 60,
+        "ox": 22,
+        "oy": 17
+      },
+      "upperArmF": {
+        "file": "top_flame_uarmF.png",
+        "w": 33,
+        "h": 57,
+        "ox": 22,
+        "oy": 12
+      },
+      "forearmF": {
+        "file": "top_flame_farmF.png",
+        "w": 29,
+        "h": 66,
+        "ox": 15,
+        "oy": 6
+      },
+      "upperArmB": {
+        "file": "top_flame_uarmB.png",
+        "w": 24,
+        "h": 52,
+        "ox": 7,
+        "oy": 10
+      },
+      "forearmB": {
+        "file": "top_flame_farmB.png",
+        "w": 41,
+        "h": 65,
+        "ox": 5,
+        "oy": 40
+      },
+      "gourd": null
+    },
+    "shadow": {
+      "chest": {
+        "file": "top_shadow_chest.png",
+        "w": 47,
+        "h": 66,
+        "ox": 23,
+        "oy": 58
+      },
+      "pelvis": {
+        "file": "top_shadow_pelvis.png",
+        "w": 55,
+        "h": 52,
+        "ox": 23,
+        "oy": 17
+      },
+      "upperArmF": {
+        "file": "top_shadow_uarmF.png",
+        "w": 26,
+        "h": 57,
+        "ox": 18,
+        "oy": 12
+      },
+      "forearmF": {
+        "file": "top_shadow_farmF.png",
+        "w": 27,
+        "h": 66,
+        "ox": 13,
+        "oy": 6
+      },
+      "upperArmB": {
+        "file": "top_shadow_uarmB.png",
+        "w": 24,
+        "h": 52,
+        "ox": 7,
+        "oy": 10
+      },
+      "forearmB": {
+        "file": "top_shadow_farmB.png",
+        "w": 41,
+        "h": 65,
+        "ox": 5,
+        "oy": 40
+      },
+      "gourd": null
+    }
+  },
+  "bottoms": {
+    "mortal": {
+      "thighF": {
+        "file": "bot_mortal_thighF.png",
+        "w": 35,
+        "h": 76,
+        "ox": 22,
+        "oy": 8
+      },
+      "shinF": {
+        "file": "bot_mortal_shinF.png",
+        "w": 35,
+        "h": 67,
+        "ox": 18,
+        "oy": 8
+      },
+      "footF": {
+        "file": "bot_mortal_footF.png",
+        "w": 23,
+        "h": 23,
+        "ox": 16,
+        "oy": 4
+      },
+      "thighB": {
+        "file": "bot_mortal_thighB.png",
+        "w": 31,
+        "h": 74,
+        "ox": 9,
+        "oy": 8
+      },
+      "shinB": {
+        "file": "bot_mortal_shinB.png",
+        "w": 31,
+        "h": 64,
+        "ox": 12,
+        "oy": 8
+      },
+      "footB": {
+        "file": "bot_mortal_footB.png",
+        "w": 35,
+        "h": 22,
+        "ox": 9,
+        "oy": 5
+      }
+    },
+    "qingyun": {
+      "thighF": {
+        "file": "bot_qingyun_thighF.png",
+        "w": 57,
+        "h": 76,
+        "ox": 45,
+        "oy": 8
+      },
+      "shinF": {
+        "file": "bot_qingyun_shinF.png",
+        "w": 58,
+        "h": 67,
+        "ox": 42,
+        "oy": 8
+      },
+      "footF": {
+        "file": "bot_qingyun_footF.png",
+        "w": 19,
+        "h": 23,
+        "ox": 15,
+        "oy": 4
+      },
+      "thighB": {
+        "file": "bot_qingyun_thighB.png",
+        "w": 44,
+        "h": 74,
+        "ox": 10,
+        "oy": 8
+      },
+      "shinB": {
+        "file": "bot_qingyun_shinB.png",
+        "w": 41,
+        "h": 64,
+        "ox": 13,
+        "oy": 8
+      },
+      "footB": {
+        "file": "bot_qingyun_footB.png",
+        "w": 34,
+        "h": 22,
+        "ox": 8,
+        "oy": 5
+      }
+    },
+    "flame": {
+      "thighF": {
+        "file": "bot_flame_thighF.png",
+        "w": 37,
+        "h": 74,
+        "ox": 24,
+        "oy": 6
+      },
+      "shinF": {
+        "file": "bot_flame_shinF.png",
+        "w": 29,
+        "h": 67,
+        "ox": 15,
+        "oy": 8
+      },
+      "footF": {
+        "file": "bot_flame_footF.png",
+        "w": 20,
+        "h": 24,
+        "ox": 15,
+        "oy": 5
+      },
+      "thighB": {
+        "file": "bot_flame_thighB.png",
+        "w": 35,
+        "h": 60,
+        "ox": 9,
+        "oy": -6
+      },
+      "shinB": {
+        "file": "bot_flame_shinB.png",
+        "w": 28,
+        "h": 64,
+        "ox": 11,
+        "oy": 8
+      },
+      "footB": {
+        "file": "bot_flame_footB.png",
+        "w": 35,
+        "h": 22,
+        "ox": 9,
+        "oy": 5
+      }
+    },
+    "shadow": {
+      "thighF": {
+        "file": "bot_shadow_thighF.png",
+        "w": 35,
+        "h": 76,
+        "ox": 22,
+        "oy": 8
+      },
+      "shinF": {
+        "file": "bot_shadow_shinF.png",
+        "w": 35,
+        "h": 67,
+        "ox": 18,
+        "oy": 8
+      },
+      "footF": {
+        "file": "bot_shadow_footF.png",
+        "w": 21,
+        "h": 23,
+        "ox": 15,
+        "oy": 4
+      },
+      "thighB": {
+        "file": "bot_shadow_thighB.png",
+        "w": 32,
+        "h": 74,
+        "ox": 9,
+        "oy": 8
+      },
+      "shinB": {
+        "file": "bot_shadow_shinB.png",
+        "w": 29,
+        "h": 64,
+        "ox": 12,
+        "oy": 8
+      },
+      "footB": {
+        "file": "bot_shadow_footB.png",
+        "w": 35,
+        "h": 22,
+        "ox": 9,
+        "oy": 5
+      }
+    }
+  },
+  "weapons": {
+    "iron": {
+      "file": "wpn_iron.png",
+      "w": 21,
+      "h": 188,
+      "gripX": 10,
+      "gripY": 159
+    },
+    "jade": {
+      "file": "wpn_jade.png",
+      "w": 43,
+      "h": 187,
+      "gripX": 21,
+      "gripY": 157
+    },
+    "flame": {
+      "file": "wpn_flame.png",
+      "w": 44,
+      "h": 216,
+      "gripX": 22,
+      "gripY": 181
+    },
+    "spear": {
+      "file": "wpn_spear.png",
+      "w": 32,
+      "h": 236,
+      "gripX": 16,
+      "gripY": 146
+    },
+    "bow_wood": {
+      "file": "wpn_bow_wood.png",
+      "w": 42,
+      "h": 230,
+      "gripX": 31,
+      "gripY": 115,
+      "nockTopX": 3,
+      "nockTopY": 8,
+      "nockBotX": 3,
+      "nockBotY": 222
+    },
+    "bow_jade": {
+      "file": "wpn_bow_jade.png",
+      "w": 46,
+      "h": 234,
+      "gripX": 32,
+      "gripY": 117,
+      "nockTopX": 2,
+      "nockTopY": 8,
+      "nockBotX": 2,
+      "nockBotY": 226
+    }
+  }
+}

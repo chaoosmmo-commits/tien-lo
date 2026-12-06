@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tiên Lộ — Nhân Vật Phàm Nhân HD-2D Tỉ Lệ 1:6 &amp; Hệ Thống Mặc Đồ Rời</title>
+  <title>Tiên Lộ — Demo Rig 18 Khớp Xương 2-Bone IK (Kiếm · Cung · Giáo)</title>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <h1>TIÊN LỘ — Phàm Nhân Thức Tỉnh Linh Căn (HD-2D Chuẩn Ảnh 2 · Tỉ Lệ Cao 1:6)</h1>
-        <p>1 nhân vật mặc định từ mảnh Pixel Art thật tách khớp 60 FPS: tự chỉnh Da · Mắt · Tóc · Ấn Ký &amp; phối Áo · Quần · Mũ · Phi Phong · Vũ Khí trực tiếp</p>
+        <h1>TIÊN LỘ — Rig 18 Khớp Xương 2-Bone IK (Tách Từ Đúng 1 Ảnh Phàm Nhân 1:6)</h1>
+        <p>Tách 18 khớp giải phẫu thật (gập gối · gập khuỷu · cổ chân · bầu rượu lắc · dây cung co giãn thật · 2 tay khóa giáo) chạy mượt 60 FPS</p>
       </div>
       <div class="btn-row">
+        <button class="btn jade" id="btn-skel">Soi 18 Khớp Xương</button>
+        <button class="btn" id="btn-slow">Quay Chậm 0.35×</button>
         <button class="btn" id="btn-auto">Tự Biểu Diễn: TẮT</button>
-        <button class="btn jade" id="btn-day">Đêm Hang Ngọc</button>
-        <button class="btn active" id="btn-torch">Đèn Quét</button>
-        <button class="btn" id="btn-loot-roll">Mở Rương Đồ Thử</button>
+        <button class="btn" id="btn-day">Đêm Hang Ngọc</button>
+        <button class="btn" id="btn-loot-roll">Mở Rương Đồ</button>
       </div>
     </header>
 
@@ -24,28 +25,34 @@
       <section class="panel">
         <div class="panel-head">
           <div class="btn-row">
-            <button class="btn active" data-view="studio">Phòng Tạo Hình Cận Cảnh (1:6)</button>
-            <button class="btn jade" data-view="play">Chơi Thử 2D Ngang (Dead Cells × Terraria)</button>
+            <button class="btn active" data-view="studio">Soi 18 Khớp Cận Cảnh (1:6)</button>
+            <button class="btn jade" data-view="play">Chơi Thử 2D (Kiếm · Cung · Giáo)</button>
           </div>
-          <span class="lbl">Hỗ trợ PC (WASD + J/K/Q/E) &amp; Mobile</span>
+          <div class="btn-row">
+            <span class="lbl">Đổi Hệ:</span>
+            <button class="btn active" data-class="sword">Kiếm Tu</button>
+            <button class="btn jade" data-class="bow">Cung Tu</button>
+            <button class="btn" data-class="spear">Giáo Tu</button>
+          </div>
         </div>
 
         <div class="stage-wrap">
           <canvas id="stage-canvas" width="960" height="480"></canvas>
           <div class="stage-hud">
-            <span class="chip"><b id="stat-fps">60 FPS</b> · Động tác: <b id="stat-act">IDLE</b></span>
-            <span class="chip"><b>A/D</b> Chạy · <b>W/Space</b> Nhảy 2 bước &amp; Bám tường · <b>J</b> Combo 3 nhịp · <b>K/Shift</b> Lăn né · <b>Q</b> Phản đòn · <b>E</b> Tuyệt kỹ</span>
+            <span class="chip"><b id="stat-fps">60 FPS</b> · <b id="stat-act">SWORD · RUN</b></span>
+            <span class="chip"><b>A/D</b> Chạy · <b>W/Space</b> Nhảy 2 bước · <b>J</b> Combo 3 nhịp · <b>K</b> Lăn né · <b>Q</b> Phản đòn · <b>E</b> Tuyệt kỹ</span>
           </div>
         </div>
 
         <div class="stage-bar">
           <div class="btn-row">
-            <span class="lbl">Test động tác khớp xương:</span>
+            <span class="lbl">Test IK:</span>
             <button class="btn" data-act="idle">Đứng Thở</button>
-            <button class="btn" data-act="run">Chạy</button>
-            <button class="btn" data-act="combo">Chém Combo [J]</button>
+            <button class="btn" data-act="run">Chạy Gập Gối</button>
+            <button class="btn" data-act="combo">Combo [J]</button>
+            <button class="btn jade" id="btn-act-finisher" data-act="finisher">Đâm Lướt [3]</button>
             <button class="btn" data-act="skill">Tuyệt Kỹ [E]</button>
-            <button class="btn" data-act="roll">Lăn Né [K]</button>
+            <button class="btn" data-act="roll">Lăn [K]</button>
             <button class="btn" data-act="parry">Phản Đòn [Q]</button>
           </div>
         </div>
@@ -56,46 +63,48 @@
           <canvas id="portrait-canvas" width="84" height="84"></canvas>
           <div class="portrait-meta">
             <h2 id="hud-char-name">Phàm Nhân — Mới Thức Tỉnh Linh Căn</h2>
-            <p id="hud-gear-line">Áo Vải Phàm Nhân · Tay Không (Linh Khí)</p>
-            <small>Chân dung tự cắt từ đúng Đầu · Mắt · Tóc · Mũ · Cổ Áo đang mặc</small>
+            <p id="hud-gear-line">Áo Vải Phàm Nhân · Phàm Thiết Kiếm</p>
+            <small>18 khớp cắt trực tiếp từ đúng 1 ảnh gốc · Đổi áo/quần/vũ khí ăn khớp 100%</small>
           </div>
         </div>
         <div class="tabs">
-          <button class="tab-btn active" data-tab="face">1. Tạo Nhân Vật (Da · Mắt · Tóc)</button>
-          <button class="tab-btn" data-tab="gear">2. Phối Đồ Nhặt Được (Áo · Quần · Mũ)</button>
+          <button class="tab-btn active" data-tab="gear">1. Đổi Vũ Khí &amp; Đồ (Kiếm · Cung · Giáo)</button>
+          <button class="tab-btn" data-tab="face">2. Tạo Mặt · Mắt · Tóc · Da</button>
         </div>
         <div class="custom-body" id="custom-body"></div>
         <div class="presets-bar">
-          <span class="lbl">Lộ trình lên đời:</span>
-          <button class="btn" data-preset="mortal">1. Phàm Nhân</button>
-          <button class="btn" data-preset="mortalSword">2. Cầm Kiếm</button>
-          <button class="btn" data-preset="qingyun">3. Trúc Cơ</button>
-          <button class="btn" data-preset="flame">4. Kết Đan</button>
-          <button class="btn" data-preset="shadow">5. U Minh</button>
+          <span class="lbl">Thử nhanh:</span>
+          <button class="btn" data-preset="mortalSword">Phàm Kiếm</button>
+          <button class="btn" data-preset="mortalBow">Phàm Cung</button>
+          <button class="btn" data-preset="mortalSpear">Phàm Giáo</button>
+          <button class="btn" data-preset="qingyun">Thanh Vân</button>
+          <button class="btn" data-preset="flame">Xích Viêm</button>
+          <button class="btn" data-preset="shadow">U Minh</button>
         </div>
       </aside>
     </main>
 
     <section class="matrix">
       <article class="mcard m1">
-        <h3>1. Đúng 100% Khí Chất Ảnh 2 (Không Còn Lùn!)</h3>
+        <h3>1. Tách Đủ 18 Khớp Xương Từ Đúng 1 Ảnh Gốc</h3>
         <ul>
-          <li>Tỉ lệ cơ thể <b>cao thanh thoát 1:6</b> giữ nguyên từng nếp vải thô, hồ lô gỗ, xà cạp, dép cói và đốm Linh Khí trên lòng bàn tay.</li>
-          <li>Phóng cận cảnh vẫn sắc nét từng pixel art, tổng dung lượng 4 bộ đồ + 4 vũ khí chỉ <b>~240 KB</b>.</li>
+          <li>Cắt trực tiếp từ ảnh Phàm Nhân 1:6 thành <b>Ngực · Hông · Đầu · Mũ · Bầu Rượu · 4 Khớp Tay · 6 Khớp Chân + 2 Dây Vật Lý (Tóc &amp; Phi Phong)</b> có chỏm bo tròn chống hở khớp khi gập 125°.</li>
+          <li>Bật nút <b>Soi 18 Khớp Xương</b> + <b>Quay Chậm 0.35×</b> để soi trực tiếp từng đốt gối, khuỷu tay &amp; mục tiêu IK!</li>
         </ul>
       </article>
       <article class="mcard m2">
-        <h3>2. Tự Tạo Mặt/Tóc &amp; Phối Đồ Rời Tự Do</h3>
+        <h3>2. Cả 3 Hệ Kiếm · Cung · Giáo Chạy Chung 1 Bộ Xương</h3>
         <ul>
-          <li>Nhuộm <b>5 tông da · 8 màu tóc · 8 màu mắt · 5 ấn ký trán</b> trực tiếp lên khuôn mặt thật mà không làm lem mắt hay viền mực.</li>
-          <li>Phối chéo thoải mái <b>Áo · Quần · Mũ · Phi Phong Verlet · Vũ Khí</b> giữa Phàm Nhân, Thanh Vân, Xích Viêm và U Minh!</li>
+          <li><b>Kiếm Tu:</b> Vung khuỷu tay lấy đà, quất cổ tay sắc lẹm, tay trái bấm kiếm quyết.</li>
+          <li><b>Cung Tu:</b> Tay trước giữ thân cung, tay sau kéo <b>dây cung co giãn thật</b> về sát má, <b>quỳ gối gập 95° bắn tỉa</b> và bắn tên Linh Khí bay thật!</li>
+          <li><b>Giáo Tu:</b> Cả <b>2 bàn tay IK khóa toán học vào thân thương</b>, hạ gối 95° đâm sâu và quay thương 360° không bao giờ tuột tay!</li>
         </ul>
       </article>
       <article class="mcard m3">
-        <h3>3. Khớp Xương 60 FPS + Combat Dead Cells</h3>
+        <h3>3. Lên Đời Trang Bị Không Cần Vẽ Lại Animation</h3>
         <ul>
-          <li>Động tác chạy, nhảy 2 bước lộn nhào, bám tường, lăn né, combo 3 nhịp + Hit-Stop &amp; Phản đòn <b>[Q]</b> chạy mượt <b>60 FPS</b> cả PC &amp; Mobile.</li>
-          <li>Về sau chỉ cần thêm từng bộ Áo/Quần/Vũ Khí mới theo đúng khuôn Ảnh 2 là khớp ngay lập tức!</li>
+          <li>Mỗi bộ giáp mới về sau chỉ cần <b>đúng 1 ảnh đứng thẳng cùng khuôn</b> → script tự tách 18 khớp và tự chạy mượt toàn bộ chiêu của cả Kiếm · Cung · Giáo.</li>
+          <li>Tổng dung lượng cả 4 bộ đồ 18 khớp + 6 vũ khí vẫn siêu nhẹ (~380 KB), chạy 60 FPS WebGL/Canvas mượt trên cả Mobile!</li>
         </ul>
       </article>
     </section>

@@ -1,3 +1,5 @@
+import { WeaponClass } from './catalog';
+
 export type ActionState =
   | 'idle'
   | 'run'
@@ -42,6 +44,20 @@ export interface SlashTrail {
   core: string;
 }
 
+export interface ArrowProjectile {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  color: string;
+  core: string;
+  dmg: number;
+  isCrit: boolean;
+  studioSpace?: boolean;
+}
+
 export interface FloatText {
   x: number;
   y: number;
@@ -70,7 +86,7 @@ export interface GolemDummy {
   hitFlash: number;
   stagger: number;
   attackTimer: number;
-  telegraph: number; // 0 = idle, 0..1 = warning swing!
+  telegraph: number;
   facing: 1 | -1;
 }
 
@@ -79,7 +95,6 @@ export interface CombatWorld {
   h: number;
   floorY: number;
   platforms: Platform[];
-  // Hero kinematic state (Dead Cells snappy feel!)
   x: number;
   y: number;
   vx: number;
@@ -105,9 +120,11 @@ export interface CombatWorld {
   showcaseClock: number;
   showcaseStep: number;
   hitDealtInAction: boolean;
+  arrowFiredInAction: boolean;
   golem: GolemDummy;
   sparks: Spark[];
   trails: SlashTrail[];
+  arrows: ArrowProjectile[];
   texts: FloatText[];
   ghosts: Afterimage[];
 }
@@ -148,6 +165,7 @@ export function createCombatWorld(): CombatWorld {
     showcaseClock: 0,
     showcaseStep: 0,
     hitDealtInAction: false,
+    arrowFiredInAction: false,
     golem: {
       x: 680,
       y: floorY,
@@ -162,6 +180,7 @@ export function createCombatWorld(): CombatWorld {
     },
     sparks: [],
     trails: [],
+    arrows: [],
     texts: [],
     ghosts: [],
   };
@@ -190,8 +209,7 @@ export function spawnSparks(
     const a = Math.random() * Math.PI * 2;
     const s = (0.35 + Math.random() * 0.85) * speed;
     world.sparks.push({
-      x,
-      y,
+      x, y,
       vx: Math.cos(a) * s,
       vy: Math.sin(a) * s + upBias,
       life: 0,
@@ -202,10 +220,50 @@ export function spawnSparks(
   }
 }
 
-export function triggerAction(world: CombatWorld, next: ActionState, weaponGlow: string): void {
+export function spawnBowVolley(
+  world: CombatWorld,
+  originX: number,
+  originY: number,
+  weaponGlow: string,
+  action: ActionState,
+  studioSpace = false,
+): void {
+  const dir = world.facing;
+  const speed = action === 'attack3' ? 860 : (action === 'skill' ? 780 : 720);
+  const angles = action === 'skill' ? [-0.15, 0, 0.15] : [0];
+  const dmg = action === 'attack3' ? 168 : (action === 'skill' ? 92 : (action === 'attack2' ? 108 : 82));
+  for (const ang of angles) {
+    world.arrows.push({
+      x: originX,
+      y: originY,
+      vx: Math.cos(ang) * speed * dir,
+      vy: Math.sin(ang) * speed - (action === 'attack3' ? 12 : 25),
+      life: 0,
+      maxLife: 1.1,
+      color: weaponGlow,
+      core: action === 'attack3' ? '#fef08a' : '#ffffff',
+      dmg,
+      isCrit: action === 'attack3' || action === 'skill',
+      studioSpace,
+    });
+  }
+  world.flashLight = action === 'attack3' || action === 'skill' ? 1.3 : 0.85;
+  world.flashColor = weaponGlow;
+  world.flashX = originX;
+  world.flashY = originY;
+  spawnSparks(world, originX, originY, action === 'skill' ? 14 : 7, weaponGlow, 180, -30);
+}
+
+export function triggerAction(
+  world: CombatWorld,
+  next: ActionState,
+  weaponGlow: string,
+  weaponClass: WeaponClass = 'sword',
+): void {
   world.action = next;
   world.actionTime = 0;
   world.hitDealtInAction = false;
+  world.arrowFiredInAction = false;
 
   if (next === 'roll') {
     world.actionDur = 0.34;
@@ -213,76 +271,112 @@ export function triggerAction(world: CombatWorld, next: ActionState, weaponGlow:
     world.vx = world.facing * 430;
     spawnSparks(world, world.x, world.y - 6, 8, '#cbd5e1', 120, -40);
   } else if (next === 'attack1') {
-    world.actionDur = 0.24;
+    world.actionDur = weaponClass === 'bow' ? 0.30 : (weaponClass === 'spear' ? 0.26 : 0.24);
     world.comboStep = 1;
-    world.comboWindow = 0.45;
-    world.vx = world.facing * 145;
-    world.trails.push({ x: world.x + world.facing * 26, y: world.y - 34, facing: world.facing, kind: 'slash1', age: 0, maxAge: 0.22, color: weaponGlow, core: '#ffffff' });
-    world.flashLight = 0.9; world.flashColor = weaponGlow; world.flashX = world.x + world.facing * 36; world.flashY = world.y - 34;
+    world.comboWindow = 0.55;
+    world.vx = weaponClass === 'bow' ? -world.facing * 20 : world.facing * 145;
+    if (weaponClass !== 'bow') {
+      world.trails.push({ x: world.x + world.facing * 30, y: world.y - 34, facing: world.facing, kind: weaponClass === 'spear' ? 'thrust3' : 'slash1', age: 0, maxAge: 0.22, color: weaponGlow, core: '#ffffff' });
+    }
+    world.flashLight = 0.85; world.flashColor = weaponGlow; world.flashX = world.x + world.facing * 36; world.flashY = world.y - 34;
   } else if (next === 'attack2') {
-    world.actionDur = 0.24;
+    world.actionDur = weaponClass === 'bow' ? 0.36 : (weaponClass === 'spear' ? 0.28 : 0.24);
     world.comboStep = 2;
-    world.comboWindow = 0.45;
-    world.vx = world.facing * 175;
-    world.trails.push({ x: world.x + world.facing * 30, y: world.y - 34, facing: world.facing, kind: 'slash2', age: 0, maxAge: 0.24, color: weaponGlow, core: '#fef08a' });
-    world.flashLight = 1.05; world.flashColor = weaponGlow; world.flashX = world.x + world.facing * 40; world.flashY = world.y - 34;
+    world.comboWindow = 0.55;
+    world.vx = weaponClass === 'bow' ? -world.facing * 30 : world.facing * 175;
+    if (weaponClass !== 'bow') {
+      world.trails.push({ x: world.x + world.facing * 34, y: world.y - 34, facing: world.facing, kind: 'slash2', age: 0, maxAge: 0.24, color: weaponGlow, core: '#fef08a' });
+    }
+    world.flashLight = 1.0; world.flashColor = weaponGlow; world.flashX = world.x + world.facing * 40; world.flashY = world.y - 34;
   } else if (next === 'attack3') {
-    world.actionDur = 0.34;
+    world.actionDur = weaponClass === 'bow' ? 0.48 : (weaponClass === 'spear' ? 0.38 : 0.34);
     world.comboStep = 0;
     world.comboWindow = 0;
-    world.vx = world.facing * 280;
-    world.trails.push({ x: world.x + world.facing * 44, y: world.y - 34, facing: world.facing, kind: 'thrust3', age: 0, maxAge: 0.30, color: weaponGlow, core: '#ffffff' });
-    world.flashLight = 1.35; world.flashColor = weaponGlow; world.flashX = world.x + world.facing * 52; world.flashY = world.y - 34;
+    world.vx = weaponClass === 'bow' ? 0 : world.facing * (weaponClass === 'spear' ? 320 : 280);
+    if (weaponClass !== 'bow') {
+      world.trails.push({ x: world.x + world.facing * 48, y: world.y - 34, facing: world.facing, kind: 'thrust3', age: 0, maxAge: 0.30, color: weaponGlow, core: '#ffffff' });
+    }
+    world.flashLight = 1.3; world.flashColor = weaponGlow; world.flashX = world.x + world.facing * 52; world.flashY = world.y - 34;
   } else if (next === 'parry') {
     world.actionDur = 0.28;
     world.vx *= 0.2;
     world.trails.push({ x: world.x + world.facing * 20, y: world.y - 34, facing: world.facing, kind: 'parry', age: 0, maxAge: 0.24, color: '#fde047', core: '#ffffff' });
   } else if (next === 'skill') {
-    world.actionDur = 0.46;
-    world.vx = world.facing * 320;
-    world.shake = 7;
-    world.trails.push({ x: world.x + world.facing * 48, y: world.y - 38, facing: world.facing, kind: 'skill', age: 0, maxAge: 0.42, color: weaponGlow, core: '#ffffff' });
-    world.flashLight = 1.8; world.flashColor = weaponGlow; world.flashX = world.x + world.facing * 56; world.flashY = world.y - 38;
-    spawnSparks(world, world.x + world.facing * 42, world.y - 34, 24, weaponGlow, 310, -110);
+    world.actionDur = weaponClass === 'bow' ? 0.50 : (weaponClass === 'spear' ? 0.50 : 0.46);
+    world.vx = weaponClass === 'bow' ? -world.facing * 140 : world.facing * 320;
+    world.shake = 6;
+    if (weaponClass !== 'bow') {
+      world.trails.push({ x: world.x + world.facing * 48, y: world.y - 38, facing: world.facing, kind: 'skill', age: 0, maxAge: 0.42, color: weaponGlow, core: '#ffffff' });
+      spawnSparks(world, world.x + world.facing * 42, world.y - 34, 22, weaponGlow, 310, -110);
+    }
+    world.flashLight = 1.7; world.flashColor = weaponGlow; world.flashX = world.x + world.facing * 56; world.flashY = world.y - 38;
   }
 }
 
-function stepShowcaseAI(world: CombatWorld, dt: number, inp: InputFlags): void {
+function stepShowcaseAI(world: CombatWorld, dt: number, inp: InputFlags, weaponClass: WeaponClass): void {
   world.showcaseClock += dt;
-  const phase = world.showcaseClock % 7.2;
-  // Keep hero fighting near Golem for crisp visual comparison
+  const phase = world.showcaseClock % 7.4;
   const distToGolem = world.golem.x - world.x;
-  if (phase < 1.3) {
-    // Run toward Golem
-    if (distToGolem > 95) inp.right = true;
-    else if (distToGolem < 55) inp.left = true;
-  } else if (phase < 2.2) {
-    // 3-Hit Dead Cells Combo!
+  const idealDist = weaponClass === 'bow' ? 280 : (weaponClass === 'spear' ? 120 : 88);
+
+  if (phase < 1.2) {
+    if (distToGolem > idealDist + 20) inp.right = true;
+    else if (distToGolem < idealDist - 25) inp.left = true;
+  } else if (phase < 2.6) {
     world.facing = distToGolem >= 0 ? 1 : -1;
-    if (world.showcaseStep === 0 && phase >= 1.32) { inp.attackPressed = true; world.showcaseStep = 1; }
-    if (world.showcaseStep === 1 && phase >= 1.58) { inp.attackPressed = true; world.showcaseStep = 2; }
-    if (world.showcaseStep === 2 && phase >= 1.84) { inp.attackPressed = true; world.showcaseStep = 3; }
-  } else if (phase < 3.1) {
-    // Dodge Roll back!
-    if (world.showcaseStep === 3) {
-      world.facing = -1;
-      inp.rollPressed = true;
-      world.showcaseStep = 4;
-    }
-  } else if (phase < 4.5) {
-    // Double Jump arc + airborne strike!
+    if (world.showcaseStep === 0 && phase >= 1.25) { inp.attackPressed = true; world.showcaseStep = 1; }
+    if (world.showcaseStep === 1 && phase >= 1.65) { inp.attackPressed = true; world.showcaseStep = 2; }
+    if (world.showcaseStep === 2 && phase >= 2.08) { inp.attackPressed = true; world.showcaseStep = 3; }
+  } else if (phase < 3.4) {
+    if (world.showcaseStep === 3) { world.facing = -1; inp.rollPressed = true; world.showcaseStep = 4; }
+  } else if (phase < 4.7) {
     if (world.showcaseStep === 4) { world.facing = 1; inp.jumpPressed = true; world.showcaseStep = 5; }
-    inp.right = world.x < 560;
-    if (world.showcaseStep === 5 && phase >= 3.45) { inp.jumpPressed = true; world.showcaseStep = 6; }
-  } else if (phase < 5.6) {
-    // Weapon Skill Finisher!
+    inp.right = world.x < (weaponClass === 'bow' ? 420 : 540);
+    if (world.showcaseStep === 5 && phase >= 3.75) { inp.jumpPressed = true; world.showcaseStep = 6; }
+  } else if (phase < 5.9) {
     world.facing = distToGolem >= 0 ? 1 : -1;
     if (world.showcaseStep === 6 && world.grounded) { inp.skillPressed = true; world.showcaseStep = 7; }
   } else {
-    // Reset cycle cleanly
-    if (world.x > 460) inp.left = true;
-    else if (world.x < 340) inp.right = true;
-    if (phase > 7.0) world.showcaseStep = 0;
+    if (world.x > 440) inp.left = true;
+    else if (world.x < 310) inp.right = true;
+    if (phase > 7.2) world.showcaseStep = 0;
+  }
+}
+
+export function stepArrows(world: CombatWorld, dt: number, checkGolem: boolean): void {
+  const g = world.golem;
+  for (let i = world.arrows.length - 1; i >= 0; i--) {
+    const a = world.arrows[i];
+    a.life += dt;
+    a.x += a.vx * dt;
+    a.y += a.vy * dt;
+    if (!a.studioSpace) a.vy += 120 * dt;
+
+    if (checkGolem && !a.studioSpace) {
+      if (Math.abs(a.x - g.x) < 32 && a.y >= g.y - 112 && a.y <= g.y) {
+        g.hp = g.hp - a.dmg <= 0 ? g.maxHp : g.hp - a.dmg;
+        g.hitFlash = 1.0;
+        g.vx = Math.sign(a.vx) * (a.isCrit ? 150 : 65);
+        world.shake = Math.max(world.shake, a.isCrit ? 6 : 2.8);
+        spawnSparks(world, a.x, a.y, a.isCrit ? 16 : 9, a.color, 250, -80);
+        world.texts.push({
+          x: g.x + (Math.random() - 0.5) * 20,
+          y: g.y - 84,
+          vy: -65,
+          text: a.isCrit ? `BẠO ${a.dmg}!` : `${a.dmg}`,
+          color: a.isCrit ? '#fde047' : '#f8fafc',
+          life: 0,
+          maxLife: 0.72,
+          big: a.isCrit,
+        });
+        world.arrows.splice(i, 1);
+        continue;
+      }
+    }
+
+    if (a.life >= a.maxLife || a.x < -60 || a.x > world.w + 60 || a.y > world.floorY + 20) {
+      world.arrows.splice(i, 1);
+    }
   }
 }
 
@@ -292,6 +386,7 @@ export function stepCombatWorld(
   input: InputFlags,
   weaponGlow: string,
   allowShowcase: boolean,
+  weaponClass: WeaponClass = 'sword',
 ): void {
   world.time += rawDt;
   world.shake = Math.max(0, world.shake - rawDt * 24);
@@ -306,19 +401,15 @@ export function stepCombatWorld(
   const dt = Math.min(0.033, rawDt);
   const inp: InputFlags = { ...input };
   if (allowShowcase && world.autoShowcase) {
-    stepShowcaseAI(world, dt, inp);
+    stepShowcaseAI(world, dt, inp, weaponClass);
   }
 
   world.comboWindow = Math.max(0, world.comboWindow - dt);
   if (world.comboWindow === 0) world.comboStep = 0;
 
   const isLocked =
-    world.action === 'roll' ||
-    world.action === 'attack1' ||
-    world.action === 'attack2' ||
-    world.action === 'attack3' ||
-    world.action === 'parry' ||
-    world.action === 'skill';
+    world.action === 'roll' || world.action === 'attack1' || world.action === 'attack2' ||
+    world.action === 'attack3' || world.action === 'parry' || world.action === 'skill';
 
   if (isLocked) {
     world.actionTime += dt;
@@ -331,15 +422,23 @@ export function stepCombatWorld(
       world.vx *= Math.pow(0.02, dt * 3);
     }
 
-    // Check melee hit against Spirit Stone Golem!
     const isAtk = world.action === 'attack1' || world.action === 'attack2' || world.action === 'attack3' || world.action === 'skill';
-    if (isAtk && !world.hitDealtInAction && world.actionTime >= 0.06) {
-      const reach = world.action === 'skill' ? 138 : (world.action === 'attack3' ? 112 : 94);
+    if (isAtk && weaponClass === 'bow') {
+      // Release real glowing spirit arrows right when the IK bowstring snaps forward!
+      const fireFrac = world.action === 'skill' ? 0.44 : (world.action === 'attack3' ? 0.56 : 0.52);
+      if (!world.arrowFiredInAction && world.actionTime >= world.actionDur * fireFrac) {
+        world.arrowFiredInAction = true;
+        const yOff = world.action === 'attack3' ? -52 : -82;
+        spawnBowVolley(world, world.x + world.facing * 36, world.y + yOff, weaponGlow, world.action, false);
+      }
+    } else if (isAtk && !world.hitDealtInAction && world.actionTime >= 0.06) {
+      const spearBonus = weaponClass === 'spear' ? 38 : 0;
+      const reach = (world.action === 'skill' ? 142 : (world.action === 'attack3' ? 116 : 96)) + spearBonus;
       const dx = (world.golem.x - world.x) * world.facing;
       const dy = Math.abs(world.golem.y - world.y);
       if (dx > -20 && dx < reach && dy < 72) {
         world.hitDealtInAction = true;
-        const dmg = world.action === 'skill' ? 248 : (world.action === 'attack3' ? 142 : (world.action === 'attack2' ? 96 : 78));
+        const dmg = world.action === 'skill' ? 248 : (world.action === 'attack3' ? 148 : (world.action === 'attack2' ? 98 : 80));
         world.golem.hp = world.golem.hp - dmg <= 0 ? world.golem.maxHp : world.golem.hp - dmg;
         world.golem.hitFlash = 1.0;
         world.golem.vx = world.facing * (world.action === 'attack3' || world.action === 'skill' ? 210 : 95);
@@ -359,17 +458,15 @@ export function stepCombatWorld(
       }
     }
 
-    // Cancel into Dodge Roll or Next Combo Hit (Dead Cells responsiveness!)
     if (inp.rollPressed && world.action !== 'roll') {
-      triggerAction(world, 'roll', weaponGlow);
-    } else if (inp.attackPressed && world.actionTime > world.actionDur * 0.62 && (world.action === 'attack1' || world.action === 'attack2')) {
-      triggerAction(world, world.action === 'attack1' ? 'attack2' : 'attack3', weaponGlow);
+      triggerAction(world, 'roll', weaponGlow, weaponClass);
+    } else if (inp.attackPressed && world.actionTime > world.actionDur * 0.65 && (world.action === 'attack1' || world.action === 'attack2')) {
+      triggerAction(world, world.action === 'attack1' ? 'attack2' : 'attack3', weaponGlow, weaponClass);
     } else if (world.actionTime >= world.actionDur) {
       world.action = world.grounded ? 'idle' : 'fall';
       world.actionTime = 0;
     }
   } else {
-    // Free movement (Run, Jump, Double-Jump, Wall-Jump!)
     const move = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
     if (move !== 0) {
       world.facing = move > 0 ? 1 : -1;
@@ -380,17 +477,16 @@ export function stepCombatWorld(
     }
 
     if (inp.rollPressed) {
-      triggerAction(world, 'roll', weaponGlow);
+      triggerAction(world, 'roll', weaponGlow, weaponClass);
     } else if (inp.skillPressed) {
-      triggerAction(world, 'skill', weaponGlow);
+      triggerAction(world, 'skill', weaponGlow, weaponClass);
     } else if (inp.parryPressed) {
-      triggerAction(world, 'parry', weaponGlow);
+      triggerAction(world, 'parry', weaponGlow, weaponClass);
     } else if (inp.attackPressed) {
       const nextAtk: ActionState = world.comboStep === 1 ? 'attack2' : (world.comboStep === 2 ? 'attack3' : 'attack1');
-      triggerAction(world, nextAtk, weaponGlow);
+      triggerAction(world, nextAtk, weaponGlow, weaponClass);
     } else if (inp.jumpPressed) {
       if (world.onWall !== 0 && !world.grounded) {
-        // Wall Jump!
         world.vy = -495;
         world.vx = -world.onWall * 290;
         world.facing = (-world.onWall) as 1 | -1;
@@ -410,14 +506,12 @@ export function stepCombatWorld(
     }
   }
 
-  // Gravity & Kinematics
   const grav = world.onWall !== 0 && world.vy > 0 ? 320 : 1280;
   world.vy = Math.min(world.onWall !== 0 && world.vy > 0 ? 110 : 720, world.vy + grav * dt);
   const prevY = world.y;
   world.x += world.vx * dt;
   world.y += world.vy * dt;
 
-  // Arena walls (Wall-Slide edges!)
   const leftWall = 56;
   const rightWall = world.w - 56;
   world.onWall = 0;
@@ -429,7 +523,6 @@ export function stepCombatWorld(
     if (!world.grounded && inp.right) world.onWall = 1;
   }
 
-  // Ground & One-Way Platforms
   world.grounded = false;
   if (world.y >= world.floorY) {
     world.y = world.floorY;
@@ -448,14 +541,9 @@ export function stepCombatWorld(
     }
   }
 
-  // Update locomotion state
   if (
-    world.action !== 'roll' &&
-    world.action !== 'attack1' &&
-    world.action !== 'attack2' &&
-    world.action !== 'attack3' &&
-    world.action !== 'parry' &&
-    world.action !== 'skill'
+    world.action !== 'roll' && world.action !== 'attack1' && world.action !== 'attack2' &&
+    world.action !== 'attack3' && world.action !== 'parry' && world.action !== 'skill'
   ) {
     if (!world.grounded) {
       if (world.onWall !== 0 && world.vy > 0) world.action = 'wallSlide';
@@ -480,7 +568,6 @@ export function stepCombatWorld(
   if (g.attackTimer <= 0 && g.stagger <= 0) {
     g.telegraph += dt * 1.4;
     if (g.telegraph >= 1.0) {
-      // Golem swing lands — check Parry!
       if (world.action === 'parry' && Math.abs(world.x - g.x) < 130) {
         g.stagger = 2.0;
         world.hitStop = 0.08;
@@ -494,7 +581,8 @@ export function stepCombatWorld(
     }
   }
 
-  // Step particles, trails, floating combat text, ghosts
+  // Step arrows, sparks, trails, texts, ghosts
+  stepArrows(world, dt, true);
   for (let i = world.sparks.length - 1; i >= 0; i--) {
     const s = world.sparks[i];
     s.life += dt;

@@ -1,5 +1,6 @@
 export type GearSetId = 'mortal' | 'qingyun' | 'flame' | 'shadow';
-export type WeaponId = 'none' | 'iron' | 'jade' | 'flame' | 'spear';
+export type WeaponClass = 'sword' | 'bow' | 'spear';
+export type WeaponId = 'none' | 'iron' | 'jade' | 'flame' | 'bow_wood' | 'bow_jade' | 'spear';
 
 export interface SkinTone {
   id: string;
@@ -55,7 +56,8 @@ export interface WeaponDef {
   rarity: string;
   glow: string;
   scale: number;
-  kind: 'bare' | 'sword' | 'greatsword' | 'spear';
+  kind: 'bare' | 'sword' | 'greatsword' | 'bow' | 'spear';
+  weaponClass: WeaponClass;
 }
 
 export interface HeroConfig {
@@ -135,7 +137,7 @@ export const HAT_ITEMS: { id: HeroConfig['hat']; name: string; rarity: string }[
 ];
 
 export const TOP_ITEMS: GearDef[] = [
-  { id: 'mortal', name: 'Áo Vải Phàm Nhân', rarity: '#cbd5e1', desc: 'Áo vải thô cổ chéo + hồ lô gỗ' },
+  { id: 'mortal', name: 'Áo Vải Phàm Nhân', rarity: '#cbd5e1', desc: 'Áo vải thô cổ chéo + hồ lô lắc vật lý' },
   { id: 'qingyun', name: 'Thanh Vân Đạo Bào', rarity: '#2dd4bf', desc: 'Tay áo rộng viền mây vàng + ngọc bội' },
   { id: 'flame', name: 'Xích Viêm Chiến Giáp', rarity: '#f97316', desc: 'Giáp vảy đỏ + cầu vai đầu sư tử' },
   { id: 'shadow', name: 'U Minh Dạ Hành Y', rarity: '#a855f7', desc: 'Dạ y tím đen + phi đao cài hông' },
@@ -157,28 +159,41 @@ export const CAPE_ITEMS: CapeDef[] = [
 ];
 
 export const WEAPON_ITEMS: WeaponDef[] = [
-  { id: 'none', name: 'Tay Không (Linh Khí)', rarity: '#5eead4', glow: '#34d399', scale: 1, kind: 'bare' },
-  { id: 'iron', name: 'Phàm Thiết Kiếm', rarity: '#cbd5e1', glow: '#94a3b8', scale: 0.72, kind: 'sword' },
-  { id: 'jade', name: 'Thanh Trúc Phi Kiếm', rarity: '#2dd4bf', glow: '#5eead4', scale: 0.74, kind: 'sword' },
-  { id: 'flame', name: 'Liệt Hỏa Trọng Kiếm', rarity: '#f97316', glow: '#fb923c', scale: 0.84, kind: 'greatsword' },
-  { id: 'spear', name: 'Phá Thiên Long Thương', rarity: '#38bdf8', glow: '#38bdf8', scale: 0.96, kind: 'spear' },
+  { id: 'none', name: 'Tay Không (Linh Khí)', rarity: '#5eead4', glow: '#34d399', scale: 1, kind: 'bare', weaponClass: 'sword' },
+  { id: 'iron', name: 'Phàm Thiết Kiếm', rarity: '#cbd5e1', glow: '#94a3b8', scale: 0.72, kind: 'sword', weaponClass: 'sword' },
+  { id: 'jade', name: 'Thanh Trúc Phi Kiếm', rarity: '#2dd4bf', glow: '#5eead4', scale: 0.74, kind: 'sword', weaponClass: 'sword' },
+  { id: 'flame', name: 'Liệt Hỏa Trọng Kiếm', rarity: '#f97316', glow: '#fb923c', scale: 0.82, kind: 'greatsword', weaponClass: 'sword' },
+  { id: 'bow_wood', name: 'Phàm Mộc Cung', rarity: '#cbd5e1', glow: '#5eead4', scale: 0.68, kind: 'bow', weaponClass: 'bow' },
+  { id: 'bow_jade', name: 'Thanh Vân Linh Cung', rarity: '#2dd4bf', glow: '#38bdf8', scale: 0.70, kind: 'bow', weaponClass: 'bow' },
+  { id: 'spear', name: 'Phá Thiên Long Thương', rarity: '#38bdf8', glow: '#38bdf8', scale: 0.92, kind: 'spear', weaponClass: 'spear' },
 ];
 
+export const CLASS_META: Record<WeaponClass, { label: string; defaultWeapon: WeaponId; desc: string }> = {
+  sword: { label: 'Kiếm Tu (Sword)', defaultWeapon: 'iron', desc: 'Combo 3 nhịp chém xoay cổ tay + Phản đòn + Xoay Kiếm Khí' },
+  bow: { label: 'Cung Tu (Bow)', defaultWeapon: 'bow_wood', desc: 'Kéo dây cung co giãn thật + Quỳ gối bắn tỉa IK + Bắn 3 tên liên châu' },
+  spear: { label: 'Giáo Tu (Spear)', defaultWeapon: 'spear', desc: '2 tay IK khóa chặt thân thương + Hạ gối 95° đâm sâu + Quay thương bát tự' },
+};
+
 export const PRESETS: Record<string, HeroConfig> = {
-  mortal: {
-    skin: 'natural', eyeStyle: 'default', eyeColor: 'ink', mark: 'none',
-    hairStyle: 'bun', hairColor: 'black', hat: 'mortal', hideHat: false,
-    top: 'mortal', bottom: 'mortal', cape: 'none', weapon: 'none',
-  },
   mortalSword: {
     skin: 'natural', eyeStyle: 'sharp', eyeColor: 'jade', mark: 'none',
-    hairStyle: 'ponytail', hairColor: 'black', hat: 'mortal', hideHat: false,
+    hairStyle: 'bun', hairColor: 'black', hat: 'mortal', hideHat: false,
     top: 'mortal', bottom: 'mortal', cape: 'none', weapon: 'iron',
+  },
+  mortalBow: {
+    skin: 'natural', eyeStyle: 'sharp', eyeColor: 'jade', mark: 'none',
+    hairStyle: 'ponytail', hairColor: 'black', hat: 'mortal', hideHat: false,
+    top: 'mortal', bottom: 'mortal', cape: 'none', weapon: 'bow_wood',
+  },
+  mortalSpear: {
+    skin: 'natural', eyeStyle: 'fierce', eyeColor: 'amber', mark: 'none',
+    hairStyle: 'bun', hairColor: 'black', hat: 'mortal', hideHat: false,
+    top: 'mortal', bottom: 'mortal', cape: 'none', weapon: 'spear',
   },
   qingyun: {
     skin: 'jade', eyeStyle: 'phoenix', eyeColor: 'jade', mark: 'lotus',
     hairStyle: 'flowing', hairColor: 'white', hat: 'qingyun', hideHat: false,
-    top: 'qingyun', bottom: 'qingyun', cape: 'ribbon', weapon: 'jade',
+    top: 'qingyun', bottom: 'qingyun', cape: 'ribbon', weapon: 'bow_jade',
   },
   flame: {
     skin: 'honey', eyeStyle: 'fierce', eyeColor: 'amber', mark: 'eye',
