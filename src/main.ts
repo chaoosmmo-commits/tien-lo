@@ -1,19 +1,20 @@
 import './style.css';
 import {
-  BOTTOMS, CAPES, EYE_COLORS, EYE_STYLES, HAIR_COLORS, HAIR_STYLES, HATS,
-  HeroConfig, MARKS, PRESETS, resolveHero, SKIN_TONES, TOPS, WEAPONS,
-} from './demo/catalog';
-import { createCombatWorld, InputFlags, stepCombatWorld, triggerAction } from './demo/physics';
-import { renderPortrait64 } from './demo/level2Hd2d';
-import { StageOptions, StageRenderer, ViewMode } from './demo/stageRenderer';
+  BOTTOM_ITEMS, CAPE_ITEMS, EYE_COLORS, EYE_STYLES, getWeapon, HAIR_COLORS,
+  HAIR_STYLES, HAT_ITEMS, HeroConfig, MARKS, PRESETS, SKIN_TONES, TOP_ITEMS, WEAPON_ITEMS,
+} from './game/catalog';
+import { createCombatWorld, InputFlags, spawnSparks, stepCombatWorld, triggerAction } from './game/physics';
+import { Hd2dPuppetRenderer } from './game/puppetRenderer';
+import { ArenaOpts, ArenaRenderer, ArenaViewMode } from './game/arenaRenderer';
 
 const world = createCombatWorld();
-const stageRenderer = new StageRenderer();
+const puppet = new Hd2dPuppetRenderer();
+const arena = new ArenaRenderer();
 
-let heroCfg: HeroConfig = { ...PRESETS.flame };
-const opts: StageOptions = {
-  viewMode: 'compare3',
-  activeLevel: 3,
+// Default starts right as our Humble Mortal Newly-Awakened Spirit Root (Ảnh 2)!
+let heroCfg: HeroConfig = { ...PRESETS.mortal };
+const opts: ArenaOpts = {
+  viewMode: 'studio', // Start in Studio Zoom 1:6 so user admires Ảnh 2 full detail right away, 1-click to Play 2D!
   isDay: false,
   orbitTorch: true,
 };
@@ -31,17 +32,21 @@ const portraitCanvas = document.getElementById('portrait-canvas') as HTMLCanvasE
 const customBody = document.getElementById('custom-body') as HTMLDivElement;
 
 function updatePortraitAndSummary(): void {
-  const hero = resolveHero(heroCfg);
-  renderPortrait64(portraitCanvas, hero);
-  (document.getElementById('hud-char-name')!).textContent =
-    hero.cfg.gender === 'female' ? 'Nữ Đạo Hữu — Mặc Định' : 'Nam Đạo Hữu — Mặc Định';
-  (document.getElementById('hud-gear-line')!).textContent =
-    `${hero.top.name} · ${hero.weapon.name}`;
+  puppet.renderPortrait(portraitCanvas, heroCfg);
+  const topName = TOP_ITEMS.find((x) => x.id === heroCfg.top)?.name ?? '';
+  const wpnName = getWeapon(heroCfg.weapon).name;
+  const realmTitle =
+    heroCfg.top === 'flame' ? 'Kết Đan Kiếm Tướng'
+      : heroCfg.top === 'qingyun' ? 'Trúc Cơ Đạo Tu'
+        : heroCfg.top === 'shadow' ? 'U Minh Kiếm Khách'
+          : 'Phàm Nhân — Mới Thức Tỉnh Linh Căn';
+  (document.getElementById('hud-char-name')!).textContent = realmTitle;
+  (document.getElementById('hud-gear-line')!).textContent = `${topName} · ${wpnName}`;
 }
 
 function renderCustomPanel(): void {
   const makeOpts = <T extends { id: string; name: string; rarity?: string }>(
-    list: T[], cur: string, key: keyof HeroConfig, cols: 2 | 3 = 3,
+    list: T[], cur: string, key: keyof HeroConfig, cols: 2 | 3 = 2,
   ): string => `
     <div class="opt-grid c${cols}">
       ${list.map((it) => `
@@ -64,49 +69,48 @@ function renderCustomPanel(): void {
   if (activeTab === 'face') {
     customBody.innerHTML = `
       <div class="sec">
-        <div class="sec-head"><span>Dáng &amp; Tông Da</span><em>Tạo nhân vật gốc</em></div>
-        ${makeOpts([{ id: 'male', name: 'Nam Kiếm Tu' }, { id: 'female', name: 'Nữ Kiếm Tiên' }], heroCfg.gender, 'gender', 2)}
-        ${makeSwatches(SKIN_TONES, heroCfg.skin, 'skin', (x) => x.mid)}
+        <div class="sec-head"><span>Tông Da (Bảo vệ mắt &amp; viền mực)</span><em>5 sắc độ</em></div>
+        ${makeSwatches(SKIN_TONES, heroCfg.skin, 'skin', (x) => x.swatch)}
       </div>
       <div class="sec">
-        <div class="sec-head"><span>Kiểu Mắt &amp; Màu Mắt</span><em>Đồng bộ Chân Dung 2D</em></div>
+        <div class="sec-head"><span>Kiểu Mắt &amp; Màu Mắt</span><em>Vẽ trực tiếp lên mặt Ảnh 2</em></div>
         ${makeOpts(EYE_STYLES, heroCfg.eyeStyle, 'eyeStyle', 3)}
         ${makeSwatches(EYE_COLORS, heroCfg.eyeColor, 'eyeColor', (x) => x.col)}
       </div>
       <div class="sec">
-        <div class="sec-head"><span>Kiểu Tóc &amp; Màu Tóc</span><em>Mức 2 &amp; 3 bay theo gió</em></div>
-        ${makeOpts(HAIR_STYLES, heroCfg.hairStyle, 'hairStyle', 3)}
-        ${makeSwatches(HAIR_COLORS, heroCfg.hairColor, 'hairColor', (x) => x.mid)}
+        <div class="sec-head"><span>Kiểu Tóc &amp; Nhuộm Màu Tóc</span><em>Đuôi tóc vật lý bay mượt</em></div>
+        ${makeOpts(HAIR_STYLES, heroCfg.hairStyle, 'hairStyle', 2)}
+        ${makeSwatches(HAIR_COLORS, heroCfg.hairColor, 'hairColor', (x) => x.swatch)}
       </div>
       <div class="sec">
-        <div class="sec-head"><span>Ấn Ký Trán Tiên Hiệp</span><em>Phát sáng đêm</em></div>
+        <div class="sec-head"><span>Ấn Ký Trán Tiên Hiệp</span><em>Mở khóa Linh Căn</em></div>
         ${makeOpts(MARKS, heroCfg.mark, 'mark', 3)}
       </div>
     `;
   } else {
     customBody.innerHTML = `
       <div class="sec">
-        <div class="sec-head"><span>Áo / Đạo Bào / Chiến Giáp</span><em>Đổi thân &amp; cầu vai</em></div>
-        ${makeOpts(TOPS, heroCfg.top, 'top', 2)}
+        <div class="sec-head"><span>Áo / Đạo Bào / Chiến Giáp</span><em>Đổi thân + cầu vai + tay áo</em></div>
+        ${makeOpts(TOP_ITEMS, heroCfg.top, 'top', 2)}
       </div>
       <div class="sec">
-        <div class="sec-head"><span>Quần / Hạ Bào / Giáp Chân</span><em>Đổi chân &amp; hài</em></div>
-        ${makeOpts(BOTTOMS, heroCfg.bottom, 'bottom', 2)}
+        <div class="sec-head"><span>Quần / Hạ Bào / Giáp Chân</span><em>Đổi quần + tà bào + hài</em></div>
+        ${makeOpts(BOTTOM_ITEMS, heroCfg.bottom, 'bottom', 2)}
       </div>
       <div class="sec">
         <div class="sec-head">
-          <span>Mũ / Ngọc Quán / Nón Lá</span>
+          <span>Mũ / Băng Trán / Nón Lá</span>
           <button class="mini-toggle ${heroCfg.hideHat ? 'active' : ''}" id="btn-hide-hat">${heroCfg.hideHat ? 'Đang Ẩn Mũ' : 'Hiện Mũ'}</button>
         </div>
-        ${makeOpts(HATS, heroCfg.hat, 'hat', 3)}
+        ${makeOpts(HAT_ITEMS, heroCfg.hat, 'hat', 3)}
       </div>
       <div class="sec">
-        <div class="sec-head"><span>Phi Phong / Dải Lụa / Linh Vũ</span><em>Vật lý bay mượt</em></div>
-        ${makeOpts(CAPES, heroCfg.cape, 'cape', 2)}
+        <div class="sec-head"><span>Phi Phong / Dải Lụa Tiên Khí</span><em>Vật lý dây Verlet 60 FPS</em></div>
+        ${makeOpts(CAPE_ITEMS, heroCfg.cape, 'cape', 2)}
       </div>
       <div class="sec">
-        <div class="sec-head"><span>Vũ Khí Cầm Tay</span><em>4 loại: Kiếm · Trọng · Đao · Thương</em></div>
-        ${makeOpts(WEAPONS, heroCfg.weapon, 'weapon', 2)}
+        <div class="sec-head"><span>Vũ Khí Cầm Tay HD-2D</span><em>Khớp lòng bàn tay 100%</em></div>
+        ${makeOpts(WEAPON_ITEMS, heroCfg.weapon, 'weapon', 2)}
       </div>
     `;
     const hideBtn = document.getElementById('btn-hide-hat');
@@ -133,9 +137,6 @@ function syncToolbar(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) =>
     b.classList.toggle('active', b.dataset.view === opts.viewMode),
   );
-  document.querySelectorAll<HTMLButtonElement>('[data-level]').forEach((b) =>
-    b.classList.toggle('active', Number(b.dataset.level) === opts.activeLevel),
-  );
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) =>
     b.classList.toggle('active', b.dataset.tab === activeTab),
   );
@@ -143,19 +144,20 @@ function syncToolbar(): void {
   (document.getElementById('btn-auto')!).textContent = world.autoShowcase ? 'Tự Biểu Diễn: BẬT' : 'Tự Biểu Diễn: TẮT';
   (document.getElementById('btn-day')!).textContent = opts.isDay ? 'Ngày Lam Điền' : 'Đêm Hang Ngọc';
   (document.getElementById('btn-torch')!).classList.toggle('active', opts.orbitTorch);
-  (document.getElementById('level-picker')!).style.display = opts.viewMode === 'play' ? 'flex' : 'none';
 }
 
-// Bind Top Controls
+// Toolbar & Preset Events
 document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => {
   b.onclick = () => {
-    opts.viewMode = b.dataset.view as ViewMode;
-    syncToolbar();
-  };
-});
-document.querySelectorAll<HTMLButtonElement>('[data-level]').forEach((b) => {
-  b.onclick = () => {
-    opts.activeLevel = Number(b.dataset.level) as 1 | 2 | 3;
+    opts.viewMode = b.dataset.view as ArenaViewMode;
+    if (opts.viewMode === 'studio') {
+      world.autoShowcase = false;
+      world.action = 'idle';
+      world.vx = 0;
+      world.facing = 1;
+    } else {
+      world.autoShowcase = true;
+    }
     syncToolbar();
   };
 });
@@ -178,9 +180,18 @@ document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
 document.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) => {
   b.onclick = () => {
     const a = b.dataset.act!;
-    const glow = resolveHero(heroCfg).weapon.glow;
+    const glow = getWeapon(heroCfg.weapon).glow;
     world.autoShowcase = false;
-    if (a === 'combo') {
+    if (a === 'idle') {
+      world.action = 'idle'; world.vx = 0;
+    } else if (a === 'run') {
+      world.action = 'run'; world.vx = 250 * world.facing;
+    } else if (a === 'combo') {
+      if (heroCfg.weapon === 'none') {
+        heroCfg.weapon = 'iron';
+        updatePortraitAndSummary();
+        renderCustomPanel();
+      }
       triggerAction(world, world.comboStep === 1 ? 'attack2' : (world.comboStep === 2 ? 'attack3' : 'attack1'), glow);
     } else if (a === 'roll') triggerAction(world, 'roll', glow);
     else if (a === 'jump') queuedInput.jumpPressed = true;
@@ -206,24 +217,26 @@ document.getElementById('btn-loot-roll')!.onclick = () => {
   const pick = <T extends { id: string }>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)].id;
   heroCfg = {
     ...heroCfg,
-    hat: pick(HATS),
+    hat: pick(HAT_ITEMS) as HeroConfig['hat'],
     hideHat: false,
-    top: pick(TOPS),
-    bottom: pick(BOTTOMS),
-    cape: pick(CAPES),
-    weapon: pick(WEAPONS),
+    top: pick(TOP_ITEMS) as HeroConfig['top'],
+    bottom: pick(BOTTOM_ITEMS) as HeroConfig['bottom'],
+    cape: pick(CAPE_ITEMS),
+    weapon: pick(WEAPON_ITEMS.filter((w) => w.id !== 'none')) as HeroConfig['weapon'],
   };
+  spawnSparks(world, world.x, world.y - 60, 18, '#fde047', 220, -100);
   updatePortraitAndSummary();
   renderCustomPanel();
 };
 
 // Keyboard Combat Controls (Dead Cells snappy response!)
 window.addEventListener('keydown', (e) => {
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-    e.preventDefault();
-  }
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   const manualKeys = ['KeyA', 'KeyD', 'KeyW', 'Space', 'KeyJ', 'KeyK', 'ShiftLeft', 'KeyQ', 'KeyE', 'ArrowLeft', 'ArrowRight', 'ArrowUp'];
   if (manualKeys.includes(e.code)) {
+    if (opts.viewMode === 'studio' && (e.code === 'KeyA' || e.code === 'KeyD' || e.code === 'Space')) {
+      opts.viewMode = 'play';
+    }
     world.autoShowcase = false;
     syncToolbar();
   }
@@ -238,7 +251,6 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => { keysDown[e.code] = false; });
 
-// Click canvas in Play mode to slash immediately!
 stageCanvas.addEventListener('pointerdown', (e) => {
   if (opts.viewMode !== 'play') return;
   const rect = stageCanvas.getBoundingClientRect();
@@ -249,14 +261,23 @@ stageCanvas.addEventListener('pointerdown', (e) => {
   syncToolbar();
 });
 
-// Expose hook for automated Playwright visual contact sheet verification
-(window as unknown as Record<string, unknown>).__tienLoDemo = {
+// Inspection hook for Playwright visual audit
+(window as unknown as Record<string, unknown>).__tienLoApp = {
   world,
   opts,
-  setHero: (presetKey: string) => {
-    heroCfg = { ...PRESETS[presetKey] };
+  puppet,
+  getConfig: () => heroCfg,
+  setConfig: (patch: Partial<HeroConfig>) => {
+    heroCfg = { ...heroCfg, ...patch };
     updatePortraitAndSummary();
     renderCustomPanel();
+  },
+  setPreset: (key: string) => {
+    if (PRESETS[key]) {
+      heroCfg = { ...PRESETS[key] };
+      updatePortraitAndSummary();
+      renderCustomPanel();
+    }
   },
   setTab: (t: 'face' | 'gear') => {
     activeTab = t;
@@ -266,13 +287,9 @@ stageCanvas.addEventListener('pointerdown', (e) => {
   syncToolbar,
   trigger: (act: 'roll' | 'attack1' | 'attack2' | 'attack3' | 'parry' | 'skill') => {
     world.autoShowcase = false;
-    triggerAction(world, act, resolveHero(heroCfg).weapon.glow);
+    triggerAction(world, act, getWeapon(heroCfg.weapon).glow);
   },
 };
-
-updatePortraitAndSummary();
-renderCustomPanel();
-syncToolbar();
 
 const statFps = document.getElementById('stat-fps')!;
 const statAct = document.getElementById('stat-act')!;
@@ -280,35 +297,63 @@ let fpsSmooth = 60;
 let lastTs = performance.now();
 let tickCount = 0;
 
-function frame(now: number): void {
-  const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
-  lastTs = now;
-  fpsSmooth = fpsSmooth * 0.9 + (1 / rawDt) * 0.1;
+puppet.init().then(() => {
+  world.autoShowcase = false;
+  world.action = 'idle';
+  updatePortraitAndSummary();
+  renderCustomPanel();
+  syncToolbar();
 
-  const hero = resolveHero(heroCfg);
-  const inp: InputFlags = {
-    left: Boolean(keysDown['KeyA'] || keysDown['ArrowLeft']),
-    right: Boolean(keysDown['KeyD'] || keysDown['ArrowRight']),
-    jumpPressed: queuedInput.jumpPressed,
-    attackPressed: queuedInput.attackPressed,
-    rollPressed: queuedInput.rollPressed,
-    parryPressed: queuedInput.parryPressed,
-    skillPressed: queuedInput.skillPressed,
-  };
-  queuedInput.jumpPressed = false;
-  queuedInput.attackPressed = false;
-  queuedInput.rollPressed = false;
-  queuedInput.parryPressed = false;
-  queuedInput.skillPressed = false;
+  function loop(now: number): void {
+    const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    lastTs = now;
+    fpsSmooth = fpsSmooth * 0.9 + (1 / rawDt) * 0.1;
 
-  stepCombatWorld(world, rawDt, inp, hero.weapon.glow, opts.viewMode !== 'loupe' || world.autoShowcase);
-  stageRenderer.render(stageCtx, stageCanvas.width, stageCanvas.height, hero, world, opts);
+    const inp: InputFlags = {
+      left: Boolean(keysDown['KeyA'] || keysDown['ArrowLeft']),
+      right: Boolean(keysDown['KeyD'] || keysDown['ArrowRight']),
+      jumpPressed: queuedInput.jumpPressed,
+      attackPressed: queuedInput.attackPressed,
+      rollPressed: queuedInput.rollPressed,
+      parryPressed: queuedInput.parryPressed,
+      skillPressed: queuedInput.skillPressed,
+    };
+    queuedInput.jumpPressed = false;
+    queuedInput.attackPressed = false;
+    queuedInput.rollPressed = false;
+    queuedInput.parryPressed = false;
+    queuedInput.skillPressed = false;
 
-  tickCount++;
-  if (tickCount % 8 === 0) {
-    statFps.textContent = `${Math.round(fpsSmooth)} FPS`;
-    statAct.textContent = world.action.toUpperCase();
+    const wGlow = getWeapon(heroCfg.weapon).glow;
+    if (opts.viewMode === 'studio' && !world.autoShowcase) {
+      // Studio inspection mode: keep chosen pose cleanly visible in place!
+      world.time += rawDt;
+      world.flashLight = Math.max(0, world.flashLight - rawDt * 3.5);
+      if (world.action === 'attack1' || world.action === 'attack2' || world.action === 'attack3' || world.action === 'roll' || world.action === 'parry' || world.action === 'skill') {
+        world.actionTime += rawDt;
+        if (world.actionTime >= world.actionDur) {
+          world.action = 'idle';
+          world.actionTime = 0;
+        }
+      } else {
+        world.actionTime += rawDt;
+      }
+      for (let i = world.trails.length - 1; i >= 0; i--) {
+        world.trails[i].age += rawDt;
+        if (world.trails[i].age >= world.trails[i].maxAge) world.trails.splice(i, 1);
+      }
+    } else {
+      stepCombatWorld(world, rawDt, inp, wGlow, opts.viewMode === 'play' && world.autoShowcase);
+    }
+
+    arena.render(stageCtx, stageCanvas.width, stageCanvas.height, heroCfg, world, puppet, opts);
+
+    tickCount++;
+    if (tickCount % 8 === 0) {
+      statFps.textContent = `${Math.round(fpsSmooth)} FPS`;
+      statAct.textContent = world.action.toUpperCase();
+    }
+    requestAnimationFrame(loop);
   }
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
+  requestAnimationFrame(loop);
+});
