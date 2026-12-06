@@ -12,6 +12,7 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         code5: resolve(__dirname, 'code5.html'),
         upgrade3d: resolve(__dirname, 'upgrade3d.html'),
+        longdai: resolve(__dirname, 'longdai.html'),
       },
     },
   },

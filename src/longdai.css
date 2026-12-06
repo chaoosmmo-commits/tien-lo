@@ -1,0 +1,160 @@
+:root {
+  --bg: #050812;
+  --panel: #0b1224;
+  --border: #1e2c4a;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --gold: #eab308;
+  --gold-hi: #fde68a;
+  --jade: #14b8a6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: radial-gradient(circle at 50% 0%, #0f1b38 0%, var(--bg) 68%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+}
+.ld-app {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ld-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.ld-brand h1 { font-size: 14.5px; color: var(--gold-hi); letter-spacing: 0.3px; }
+.ld-brand p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.ld-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ld-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+.ld-lbl.gold { color: var(--gold-hi); }
+
+.ld-btn {
+  border: 1px solid #2b3f66;
+  background: #13203d;
+  color: #dbeafe;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.12s, border-color 0.12s;
+}
+.ld-btn:hover { background: #1d315c; border-color: #60a5fa; }
+.ld-btn.active {
+  background: linear-gradient(180deg, #b45309, #78350f);
+  border-color: var(--gold-hi);
+  color: #fffbeb;
+}
+.ld-btn.gold { border-color: rgba(250, 204, 21, 0.55); color: var(--gold-hi); }
+.ld-btn.gold.active {
+  background: linear-gradient(180deg, #ca8a04, #854d0e);
+  color: #ffffff;
+}
+.ld-btn.jade { border-color: rgba(45, 212, 191, 0.55); color: #99f6e4; }
+.ld-btn.jade.active {
+  background: linear-gradient(180deg, #0d9488, #115e59);
+  border-color: #5eead4;
+  color: #ffffff;
+}
+.ld-btn.link { background: #1e293b; border-color: #475569; }
+
+.ld-stage-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ld-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #0d162b;
+  border-bottom: 1px solid var(--border);
+}
+.ld-skill-bar {
+  border-bottom: none;
+  border-top: 1px solid rgba(234, 179, 8, 0.35);
+  background: #091020;
+}
+
+.ld-canvas-wrap {
+  position: relative;
+  background: #03060e;
+  display: flex;
+  justify-content: center;
+}
+#ld-canvas {
+  width: 100%;
+  max-width: 1060px;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.ld-hud-top, .ld-hud-bot {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.ld-hud-top { top: 10px; }
+.ld-hud-bot { bottom: 10px; }
+.ld-hud-bot button { pointer-events: auto; }
+.ld-chip {
+  background: rgba(5, 9, 18, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+.ld-chip b { color: var(--gold-hi); }
+.ld-hint {
+  background: rgba(5, 9, 18, 0.90);
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  color: #99f6e4;
+}
+
+.ld-scrub-wrap { flex: 1 1 280px; }
+#ld-scrub { flex: 1; min-width: 140px; accent-color: var(--gold); cursor: pointer; }
+.ld-time { font-size: 11.5px; font-family: monospace; color: var(--gold-hi); min-width: 96px; }
+
+.ld-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+@media (max-width: 900px) { .ld-cards { grid-template-columns: 1fr; } }
+.ld-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.ld-card h3 { font-size: 12.5px; color: #5eead4; margin-bottom: 5px; }
+.ld-card p { font-size: 11.5px; color: #cbd5e1; line-height: 1.5; }
+.ld-card code { color: var(--gold-hi); background: #0f1c36; padding: 1px 4px; border-radius: 4px; }

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thượng Cổ Long Đài — Lôi Long vs Bạch Long (100% Code · 3D→2D Pixel Art + Shader VFX)</title>
+</head>
+<body>
+  <div class="ld-app">
+    <header class="ld-top">
+      <div class="ld-brand">
+        <h1>THƯỢNG CỔ LONG ĐÀI — LÔI LONG vs BẠCH LONG (100% CODE · 3D → 2D PIXEL ART + MIRROR + HDR BLOOM)</h1>
+        <p>Tái dựng 100% toàn bộ 7 phân cảnh video + Nâng cấp chế độ Tự Chơi, Bấm Chiêu [1–6], Đẩy Chưởng [Space], và Đổi Nhân Vật 3D→Pixel trực tiếp!</p>
+      </div>
+      <div class="ld-row">
+        <a class="ld-btn link" href="./upgrade3d.html">← 3D 48 Khớp → Pixel</a>
+        <a class="ld-btn link" href="./code5.html">← 5 Cấp Code</a>
+      </div>
+    </header>
+
+    <!-- MAIN CINEMA & PLAYABLE STAGE -->
+    <section class="ld-stage-card">
+      <div class="ld-bar">
+        <div class="ld-row">
+          <button class="ld-btn gold active" id="ld-mode-cinema">🎬 Xem Phim 36s (100% Video)</button>
+          <button class="ld-btn jade" id="ld-mode-sandbox">🎮 Tự Đánh &amp; Bấm Chiêu</button>
+        </div>
+        <div class="ld-row">
+          <button class="ld-btn active" id="ld-hero-style">Dáng: Chibi Video (32px)</button>
+          <button class="ld-btn active" id="ld-mirror">Sàn Gương: BẬT</button>
+          <button class="ld-btn active" id="ld-bloom">HDR Bloom: BẬT</button>
+          <button class="ld-btn" id="ld-slow">Quay Chậm 0.35×</button>
+          <button class="ld-btn" id="ld-sfx">Âm Thanh: TẮT</button>
+        </div>
+      </div>
+
+      <div class="ld-canvas-wrap">
+        <canvas id="ld-canvas" width="960" height="540"></canvas>
+        <div class="ld-hud-top">
+          <span class="ld-chip"><b id="ld-fps">60 FPS</b> · <b id="ld-beat">1/7 · SONG LONG GIÁNG THẾ</b></span>
+          <span class="ld-chip" id="ld-tech-chip">3D→2D SÓNG SIN · MIRROR · HDR BLOOM</span>
+        </div>
+        <div class="ld-hud-bot" id="ld-sandbox-hint" style="display:none">
+          <span class="ld-hint">Phím <b>[A/D]</b> di chuyển · <b>[1–6]</b> tung tuyệt kỹ · Đang Đọ Chưởng hãy bấm <b>[SPACE]</b> liên tục để đẩy thắng Bạch Long!</span>
+          <button class="ld-btn gold" id="ld-push-beam">⚡ BẤM ĐẨY CHƯỞNG [SPACE]</button>
+        </div>
+      </div>
+
+      <!-- CINEMA SCRUBBER & 7-SCENE JUMP BAR -->
+      <div class="ld-bar" id="ld-cinema-bar">
+        <div class="ld-row ld-scrub-wrap">
+          <button class="ld-btn" id="ld-play-pause">⏸ Tạm Dừng</button>
+          <input id="ld-scrub" type="range" min="0" max="36" step="0.05" value="0" />
+          <span class="ld-time" id="ld-time">00.0s / 36.0s</span>
+        </div>
+        <div class="ld-row">
+          <span class="ld-lbl">Nhảy thẳng cảnh:</span>
+          <button class="ld-btn" data-jump="2.2">1. Song Long 3D</button>
+          <button class="ld-btn" data-jump="8.4">2. Thoại Băng Rũ</button>
+          <button class="ld-btn" data-jump="11.55">3. Đọ Binh Khí</button>
+          <button class="ld-btn" data-jump="15.5">4. Tử Quyền Speed-Line</button>
+          <button class="ld-btn gold" data-jump="21.0">5. Đọ Chưởng Beam</button>
+          <button class="ld-btn" data-jump="25.6">6. Xích Khóa Chữ X</button>
+          <button class="ld-btn" data-jump="29.5">7. Khe Nứt Hư Không</button>
+        </div>
+      </div>
+
+      <!-- SANDBOX 6-SKILL HOTBAR -->
+      <div class="ld-bar ld-skill-bar">
+        <div class="ld-row">
+          <span class="ld-lbl gold">Kích Hoạt Chiêu Tức Thì (Chế Độ Tự Chơi):</span>
+          <button class="ld-btn" data-skill="dragons">[1] Song Long Sóng Sin</button>
+          <button class="ld-btn" data-skill="clash">[2] Đọ Binh Khí</button>
+          <button class="ld-btn" data-skill="flurry">[3] Tử Quyền Liên Hoàn</button>
+          <button class="ld-btn gold" data-skill="beam">[4] Đọ Chưởng Beam Struggle</button>
+          <button class="ld-btn" data-skill="chains">[5] Ngự Ma Xích Chữ X</button>
+          <button class="ld-btn" data-skill="rift">[6] Xé Rách Hư Không</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROOF BREAKDOWN CARDS -->
+    <section class="ld-cards">
+      <article class="ld-card">
+        <h3>1. Song Long 3D → 2D Chạy Sóng Hình Sin Thật</h3>
+        <p>Hai con rồng 30 đốt 3D (đầu, sừng nhánh, râu, vây lưng, 4 vuốt, đuôi) chạy trực tiếp trên Three.js với sóng truyền <code>y = y0 + A·sin(ωt − k·i)</code> + lượn chiều sâu Z rồi chiếu thẳng xuống lưới pixel 480×180 — <b>0 sprite vẽ tay, 0 video AI!</b></p>
+      </article>
+      <article class="ld-card">
+        <h3>2. Sàn Gương Phản Chiếu + HDR Bloom Tắt/Bật Trực Tiếp</h3>
+        <p>Thử bấm tắt/bật 2 nút <b>Sàn Gương</b> và <b>HDR Bloom</b> ngay thanh trên cùng để thấy rõ "phép màu" nhân đôi độ điện ảnh bằng đúng ~40 dòng code lật ngược ảnh theo gợn sóng + phát sáng cộng dồn!</p>
+      </article>
+      <article class="ld-card">
+        <h3>3. Nâng Cấp Hơn Video: Đổi Dáng 3D→Pixel &amp; Tự Đọ Chưởng!</h3>
+        <p>Bấm nút <b>Dáng: Chibi Video ↔ Tiên Lộ 3D→Pixel</b> để thay ngay 2 nhân vật chibi 32px bằng nhân vật 3D→Pixel cao cấp hơn ngay giữa trận, hoặc vào <b>Tự Đánh</b> bấm <b>[4] + [Space]</b> tự đẩy thắng chưởng Bạch Long!</p>
+      </article>
+    </section>
+  </div>
+  <script type="module" src="/src/longdai/main.ts"></script>
+</body>
+</html>
