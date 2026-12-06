@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiên Lộ — Tiến Hóa 3D Cấp 4 (48 Khớp SkinnedMesh) → Đẩy Về Pixel Chuẩn Dead Cells</title>
+</head>
+<body>
+  <div class="u3-app">
+    <header class="u3-topbar">
+      <div class="u3-brand">
+        <h1>TIÊN LỘ — Tiến Hóa 3D Cấp 4 (4.0 → 4.1 → 4.2 SkinnedMesh 48 Khớp) → 4.3 Đẩy Về Pixel Chuẩn Dead Cells</h1>
+        <p>Từ khối trụ rời → Điêu khắc giải phẫu + 512px Atlas → SkinnedMesh liền khối 48 xương + Spring-Damper → Đẩy thẳng về Pixel Art + Normal Map &amp; Bake Sprite Sheet!</p>
+      </div>
+      <div class="u3-row">
+        <a class="u3-btn link" href="./code5.html">← 5 Cấp Code</a>
+        <a class="u3-btn link" href="./index.html">← Rig 18 Khớp Ảnh</a>
+      </div>
+    </header>
+
+    <nav class="u3-stages">
+      <button class="u3-stage-btn" data-stage="4.0">
+        <strong>Nấc 4.0 · Cũ (Đối Chiếu)</strong>
+        <span>Khối trụ rời · 26 khớp cứng</span>
+      </button>
+      <button class="u3-stage-btn" data-stage="4.1">
+        <strong>Nấc 4.1 · Điêu Khắc Chi Tiết</strong>
+        <span>Mũi/cằm 3D · 14 lọn tóc cong · 512px Atlas</span>
+      </button>
+      <button class="u3-stage-btn" data-stage="4.2">
+        <strong>Nấc 4.2 · SkinnedMesh 48 Khớp</strong>
+        <span>Liền khối dẻo · Sống lưng 3 đốt · Spring Physics</span>
+      </button>
+      <button class="u3-stage-btn active" data-stage="4.3">
+        <strong>Nấc 4.3 · Đẩy Về Pixel Dead Cells!</strong>
+        <span>Chia đôi 3D ↔ Pixel · Normal Map · Bake Sheet</span>
+      </button>
+    </nav>
+
+    <main class="u3-grid">
+      <section class="u3-panel">
+        <div class="u3-bar">
+          <div class="u3-row">
+            <span class="u3-lbl">Hệ:</span>
+            <button class="u3-btn active" data-wpn="sword">Kiếm Tu</button>
+            <button class="u3-btn jade" data-wpn="bow">Cung Tu</button>
+            <button class="u3-btn" data-wpn="spear">Giáo Tu</button>
+          </div>
+          <div class="u3-row">
+            <span class="u3-lbl">Giáp:</span>
+            <button class="u3-btn active" data-outfit="mortal">Phàm Nhân</button>
+            <button class="u3-btn" data-outfit="qingyun">Thanh Vân</button>
+            <button class="u3-btn" data-outfit="flame">Xích Viêm</button>
+            <button class="u3-btn" data-outfit="shadow">U Minh</button>
+          </div>
+          <div class="u3-row">
+            <button class="u3-btn active" id="u3-auto">Tự Múa Võ: BẬT</button>
+            <button class="u3-btn" id="u3-slow">Quay Chậm 0.3×</button>
+            <button class="u3-btn" id="u3-skel">Soi 48 Xương</button>
+            <button class="u3-btn" id="u3-day">Đêm</button>
+          </div>
+        </div>
+
+        <div class="u3-stage-wrap">
+          <canvas id="u3-canvas" width="900" height="510"></canvas>
+          <div class="u3-hud-top">
+            <span class="u3-chip"><b id="u3-fps">60 FPS</b> · <b id="u3-stage-tag">NẤC 4.3 · CHIA ĐÔI 3D ↔ PIXEL</b></span>
+            <span class="u3-chip" id="u3-phase-chip">LẤY ĐÀ → BUNG LỰC → DƯ CHẤN</span>
+          </div>
+          <div class="u3-hud-bot">
+            <span class="u3-hint">Kéo chuột trực tiếp lên nhân vật để xoay 360° · Soi sát khuỷu tay, đầu gối, cột sống 3 đốt &amp; mũi chân gập dẻo!</span>
+            <button class="u3-mini" id="u3-cam-reset">Đặt Lại Góc</button>
+          </div>
+        </div>
+
+        <div class="u3-bar">
+          <div class="u3-row">
+            <span class="u3-lbl">Đòn võ thuật:</span>
+            <button class="u3-btn" data-move="idle">Đứng Thở</button>
+            <button class="u3-btn" data-move="run">Chạy Gập Mũi Chân</button>
+            <button class="u3-btn" data-move="attack1">Chém 1</button>
+            <button class="u3-btn" data-move="attack2">Chém 2</button>
+            <button class="u3-btn jade" data-move="attack3">Chốt Hạ [3]</button>
+            <button class="u3-btn" data-move="skill">Tuyệt Kỹ [E]</button>
+            <button class="u3-btn" data-move="dodge">Lăn 360°</button>
+          </div>
+        </div>
+
+        <!-- DEAD CELLS PIXEL CONVERTER CONTROLS (Highlighted on 4.3!) -->
+        <div class="u3-pixel-bar" id="u3-pixel-bar">
+          <div class="u3-row">
+            <span class="u3-lbl gold">Đẩy 3D → Pixel:</span>
+            <button class="u3-btn active" data-ch="split">Chia Đôi 3D ↔ Pixel</button>
+            <button class="u3-btn jade" data-ch="pixel">100% Pixel Dead Cells</button>
+            <button class="u3-btn" data-ch="normal">Soi Kênh Normal Map 3D</button>
+          </div>
+          <div class="u3-row">
+            <span class="u3-lbl">Độ phân giải Pixel:</span>
+            <button class="u3-btn" data-px="96">96px Retro</button>
+            <button class="u3-btn active" data-px="128">128px Dead Cells</button>
+            <button class="u3-btn" data-px="164">164px Ultra HD-2D</button>
+          </div>
+          <div class="u3-row u3-wipe-box">
+            <span class="u3-lbl">Thanh gạt Chia Đôi: <b id="u3-split-val">50%</b></span>
+            <input id="u3-split" type="range" min="5" max="95" value="50" />
+            <button class="u3-btn active" id="u3-bake">📸 Bake Sprite Sheet 8 Frame + Normal Map</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="u3-side" id="u3-side-info"></aside>
+    </main>
+
+    <!-- LIVE BAKED DEAD CELLS SPRITE SHEET + NORMAL MAP PREVIEW -->
+    <section class="u3-baker-panel" id="u3-baker-panel">
+      <div class="u3-baker-head">
+        <div>
+          <h3>KẾT QUẢ BAKE TRỰC TIẾP TỪ 3D 48 KHỚP → SPRITE SHEET PIXEL ART + NORMAL MAP (QUY TRÌNH THẬT CỦA DEAD CELLS!)</h3>
+          <p>Bấm nút <b>📸 Bake Sprite Sheet 8 Frame</b> bất cứ lúc nào sau khi đổi Hệ Vũ Khí / Giáp / Động Tác để xuất ngay bộ Sprite Sheet Pixel 2D + Normal Map thật!</p>
+        </div>
+        <button class="u3-btn jade" id="u3-download-sheet">⬇ Tải Sprite Sheet PNG</button>
+      </div>
+      <div class="u3-sheets">
+        <div class="u3-sheet-box">
+          <span>1. Kênh Màu Pixel Art (Diffuse · 8 Frame @ 128×128 · 1px Ink Outline + Bayer Dither)</span>
+          <canvas id="u3-bake-diff" width="1024" height="128"></canvas>
+        </div>
+        <div class="u3-sheet-box">
+          <span>2. Kênh Pháp Tuyến 3D (Normal Map · 8 Frame @ 128×128 — để game 2D chiếu đèn động Mức 2!)</span>
+          <canvas id="u3-bake-norm" width="1024" height="128"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="/src/upgrade3d/main.ts"></script>
+</body>
+</html>
