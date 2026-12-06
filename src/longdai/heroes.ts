@@ -3,7 +3,20 @@
  * + Orbiting Geometric Back Halo Rings + Floating Rotating Spirit Weapons!
  */
 
-export type HeroAnimState = 'idle' | 'dash' | 'clash' | 'flurry' | 'charge' | 'beam' | 'chained' | 'hidden';
+export type HeroAnimState =
+  | 'idle'
+  | 'run'
+  | 'dash'
+  | 'slash'
+  | 'clash'
+  | 'flurry'
+  | 'parry'
+  | 'charge'
+  | 'beam'
+  | 'chained'
+  | 'hidden';
+
+export type MasterWeaponKind = 'loi_halberd' | 'bach_sword' | 'tienlo_sword' | 'tienlo_bow' | 'tienlo_spear';
 
 export interface FighterRenderState {
   x: number;
@@ -15,6 +28,15 @@ export interface FighterRenderState {
   weaponOffsetY: number;
   weaponVisible: boolean;
   flash: number;
+  /** Optional rich combat fields for 70px Tall Heroic Hand-Held Rig */
+  weaponKind?: MasterWeaponKind;
+  comboStep?: 0 | 1 | 2;
+  attackPhase?: number;
+  vx?: number;
+  useHat?: boolean;
+  telegraph?: 'none' | 'yellow' | 'red';
+  /** Persistent key for Verlet cloth/hair physics */
+  verletId?: string;
 }
 
 function px(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string): void {

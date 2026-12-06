@@ -1,10 +1,16 @@
-import { FighterRenderState, HeroAnimState } from './heroes';
+import { FighterRenderState, HeroAnimState, MasterWeaponKind } from './heroes';
 
 export type MasterArchetype = 'loi' | 'bach' | 'tienlo';
 export type TienLoWeapon = 'sword' | 'bow' | 'spear';
 
+interface Vec2 {
+  x: number;
+  y: number;
+}
+
 interface Palette {
   outline: string;
+  outlineLit: string; // Selective Outlining on sunlit/rim edges!
   skin: string;
   skinSh: string;
   hairDk: string;
@@ -18,7 +24,8 @@ interface Palette {
   trim: string;
   trimHi: string;
   sash: string;
-  eye: string;
+  bootDk: string;
+  boot: string;
   eyeGlow: string;
   crownDk: string;
   crown: string;
@@ -28,25 +35,29 @@ interface Palette {
   auraInner: string;
   ribbon: string;
   ribbonHi: string;
+  cloakDk: string;
+  cloak: string;
 }
 
 const PALETTES: Record<MasterArchetype, Palette> = {
   loi: {
-    outline: '#0d071c',
-    skin: '#f4dcc8',
-    skinSh: '#cfa38b',
-    hairDk: '#5b4288',
-    hair: '#a78bfa',
-    hairHi: '#ede9fe',
-    robeDk: '#190f33',
-    robe: '#2f1c59',
-    robeHi: '#4c2c8c',
-    inner: '#120a24',
-    trimDk: '#b45309',
+    outline: '#0c071a',
+    outlineLit: '#3b1f6e',
+    skin: '#efd2bc',
+    skinSh: '#bc8d76',
+    hairDk: '#4c3278',
+    hair: '#9c7df2',
+    hairHi: '#e9d5ff',
+    robeDk: '#180d30',
+    robe: '#2d1957',
+    robeHi: '#4f2d94',
+    inner: '#0f0820',
+    trimDk: '#9a4308',
     trim: '#f59e0b',
     trimHi: '#fef08a',
-    sash: '#9333ea',
-    eye: '#2e1065',
+    sash: '#7e22ce',
+    bootDk: '#110a22',
+    boot: '#2c1e4a',
     eyeGlow: '#f0abfc',
     crownDk: '#7f1d1d',
     crown: '#dc2626',
@@ -56,23 +67,27 @@ const PALETTES: Record<MasterArchetype, Palette> = {
     auraInner: '#f59e0b',
     ribbon: '#7e22ce',
     ribbonHi: '#d8b4fe',
+    cloakDk: '#140a29',
+    cloak: '#341963',
   },
   bach: {
-    outline: '#0a162b',
-    skin: '#fae5d3',
-    skinSh: '#d4a990',
-    hairDk: '#7dd3fc',
-    hair: '#e0f2fe',
+    outline: '#091426',
+    outlineLit: '#1e4e79',
+    skin: '#f5decb',
+    skinSh: '#c49b84',
+    hairDk: '#6bb8e8',
+    hair: '#d8f1ff',
     hairHi: '#ffffff',
-    robeDk: '#7da8cc',
-    robe: '#dbeafe',
-    robeHi: '#ffffff',
-    inner: '#38bdf8',
-    trimDk: '#0284c7',
+    robeDk: '#5f8eb8',
+    robe: '#cbe3f8',
+    robeHi: '#f8fafc',
+    inner: '#1e3a5f',
+    trimDk: '#0369a1',
     trim: '#38bdf8',
     trimHi: '#fef08a',
-    sash: '#0ea5e9',
-    eye: '#0c4a6e',
+    sash: '#0284c7',
+    bootDk: '#0f1c33',
+    boot: '#27456b',
     eyeGlow: '#67e8f9',
     crownDk: '#0369a1',
     crown: '#38bdf8',
@@ -80,25 +95,29 @@ const PALETTES: Record<MasterArchetype, Palette> = {
     gem: '#fde047',
     auraOuter: '#7dd3fc',
     auraInner: '#fef08a',
-    ribbon: '#38bdf8',
+    ribbon: '#0ea5e9',
     ribbonHi: '#e0f2fe',
+    cloakDk: '#1d3c63',
+    cloak: '#3b73a8',
   },
   tienlo: {
-    outline: '#0b141a',
-    skin: '#f6d5b8',
-    skinSh: '#c99778',
-    hairDk: '#111827',
-    hair: '#1f2937',
+    outline: '#091116',
+    outlineLit: '#155e63',
+    skin: '#efd0b6',
+    skinSh: '#bc8d71',
+    hairDk: '#0f172a',
+    hair: '#1e293b',
     hairHi: '#475569',
-    robeDk: '#134e4a',
-    robe: '#1f6f68',
+    robeDk: '#0f3d3e',
+    robe: '#1b615d',
     robeHi: '#2dd4bf',
-    inner: '#e2e8f0',
-    trimDk: '#a16207',
+    inner: '#cbd5e1',
+    trimDk: '#854d0e',
     trim: '#eab308',
     trimHi: '#fef08a',
-    sash: '#78350f',
-    eye: '#0f172a',
+    sash: '#7f1d1d',
+    bootDk: '#0c131a',
+    boot: '#273545',
     eyeGlow: '#5eead4',
     crownDk: '#0f766e',
     crown: '#14b8a6',
@@ -108,6 +127,8 @@ const PALETTES: Record<MasterArchetype, Palette> = {
     auraInner: '#fde047',
     ribbon: '#0d9488',
     ribbonHi: '#99f6e4',
+    cloakDk: '#0a292b',
+    cloak: '#134e4a',
   },
 };
 
@@ -128,7 +149,132 @@ function pLine(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number
   }
 }
 
-/** Counter-rotating 2-Layer Sacred Xianxia Halo (`Pháp Luân`) behind Master Heroes! */
+/** Exact Analytic 2-Bone IK Solver for Tall Heroic Pixel Arms & Legs! */
+function solveIK2D(root: Vec2, target: Vec2, len1: number, len2: number, bendSign: 1 | -1): { mid: Vec2; end: Vec2 } {
+  const dx = target.x - root.x;
+  const dy = target.y - root.y;
+  const raw = Math.hypot(dx, dy);
+  const d = Math.max(Math.abs(len1 - len2) + 0.5, Math.min(len1 + len2 - 0.3, raw));
+  const base = Math.atan2(dy, dx);
+  const cosA = Math.max(-1, Math.min(1, (len1 * len1 + d * d - len2 * len2) / (2 * len1 * d)));
+  const a1 = base + bendSign * Math.acos(cosA);
+  const mid = { x: root.x + Math.cos(a1) * len1, y: root.y + Math.sin(a1) * len1 };
+  const a2 = Math.atan2(target.y - mid.y, target.x - mid.x);
+  const end = { x: mid.x + Math.cos(a2) * len2, y: mid.y + Math.sin(a2) * len2 };
+  return { mid, end };
+}
+
+/**
+ * Real Verlet Cloth & Hair Physics Chain!
+ * Gives hair, sweeping split cloak & waist ribbons authentic momentum, inertia, and wind whip!
+ */
+class VerletChain {
+  pts: Vec2[];
+  prev: Vec2[];
+  readonly segLen: number;
+  private initialized = false;
+
+  constructor(count: number, segLen: number) {
+    this.segLen = segLen;
+    this.pts = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
+    this.prev = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
+  }
+
+  step(anchorX: number, anchorY: number, windX: number, windY: number, gravity: number, time: number, phase: number): void {
+    if (!this.initialized || Math.hypot(anchorX - this.pts[0].x, anchorY - this.pts[0].y) > 45) {
+      for (let i = 0; i < this.pts.length; i++) {
+        const px = anchorX + windX * i * 0.65;
+        const py = anchorY + i * this.segLen * 0.85;
+        this.pts[i] = { x: px, y: py };
+        this.prev[i] = { x: px, y: py };
+      }
+      this.initialized = true;
+    }
+
+    this.pts[0].x = anchorX;
+    this.pts[0].y = anchorY;
+    this.prev[0].x = anchorX;
+    this.prev[0].y = anchorY;
+
+    const damp = 0.84;
+    for (let i = 1; i < this.pts.length; i++) {
+      const pt = this.pts[i];
+      const pr = this.prev[i];
+      const vx = (pt.x - pr.x) * damp;
+      const vy = (pt.y - pr.y) * damp;
+      pr.x = pt.x;
+      pr.y = pt.y;
+      const gust = Math.sin(time * 7.8 - i * 0.8 + phase) * 0.48;
+      pt.x += vx + windX * 0.28 + gust * 0.35;
+      pt.y += vy + gravity + windY * 0.22 + gust * 0.52;
+    }
+
+    // Distance constraint solver (3 iterations for crisp cloth silhouette)
+    for (let iter = 0; iter < 3; iter++) {
+      this.pts[0].x = anchorX;
+      this.pts[0].y = anchorY;
+      for (let i = 1; i < this.pts.length; i++) {
+        const a = this.pts[i - 1];
+        const b = this.pts[i];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 0.001;
+        const diff = (dist - this.segLen) / dist;
+        if (i === 1) {
+          b.x -= dx * diff;
+          b.y -= dy * diff;
+        } else {
+          a.x += dx * diff * 0.25;
+          a.y += dy * diff * 0.25;
+          b.x -= dx * diff * 0.75;
+          b.y -= dy * diff * 0.75;
+        }
+      }
+    }
+  }
+}
+
+interface HeroPhysicsPack {
+  hair: VerletChain;
+  cloakTop: VerletChain;
+  cloakBot: VerletChain;
+  ribbon: VerletChain;
+  lastX: number;
+}
+
+const physicsPool = new Map<string, HeroPhysicsPack>();
+
+function getPhysics(key: string): HeroPhysicsPack {
+  let pack = physicsPool.get(key);
+  if (!pack) {
+    pack = {
+      hair: new VerletChain(7, 4.2),
+      cloakTop: new VerletChain(7, 5.4),
+      cloakBot: new VerletChain(7, 5.2),
+      ribbon: new VerletChain(6, 4.0),
+      lastX: 0,
+    };
+    physicsPool.set(key, pack);
+  }
+  return pack;
+}
+
+/** Draws a pixel-snapped thick articulated limb with selective outline & cel-shading! */
+function drawPixelLimb(
+  ctx: CanvasRenderingContext2D,
+  a: Vec2,
+  b: Vec2,
+  thick: number,
+  colOutline: string,
+  colMain: string,
+  colHi: string,
+): void {
+  pLine(ctx, a.x, a.y, b.x, b.y, colOutline, thick + 2);
+  pLine(ctx, a.x, a.y, b.x, b.y, colMain, thick);
+  pLine(ctx, a.x, a.y - 1, b.x, b.y - 1, colHi, Math.max(1, thick - 2));
+}
+
+/** Counter-rotating 2-Layer Sacred Xianxia Halo (`Pháp Luân`) scaled cleanly for 70px Tall Heroes! */
 export function drawMasterHalo(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -138,78 +284,150 @@ export function drawMasterHalo(
   boost = 1,
 ): void {
   const pal = PALETTES[arch];
-  const rOut = 21 + Math.sin(time * 3.5) * 0.8;
-  const rIn = 14;
+  const rOut = 23 + Math.sin(time * 3.2) * 0.8;
+  const rIn = 15;
 
-  // Outer dotted celestial ring + 8 orbiting luminous pearls
   const segs = 40;
   for (let i = 0; i < segs; i++) {
-    const a = (i / segs) * Math.PI * 2 + time * (arch === 'bach' ? -0.9 : 0.9);
+    const a = (i / segs) * Math.PI * 2 + time * (arch === 'bach' ? -0.85 : 0.85);
     const x = cx + Math.cos(a) * rOut;
     const y = cy + Math.sin(a) * rOut;
     if (i % 5 === 0) {
-      p(ctx, x - 1, y - 1, 3, 3, pal.auraOuter);
+      p(ctx, x - 1, y - 1, 2, 2, pal.auraOuter);
       p(ctx, x, y, 1, 1, '#ffffff');
     } else if (i % 2 === 0 || boost > 1.2) {
       p(ctx, x, y, 1, 1, pal.auraOuter);
     }
   }
 
-  // Inner counter-rotating sacred diamond/lotus octagon
   const pts = 8;
   for (let i = 0; i < pts; i++) {
-    const a1 = (i / pts) * Math.PI * 2 - time * (arch === 'bach' ? -1.4 : 1.4);
-    const a2 = ((i + 1) / pts) * Math.PI * 2 - time * (arch === 'bach' ? -1.4 : 1.4);
+    const a1 = (i / pts) * Math.PI * 2 - time * (arch === 'bach' ? -1.3 : 1.3);
+    const a2 = ((i + 1) / pts) * Math.PI * 2 - time * (arch === 'bach' ? -1.3 : 1.3);
     const x1 = cx + Math.cos(a1) * rIn;
     const y1 = cy + Math.sin(a1) * rIn;
     const x2 = cx + Math.cos(a2) * rIn;
     const y2 = cy + Math.sin(a2) * rIn;
-    if (i % 2 === 0) {
-      pLine(ctx, x1, y1, x2, y2, pal.auraInner, 1);
-    }
+    if (i % 2 === 0) pLine(ctx, x1, y1, x2, y2, pal.auraInner, 1);
     p(ctx, x1, y1, 1, 1, '#ffffff');
   }
 }
 
-/** Draws a sine-flowing multi-segment pixel ponytail or celestial silk ribbon! */
-function drawFlowingStrand(
+/**
+ * Draws a Hand-Held High-Craft Pixel Weapon anchored STRICTLY AT THE HERO'S GRIP HAND!
+ * Zero floating weapons — grip (0,0) aligns directly inside the character's clenched fingers!
+ */
+export function drawHeldWeapon(
   ctx: CanvasRenderingContext2D,
-  sx: number,
-  sy: number,
-  segs: number,
-  stepX: number,
-  stepY: number,
-  amp: number,
-  freq: number,
+  gripX: number,
+  gripY: number,
+  angle: number,
+  kind: MasterWeaponKind,
   time: number,
-  phase: number,
-  colDk: string,
-  colMid: string,
-  colHi: string,
-  thickBase: number,
+  tintOnly: string | null = null,
+  bowPullDist = 0,
 ): void {
-  let prevX = sx;
-  let prevY = sy;
-  for (let i = 1; i <= segs; i++) {
-    const u = i / segs;
-    const nx = sx + stepX * i;
-    const ny = sy + stepY * i + Math.sin(time * freq - i * 0.72 + phase) * amp * u;
-    const w = Math.max(1, Math.round(thickBase * (1 - u * 0.58)));
-    pLine(ctx, prevX, prevY + 1, nx, ny + 1, colDk, w);
-    pLine(ctx, prevX, prevY, nx, ny, u > 0.65 ? colHi : colMid, w);
-    prevX = nx;
-    prevY = ny;
+  const c = (hex: string) => tintOnly ?? hex;
+  ctx.save();
+  ctx.translate(Math.round(gripX), Math.round(gripY));
+  ctx.rotate(angle);
+
+  if (kind === 'loi_halberd') {
+    // 66px Thunder Halberd gripped along shaft (0,0 = mid-grip!)
+    p(ctx, -2, -46, 4, 68, c('#0c071a'));
+    p(ctx, -1, -45, 2, 66, c('#64748b'));
+    p(ctx, -1, -45, 1, 66, c('#e2e8f0'));
+    // Twin crescent thunder-axe wings
+    p(ctx, -12, -38, 24, 13, c('#0c071a'));
+    p(ctx, -11, -37, 22, 11, c('#312e81'));
+    p(ctx, -10, -36, 20, 9, c('#38bdf8'));
+    p(ctx, -5, -35, 10, 7, c('#9333ea'));
+    p(ctx, -2, -34, 4, 5, c('#f0abfc'));
+    p(ctx, -1, -33, 2, 3, c('#ffffff'));
+    p(ctx, -12, -35, 2, 7, c('#f0f9ff'));
+    p(ctx, 10, -35, 2, 7, c('#f0f9ff'));
+    // Spear apex
+    p(ctx, -2, -52, 4, 10, c('#0c071a'));
+    p(ctx, -1, -51, 2, 9, c('#e0f2fe'));
+    p(ctx, 0, -54, 1, 6, c('#ffffff'));
+    // Golden collar & pommel spike
+    p(ctx, -3, -24, 6, 2, c('#f59e0b'));
+    p(ctx, -3, 20, 6, 4, c('#f59e0b'));
+    p(ctx, -1, 22, 2, 2, c('#fef08a'));
+  } else if (kind === 'bach_sword' || kind === 'tienlo_sword') {
+    // 52px Sleek Immortal Longsword (0,0 = hand grip right below golden crossguard!)
+    const isJade = kind === 'tienlo_sword';
+    // Razor tapered blade (tip at y = -46)
+    p(ctx, -2, -44, 5, 40, c('#091426'));
+    p(ctx, -1, -47, 3, 5, c('#091426'));
+    p(ctx, -1, -43, 3, 39, c(isJade ? '#99f6e4' : '#bae6fd'));
+    p(ctx, 0, -46, 1, 41, c('#ffffff'));
+    p(ctx, 0, -38, 1, 30, c(isJade ? '#14b8a6' : '#38bdf8'));
+    // Ornate winged crossguard at y = -4
+    p(ctx, -7, -5, 15, 4, c('#091426'));
+    p(ctx, -6, -4, 13, 2, c('#ca8a04'));
+    p(ctx, -5, -4, 11, 1, c('#fde047'));
+    p(ctx, -1, -4, 3, 2, c(isJade ? '#2dd4bf' : '#38bdf8'));
+    // Wrapped grip (y = -1..+7) + pommel (y = +8)
+    p(ctx, -2, -1, 4, 10, c('#091426'));
+    p(ctx, -1, -1, 2, 9, c('#1e293b'));
+    p(ctx, -2, 8, 4, 3, c('#eab308'));
+    p(ctx, -1, 9, 2, 1, c('#fef08a'));
+  } else if (kind === 'tienlo_bow') {
+    // 48px Golden-Jade Recurve Spirit Bow gripped tightly at (0,0)
+    const pull = Math.max(0, bowPullDist);
+    // Upper & lower curved recurve limbs
+    pLine(ctx, -6, -24, 3, -14, c('#091116'), 4);
+    pLine(ctx, 3, -14, 1, 0, c('#091116'), 4);
+    pLine(ctx, 1, 0, 3, 14, c('#091116'), 4);
+    pLine(ctx, 3, 14, -6, 24, c('#091116'), 4);
+
+    pLine(ctx, -6, -24, 3, -14, c('#d97706'), 2);
+    pLine(ctx, 3, -14, 1, 0, c('#f59e0b'), 2);
+    pLine(ctx, 1, 0, 3, 14, c('#f59e0b'), 2);
+    pLine(ctx, 3, 14, -6, 24, c('#d97706'), 2);
+    // Jade grip wrap right at (0,0)
+    p(ctx, -1, -3, 3, 6, c('#14b8a6'));
+    p(ctx, 0, -2, 1, 4, c('#99f6e4'));
+    // Live Stretching Golden Bowstring
+    pLine(ctx, -6, -23, -6 - pull, 0, c('#fef08a'), 1);
+    pLine(ctx, -6 - pull, 0, -6, 23, c('#fef08a'), 1);
+    // Nocked Glowing Spirit Arrow!
+    if (pull > 1) {
+      pLine(ctx, -6 - pull, 0, 18, 0, c('#2dd4bf'), 2);
+      pLine(ctx, -5 - pull, 0, 19, 0, c('#ffffff'), 1);
+      p(ctx, 17, -2, 3, 5, c('#5eead4'));
+      p(ctx, 19, -1, 3, 3, c('#ffffff'));
+    }
+  } else {
+    // 68px Dragon-Flame War Spear gripped along shaft (0,0 = mid-grip!)
+    p(ctx, -2, -46, 4, 72, c('#091116'));
+    p(ctx, -1, -45, 2, 70, c('#334155'));
+    p(ctx, -1, -45, 1, 70, c('#94a3b8'));
+    // Crimson flowing tassel below spearhead
+    const tw = Math.round(Math.sin(time * 11) * 2.2);
+    p(ctx, -4, -34, 8, 4, c('#991b1b'));
+    p(ctx, -5 + tw, -31, 4, 7, c('#dc2626'));
+    p(ctx, 1 + tw, -31, 4, 6, c('#f87171'));
+    // Gold dragon collar
+    p(ctx, -3, -36, 6, 3, c('#eab308'));
+    p(ctx, -2, -36, 4, 1, c('#fef08a'));
+    // Razor gleaming jade spearhead
+    p(ctx, -4, -52, 8, 16, c('#091116'));
+    p(ctx, -3, -51, 6, 15, c('#14b8a6'));
+    p(ctx, -2, -56, 4, 19, c('#99f6e4'));
+    p(ctx, -1, -59, 2, 20, c('#ffffff'));
   }
+
+  ctx.restore();
 }
 
 /**
- * Draws the Upgraded AAA Indie `52px` Master Pixel Xianxia Hero!
- * Features:
- * - 1px hue-shifted dark outline + 4-step cel shading
- * - Expressive animated anime-pixel face (blinking, catchlights, battle brow glare!)
- * - Multi-layer sculpted hair + flowing wind-whipped ponytail & Celestial Silk Ribbons (`Tiên Đái`)
- * - Layered Daoist battle robe, crossed golden lapel, sculpted pauldrons, embroidered hem, split coat-tails
- * - Dynamic martial stances + neon afterimage ghosts (`Tàn Ảnh`) during dashes/flurry!
+ * Draws the Upgraded TALL HEROIC `70px` Master Pixel Xianxia Warrior!
+ * - True Heroic 1:6.5 Proportions (Katana ZERO / Blasphemous / Moonscars style — ZERO CHIBI!)
+ * - 22-Bone Hidden Rig + Exact Analytic 2-Bone IK Arms & Legs + Real Verlet Hair/Cloak/Ribbon Physics
+ * - 100% HAND-LOCKED Weapons (Sword, Two-Handed Bow, Two-Handed Spear & Thunder Halberd!)
+ * - Razor-crisp Katana ZERO Pixel Smear Arcs + Neon Afterimage Ghosts + Toggleable `Nón Lá U Minh` Bamboo Hat!
  */
 export function drawMasterFighter(
   ctx: CanvasRenderingContext2D,
@@ -220,408 +438,587 @@ export function drawMasterFighter(
 ): void {
   if (f.state === 'hidden') return;
 
-  // Neon Afterimage Ghosts (`Tàn Ảnh`) during dash & flurry!
-  if (f.state === 'dash' || f.state === 'flurry') {
-    const pal = PALETTES[arch];
-    for (let g = 2; g >= 1; g--) {
+  const pal = PALETTES[arch];
+  const weaponKind: MasterWeaponKind =
+    f.weaponKind ?? (arch === 'loi' ? 'loi_halberd' : (arch === 'bach' ? 'bach_sword' : 'tienlo_sword'));
+
+  // Neon Afterimage Ghosts (`Tàn Ảnh`) during dash, slash lunge & flurry!
+  if (f.state === 'dash' || f.state === 'flurry' || (f.state === 'slash' && (f.attackPhase ?? 0) > 0.25 && (f.attackPhase ?? 0) < 0.72)) {
+    const ghostCount = f.state === 'dash' ? 3 : 2;
+    for (let g = ghostCount; g >= 1; g--) {
       ctx.save();
-      ctx.globalAlpha = g === 2 ? 0.18 : 0.34;
+      ctx.globalAlpha = g === 3 ? 0.14 : (g === 2 ? 0.24 : 0.38);
+      const stepBack = f.state === 'dash' ? 8 : 4;
       const ghost: FighterRenderState = {
         ...f,
-        x: f.x - f.facing * g * (f.state === 'dash' ? 9 : 4),
+        x: f.x - f.facing * g * stepBack,
         flash: 0,
+        verletId: undefined,
       };
-      drawMasterBodyCore(ctx, ghost, arch, time - g * 0.04, pal.auraOuter);
+      drawTallHeroCore(ctx, ghost, arch, weaponKind, time - g * 0.035, pal.auraOuter, true);
       ctx.restore();
     }
   }
 
-  const jitterX = f.state === 'flurry' ? Math.sin(time * 74) * 2.2 : (f.state === 'chained' ? Math.sin(time * 48) * 1.1 : 0);
-  const bobY = f.state === 'chained' ? 2 : Math.sin(time * 4.4 + (arch === 'bach' ? 1.8 : 0)) * 1.4;
+  const jitterX = f.state === 'flurry' ? Math.sin(time * 74) * 1.8 : (f.state === 'chained' ? Math.sin(time * 48) * 1.0 : 0);
   const cx = Math.round(f.x + jitterX);
-  const fy = Math.round(f.y + bobY);
+  const fy = Math.round(f.y);
 
-  // 2-Layer Counter-Rotating Sacred Halo behind back!
+  // Subtle Sacred Halo behind back (centered on tall chest at y - 42!)
   if (showHalo) {
-    drawMasterHalo(ctx, cx - f.facing * 2, fy - 27, time, arch, f.state === 'beam' ? 1.6 : 1);
+    drawMasterHalo(ctx, cx - f.facing * 2, fy - 42, time, arch, f.state === 'beam' ? 1.5 : 1);
   }
 
-  drawMasterBodyCore(ctx, { ...f, x: cx, y: fy }, arch, time, null);
+  // Boss Attack Telegraph Glint Ring (Yellow = Parryable! Red = Unblockable Dash!)
+  if (f.telegraph && f.telegraph !== 'none') {
+    const tCol = f.telegraph === 'yellow' ? '#fde047' : '#fb7185';
+    const r = 10 + Math.sin(time * 28) * 3;
+    pLine(ctx, cx - r, fy - 54, cx + r, fy - 54, tCol, 2);
+    pLine(ctx, cx, fy - 54 - r, cx, fy - 54 + r, tCol, 2);
+    p(ctx, cx - 2, fy - 56, 5, 5, '#ffffff');
+  }
+
+  drawTallHeroCore(ctx, { ...f, x: cx, y: fy }, arch, weaponKind, time, null, false);
 }
 
-function drawMasterBodyCore(
+function drawTallHeroCore(
   ctx: CanvasRenderingContext2D,
   f: FighterRenderState,
   arch: MasterArchetype,
+  weaponKind: MasterWeaponKind,
   time: number,
   tintOnly: string | null,
+  isGhost: boolean,
 ): void {
   const pal = PALETTES[arch];
   const c = (hex: string) => tintOnly ?? hex;
   const dir = f.facing;
-  const wind = f.state === 'beam' ? 2.4 : (f.state === 'dash' || f.state === 'flurry' ? 1.9 : 1.0);
-  const lean = f.state === 'dash' ? 4 : (f.state === 'flurry' ? 2 : (f.state === 'beam' ? -1 : 0));
-  const crouch = f.state === 'chained' ? 3 : (f.state === 'beam' || f.state === 'charge' ? 2 : 0);
+  const st = f.state;
+  const ph = f.attackPhase ?? ((time * 1.35) % 1);
+  const combo = f.comboStep ?? 0;
+  const isBow = weaponKind === 'tienlo_bow';
+  const isPolearm = weaponKind === 'tienlo_spear' || weaponKind === 'loi_halberd';
+
+  const wind = st === 'beam' ? 2.6 : (st === 'dash' ? 2.8 : (st === 'run' || st === 'slash' || st === 'flurry' ? 1.9 : 1.0));
+  const breath = Math.sin(time * 3.2 + (arch === 'bach' ? 1.6 : 0));
+
+  // === 1. COMPUTE TALL HEROIC 1:6.5 KINEMATICS (LOCAL COORDS: +X = FORWARD, Y = 0 AT FLOOR!) ===
+  let pelvisX = 0;
+  let pelvisY = -30 + breath * 0.7;
+  let lean = 0.06; // forward torso lean radians
+  let headTilt = 0;
+
+  let footF: Vec2 = { x: 7, y: -1 };
+  let footB: Vec2 = { x: -8, y: -1 };
+
+  // Hand IK targets (shoulders are ~16px above pelvis, arm segments 11 + 11 = 22px)
+  let handF: Vec2 = { x: 9, y: -33 + breath * 0.8 };
+  let handB: Vec2 = { x: 11, y: -41 - breath * 0.6 }; // serene sword-seal hand!
+  let swordAngle = 2.08 + breath * 0.04; // diagonal blade stopping gracefully above mirror floor!
+  let bowPull = 0;
+  let smearAlpha = 0;
+  let weaponOnBack = false;
+  let bowShootArrow = false;
+
+  if (st === 'run') {
+    const cyc = time * 10.5;
+    pelvisY = -28 - Math.abs(Math.sin(cyc)) * 3.0;
+    lean = 0.34;
+    footF = { x: Math.sin(cyc) * 14, y: -1 - Math.max(0, Math.cos(cyc)) * 8 };
+    footB = { x: Math.sin(cyc + Math.PI) * 14, y: -1 - Math.max(0, Math.cos(cyc + Math.PI)) * 8 };
+    if (isBow) {
+      handB = { x: 14, y: -40 };
+      handF = { x: -4, y: -34 };
+    } else if (isPolearm) {
+      handB = { x: 13, y: -33 };
+      handF = { x: -6, y: -31 };
+    } else {
+      handF = { x: -8, y: -30 };
+      handB = { x: 12, y: -36 };
+      swordAngle = -1.92; // sleek Katana ZERO trailing sword!
+    }
+  } else if (st === 'dash') {
+    pelvisX = 3;
+    pelvisY = -25;
+    lean = 0.52;
+    footF = { x: 14, y: -2 };
+    footB = { x: -16, y: -5 };
+    if (isBow) {
+      handB = { x: 18, y: -38 };
+      handF = { x: -6, y: -36 };
+      bowPull = 8;
+    } else if (isPolearm) {
+      handB = { x: 19, y: -33 };
+      handF = { x: -2, y: -32 };
+    } else {
+      handF = { x: -11, y: -27 };
+      handB = { x: 15, y: -35 };
+      swordAngle = -1.78;
+    }
+  } else if (st === 'slash' || st === 'clash') {
+    const p0 = st === 'clash' ? 0.48 + Math.sin(time * 18) * 0.06 : ph;
+    if (isBow) {
+      // Two-Handed Archer Volley Draw & Snap Release!
+      pelvisY = -28;
+      lean = 0.14;
+      footF = { x: 11, y: -1 };
+      footB = { x: -10, y: -1 };
+      const drawAmt = p0 < 0.62 ? Math.min(1, p0 / 0.45) : 0;
+      bowPull = drawAmt * 11;
+      handB = { x: 18, y: -44 }; // Extended front bow grip!
+      handF = { x: 10 - drawAmt * 12, y: -44 }; // Rear draw hand pulling string to cheek!
+      if (p0 >= 0.62 && p0 < 0.92) bowShootArrow = true;
+    } else if (isPolearm) {
+      // Two-Handed Polearm Windup -> Supersonic Lunge Thrust!
+      const lunge = p0 < 0.30 ? -(p0 / 0.30) * 6 : (p0 < 0.68 ? Math.sin(((p0 - 0.30) / 0.38) * Math.PI * 0.5) * 12 : (1 - (p0 - 0.68) / 0.32) * 12);
+      pelvisX = lunge * 0.45;
+      pelvisY = -27;
+      lean = 0.24 + (lunge > 0 ? 0.18 : -0.10);
+      footF = { x: 13 + lunge * 0.3, y: -1 };
+      footB = { x: -12, y: -1 };
+      handB = { x: 15 + lunge, y: -38 };
+      handF = { x: -6 + lunge, y: -35 };
+      smearAlpha = p0 >= 0.32 && p0 <= 0.68 ? Math.sin(((p0 - 0.32) / 0.36) * Math.PI) : 0;
+    } else {
+      // 3-Hit Katana ZERO Martial Sword Combo!
+      if (combo === 1) {
+        // Reverse Upward Crescent Slash!
+        const sw = p0 < 0.28 ? 0 : Math.min(1, (p0 - 0.28) / 0.34);
+        const ease = 1 - Math.pow(1 - sw, 3);
+        pelvisX = -3 + ease * 8;
+        pelvisY = -27;
+        lean = 0.35 - ease * 0.42;
+        footF = { x: 12, y: -1 };
+        footB = { x: -11, y: -1 };
+        handF = { x: 16, y: -22 - ease * 30 };
+        handB = { x: -8, y: -35 };
+        swordAngle = 2.4 - ease * 3.6;
+        smearAlpha = p0 >= 0.28 && p0 <= 0.65 ? Math.sin(((p0 - 0.28) / 0.37) * Math.PI) : 0;
+      } else if (combo === 2) {
+        // Piercing Iaijutsu Lunge Thrust!
+        const sw = p0 < 0.25 ? 0 : Math.min(1, (p0 - 0.25) / 0.32);
+        const ease = 1 - Math.pow(1 - sw, 3);
+        pelvisX = -5 + ease * 13;
+        pelvisY = -25;
+        lean = 0.46;
+        footF = { x: 15, y: -1 };
+        footB = { x: -13, y: -1 };
+        handF = { x: -4 + ease * 24, y: -38 };
+        handB = { x: -9, y: -34 };
+        swordAngle = Math.PI * 0.5; // horizontal dead-straight piercing sword!
+        smearAlpha = p0 >= 0.25 && p0 <= 0.64 ? Math.sin(((p0 - 0.25) / 0.39) * Math.PI) : 0;
+      } else {
+        // Hit 1 / Clash: Overhead High-Speed Diagonal Cleave!
+        const sw = p0 < 0.28 ? 0 : Math.min(1, (p0 - 0.28) / 0.32);
+        const ease = 1 - Math.pow(1 - sw, 3);
+        pelvisX = -4 + ease * 9;
+        pelvisY = -27;
+        lean = -0.14 + ease * 0.52;
+        footF = { x: 12, y: -1 };
+        footB = { x: -11, y: -1 };
+        handF = { x: -6 + ease * 24, y: -56 + ease * 32 };
+        handB = { x: -8, y: -36 };
+        swordAngle = -2.25 + ease * 3.95;
+        smearAlpha = p0 >= 0.28 && p0 <= 0.64 ? Math.sin(((p0 - 0.28) / 0.36) * Math.PI) : 0;
+      }
+    }
+  } else if (st === 'parry') {
+    // Iron-Guard Sekiro Parry Stance!
+    pelvisX = -2;
+    pelvisY = -27;
+    lean = -0.10;
+    footF = { x: 11, y: -1 };
+    footB = { x: -11, y: -1 };
+    handF = { x: 13, y: -43 };
+    handB = { x: 6, y: -37 };
+    swordAngle = -0.35;
+  } else if (st === 'flurry') {
+    // Rapid Martial Blade/Fist Flurry!
+    const fast = Math.sin(time * 52);
+    pelvisY = -27;
+    lean = 0.26;
+    footF = { x: 11, y: -1 };
+    footB = { x: -10, y: -1 };
+    handF = { x: 14 + fast * 6, y: -40 + Math.cos(time * 52) * 5 };
+    handB = { x: 12 - fast * 6, y: -36 - Math.cos(time * 52) * 5 };
+    swordAngle = 0.95 + fast * 1.15;
+    smearAlpha = 0.72;
+  } else if (st === 'beam' || st === 'charge') {
+    // Horse-Stance Energy Beam Blast (Weapon slung across back!)
+    weaponOnBack = true;
+    pelvisY = -26;
+    lean = st === 'beam' ? 0.24 : -0.06;
+    footF = { x: 12, y: -1 };
+    footB = { x: -12, y: -1 };
+    handF = { x: 17, y: -40 + Math.sin(time * 28) * 1.2 };
+    handB = { x: 15, y: -44 - Math.sin(time * 28) * 1.2 };
+  } else if (st === 'chained') {
+    weaponOnBack = true;
+    pelvisY = -25;
+    lean = -0.18;
+    footF = { x: 6, y: -1 };
+    footB = { x: -6, y: -1 };
+    handF = { x: -2, y: -28 };
+    handB = { x: 2, y: -28 };
+  } else {
+    // IDLE: Cold Heroic Tall Master Stance!
+    if (isBow) {
+      handB = { x: 15, y: -41 + breath * 0.7 };
+      handF = { x: 5, y: -41 + breath * 0.7 };
+      bowPull = 4 + breath * 1.5;
+    } else if (isPolearm) {
+      // Heroic Polearm Ready Stance: both hands gripping shaft across chest/hip!
+      handB = { x: 12, y: -37 + breath * 0.6 };
+      handF = { x: -5, y: -31 + breath * 0.6 };
+    }
+  }
+
+  // Core Spine & Head Joints (Heroic 1:6.5 Proportions!)
+  const pelvis: Vec2 = { x: pelvisX, y: pelvisY };
+  const waist: Vec2 = { x: pelvis.x + Math.sin(lean) * 6, y: pelvis.y - Math.cos(lean) * 6 };
+  const chest: Vec2 = { x: waist.x + Math.sin(lean) * 11, y: waist.y - Math.cos(lean) * 11 };
+  const neck: Vec2 = { x: chest.x + Math.sin(lean) * 3, y: chest.y - Math.cos(lean) * 3 };
+  const headCenter: Vec2 = { x: neck.x + 1 + headTilt, y: neck.y - 6 };
+
+  const shB: Vec2 = { x: chest.x + 4, y: chest.y + 2 };
+  const shF: Vec2 = { x: chest.x - 4, y: chest.y + 2 };
+  const hipB: Vec2 = { x: pelvis.x + 2, y: pelvis.y + 1 };
+  const hipF: Vec2 = { x: pelvis.x - 2, y: pelvis.y + 1 };
+
+  // Solve Analytic 2-Bone IK for both Legs (15+15 = 30px!) & both Arms (11+11 = 22px!)
+  const legB = solveIK2D(hipB, footB, 15, 15, -1);
+  const legF = solveIK2D(hipF, footF, 15, 15, -1);
+  const armB = solveIK2D(shB, handB, 11, 11, 1);
+  const armF = solveIK2D(shF, handF, 11, 11, 1);
+
+  // === 2. STEP REAL VERLET PHYSICS FOR HAIR, SWEEPING CLOAK & WAIST RIBBON ===
+  const vKey = f.verletId ?? `${arch}_${isGhost ? 'g' : 'm'}`;
+  const phys = getPhysics(vKey);
+  const velX = f.vx !== undefined ? f.vx : (st === 'dash' ? dir * 18 : (st === 'run' ? dir * 9 : 0));
+  const localWindX = -1.6 * wind - (velX * dir) * 0.12;
+  const localWindY = st === 'beam' ? -0.55 : 0;
+
+  if (!isGhost) {
+    phys.hair.step(headCenter.x - 4, headCenter.y - 1, localWindX * 1.05, localWindY, 0.38, time, 0.2);
+    phys.cloakTop.step(chest.x - 5, chest.y + 1, localWindX * 1.25, localWindY, 0.45, time, 1.3);
+    phys.cloakBot.step(waist.x - 4, waist.y + 4, localWindX * 1.10, localWindY, 0.52, time, 2.2);
+    phys.ribbon.step(waist.x - 5, waist.y + 2, localWindX * 1.35, localWindY - 0.18, 0.22, time, 3.1);
+  }
 
   ctx.save();
   ctx.translate(Math.round(f.x), Math.round(f.y));
   ctx.scale(dir, 1);
 
-  // === 1. BACK FLOWING HAIR PONYTAIL, CLOAK & CELESTIAL SILK RIBBONS (`Tiên Đái`) ===
-  // Back figure-8 hovering immortal silk streamer behind shoulders (signature Xianxia detail!)
-  if (arch === 'bach' || arch === 'loi') {
-    const rx0 = -4 + lean;
-    const ry0 = -32 + crouch;
-    const wave = Math.sin(time * 5.2 * wind) * 3;
-    pLine(ctx, rx0 - 11, ry0 - 5 + wave, rx0 - 2, ry0 - 9 - wave * 0.4, c(pal.ribbonHi), 2);
-    pLine(ctx, rx0 - 2, ry0 - 9 - wave * 0.4, rx0 + 7, ry0 - 3 + wave * 0.5, c(pal.ribbon), 2);
-    drawFlowingStrand(ctx, rx0 - 10, ry0 - 4 + wave, 6, -2.5 * wind, 3.2, 2.8 * wind, 7.2, time, 0.5, c(pal.outline), c(pal.ribbon), c(pal.ribbonHi), 2);
-    drawFlowingStrand(ctx, rx0 - 7, ry0 + 6, 5, -2.6 * wind, 2.4, 2.2 * wind, 8.0, time, 2.1, c(pal.outline), c(pal.ribbon), c(pal.ribbonHi), 2);
-  } else {
-    // Tiên Lộ fluttering headband ribbons!
-    drawFlowingStrand(ctx, -6 + lean, -39 + crouch, 5, -2.4 * wind, 1.4, 2.4, 7.5, time, 0.4, c(pal.outline), c(pal.trim), c(pal.trimHi), 2);
-    drawFlowingStrand(ctx, -6 + lean, -37 + crouch, 4, -2.2 * wind, 2.2, 1.8, 8.2, time, 1.9, c(pal.outline), c(pal.ribbon), c(pal.ribbonHi), 1);
-  }
-
-  // Flowing back hair tail
-  drawFlowingStrand(
-    ctx, -5 + lean, -34 + crouch, 6, -2.1 * wind, 2.8, 2.2 * wind, 6.4, time, 0,
-    c(pal.outline), c(pal.hairDk), c(pal.hair), 4,
-  );
-
-  // Back sweeping coat/cloak panel
-  const cloakWave = Math.round(Math.sin(time * 6.5 * wind) * 2 * wind);
-  p(ctx, -11 - Math.round(wind * 2), -24 + crouch, 9, 20 - crouch, c(pal.outline));
-  p(ctx, -10 - Math.round(wind * 2), -23 + crouch, 7, 18 - crouch, c(pal.robeDk));
-  p(ctx, -12 - cloakWave, -10, 5, 7, c(pal.robe));
-  p(ctx, -12 - cloakWave, -4, 5, 1, c(pal.trim)); // gold hem edge
-
-  // === 2. BOOTS & MARTIAL STANCE LEGS ===
-  const stride = f.state === 'dash' ? 5 : (f.state === 'beam' || f.state === 'charge' ? 4 : (f.state === 'flurry' ? 3 : 1));
-  // Back leg
-  p(ctx, -6 - stride, -11, 6, 11, c(pal.outline));
-  p(ctx, -5 - stride, -10, 4, 9, c(pal.robeDk));
-  p(ctx, -5 - stride, -4, 5, 3, c(pal.trimDk)); // armored boot shin
-  p(ctx, -4 - stride, -2, 4, 1, c(pal.trim));
-  // Front leg
-  p(ctx, 1 + stride, -11, 6, 11, c(pal.outline));
-  p(ctx, 2 + stride, -10, 4, 9, c(pal.robe));
-  p(ctx, 2 + stride, -4, 5, 3, c(pal.trimDk));
-  p(ctx, 3 + stride, -2, 4, 1, c(pal.trimHi));
-
-  // === 3. BACK ARM ===
-  if (f.state === 'flurry') {
-    const ext = Math.round(Math.sin(time * 58 + 2.4) * 6);
-    p(ctx, 4 + ext, -26 + crouch, 9, 5, c(pal.outline));
-    p(ctx, 5 + ext, -25 + crouch, 7, 3, c(pal.auraOuter));
-    p(ctx, 10 + ext, -25 + crouch, 3, 3, '#ffffff');
-  } else if (f.state === 'beam' || f.state === 'charge') {
-    p(ctx, 5 + lean, -25 + crouch, 8, 5, c(pal.outline));
-    p(ctx, 6 + lean, -24 + crouch, 6, 3, c(pal.robeHi));
-    p(ctx, 11 + lean, -24 + crouch, 3, 3, c(pal.auraOuter));
-  }
-
-  // === 4. SCULPTED HEROIC TORSO (TAPERED WAIST + FLARING A-LINE XIANXIA SKIRT HEM!) ===
-  const tx = lean;
-  const ty = crouch;
-  // Upper chest silhouette (broad shoulders tapering into martial waist!)
-  p(ctx, -8 + tx, -29 + ty, 16, 10, c(pal.outline));
-  p(ctx, -7 + tx, -28 + ty, 4, 9, c(pal.robeDk));
-  p(ctx, -3 + tx, -28 + ty, 6, 9, c(pal.robe));
-  p(ctx, 3 + tx, -28 + ty, 4, 9, c(pal.robeHi));
-  // Narrower sculpted waist under sash
-  p(ctx, -7 + tx, -20 + ty, 14, 5, c(pal.outline));
-  p(ctx, -6 + tx, -19 + ty, 12, 4, c(pal.sash));
-  // Flaring A-Line Daoist Robe Skirt Hem (wider & flowing gracefully over boots!)
-  p(ctx, -8 + tx, -15 + ty, 16, 4, c(pal.outline));
-  p(ctx, -10 + tx, -12 + ty, 20, 6 - Math.min(3, ty), c(pal.outline));
-  p(ctx, -7 + tx, -15 + ty, 4, 4, c(pal.robeDk));
-  p(ctx, -3 + tx, -15 + ty, 6, 4, c(pal.robe));
-  p(ctx, 3 + tx, -15 + ty, 4, 4, c(pal.robeHi));
-  p(ctx, -9 + tx, -12 + ty, 5, 5 - Math.min(3, ty), c(pal.robeDk));
-  p(ctx, -4 + tx, -12 + ty, 8, 5 - Math.min(3, ty), c(pal.robe));
-  p(ctx, 4 + tx, -12 + ty, 5, 5 - Math.min(3, ty), c(pal.robeHi));
-
-  // Crossed Immortal V-Lapel Collar + Inner Robe!
-  p(ctx, -1 + tx, -28 + ty, 5, 7, c(pal.inner));
-  pLine(ctx, -3 + tx, -28 + ty, 3 + tx, -21 + ty, c(pal.trim), 2);
-  pLine(ctx, 5 + tx, -28 + ty, 2 + tx, -22 + ty, c(pal.trimHi), 1);
-
-  // Ornate Gold-Trimmed Waist Sash + Glowing Gem Buckle + Hanging Silk Tassel!
-  p(ctx, -7 + tx, -20 + ty, 14, 1, c(pal.trim));
-  p(ctx, -7 + tx, -15 + ty, 14, 1, c(pal.trimDk));
-  p(ctx, 0 + tx, -19 + ty, 4, 4, c(pal.trimHi));
-  p(ctx, 1 + tx, -18 + ty, 2, 2, c(pal.gem));
-  p(ctx, 1 + tx, -14 + ty, 2, 7, c(pal.sash));
-  p(ctx, 1 + tx, -8 + ty, 2, 2, c(pal.trimHi));
-  // Lower robe gold cloud-scroll embroidered hem border!
-  p(ctx, -9 + tx, -8, 18, 2, c(pal.trimDk));
-  for (let ex = -8 + tx; ex <= 7 + tx; ex += 3) {
-    p(ctx, ex, -8, 2, 1, c(pal.trimHi));
-  }
-  // Center front robe split showing inner martial tunic
-  p(ctx, -1 + tx, -13 + ty, 2, 6, c(pal.inner));
-
-  // Sculpted Curved Armored Shoulder Pauldron (layered 2-plate curve!)
-  p(ctx, -10 + tx, -29 + ty, 8, 5, c(pal.outline));
-  p(ctx, -9 + tx, -30 + ty, 6, 1, c(pal.outline));
-  p(ctx, -9 + tx, -29 + ty, 6, 4, c(pal.trimDk));
-  p(ctx, -8 + tx, -29 + ty, 5, 2, c(pal.trim));
-  p(ctx, -7 + tx, -29 + ty, 3, 1, c(pal.trimHi));
-  // Far shoulder hint
-  p(ctx, 5 + tx, -29 + ty, 4, 4, c(pal.outline));
-  p(ctx, 6 + tx, -28 + ty, 2, 2, c(pal.trim));
-
-  // Tiên Lộ iconic carved wooden gourd at waist!
-  if (arch === 'tienlo') {
-    p(ctx, -11 + tx, -19 + ty, 5, 7, c(pal.outline));
-    p(ctx, -10 + tx, -18 + ty, 3, 2, '#b45309');
-    p(ctx, -10 + tx, -16 + ty, 3, 3, '#d97706');
-    p(ctx, -9 + tx, -16 + ty, 1, 1, '#fef08a');
-  }
-
-  // === 5. ROUNDED ANIME-PIXEL HEAD, V-TAPERED JAW, LAYERED BANGS & BLINKING EYES ===
-  const hx = tx + 1;
-  const hy = -44 + ty;
-
-  // Sculpted Rounded Anime Cranium + Tapered V-Chin Silhouette (ZERO blocky corners!)
-  p(ctx, hx - 6, hy, 12, 1, c(pal.outline));        // rounded top crown
-  p(ctx, hx - 7, hy + 1, 14, 2, c(pal.outline));    // upper forehead curve
-  p(ctx, hx - 8, hy + 3, 16, 9, c(pal.outline));    // mid cranium/cheeks
-  p(ctx, hx - 7, hy + 12, 14, 2, c(pal.outline));   // tapered cheek curve
-  p(ctx, hx - 5, hy + 14, 11, 1, c(pal.outline));   // V-tapered anime chin!
-
-  // Layered Shaded Hair Crown Volume
-  p(ctx, hx - 6, hy + 1, 12, 3, c(pal.hairDk));
-  p(ctx, hx - 7, hy + 3, 14, 9, c(pal.hairDk));
-  p(ctx, hx - 6, hy + 2, 11, 5, c(pal.hair));
-  p(ctx, hx - 4, hy + 1, 7, 2, c(pal.hairHi));      // curved anime hair halo gloss!
-  p(ctx, hx - 2, hy + 3, 4, 1, c(pal.hairHi));
-
-  // Sculpted Tapered Face Plane (+X facing)
-  p(ctx, hx - 3, hy + 5, 10, 7, c(pal.skin));
-  p(ctx, hx - 2, hy + 12, 8, 2, c(pal.skin));       // tapered lower face
-  p(ctx, hx - 2, hy + 13, 7, 1, c(pal.skinSh));     // soft V-chin shade
-  p(ctx, hx - 3, hy + 5, 2, 7, c(pal.skinSh));      // cheek depth shadow
-
-  // Organic Layered Spiky Anime Bangs & Long Framing Side-Locks!
-  p(ctx, hx - 5, hy + 4, 12, 2, c(pal.hair));
-  p(ctx, hx - 3, hy + 6, 2, 2, c(pal.hairDk));      // left bang lock
-  p(ctx, hx + 1, hy + 5, 2, 3, c(pal.hair));        // center wispy bang spike!
-  p(ctx, hx + 5, hy + 5, 2, 2, c(pal.hairDk));      // right temple bang
-  p(ctx, hx - 6, hy + 6, 3, 10, c(pal.outline));    // framing side-lock outline
-  p(ctx, hx - 5, hy + 6, 2, 10, c(pal.hair));
-  p(ctx, hx - 4, hy + 7, 1, 7, c(pal.hairHi));
-
-  // Expressive Eyes (natural periodic blink + glowing battle intensity!)
-  const blinkPhase = (time * 0.9 + (arch === 'bach' ? 1.5 : 0)) % 4.2;
-  const isBlinking = blinkPhase > 4.05 && f.state === 'idle';
-  const intense = f.state === 'flurry' || f.state === 'beam' || f.state === 'clash' || f.state === 'charge';
-
-  if (isBlinking) {
-    p(ctx, hx - 1, hy + 9, 3, 1, c(pal.outline));
-    p(ctx, hx + 4, hy + 9, 2, 1, c(pal.outline));
-  } else {
-    // Near eye (3x3 crisp layered anime pixel eye)
-    p(ctx, hx - 1, hy + 7, 3, 1, c(pal.outline));
-    p(ctx, hx - 1, hy + 8, 3, 3, '#f8fafc');
-    p(ctx, hx, hy + 8, 2, 3, c(pal.eye));
-    p(ctx, hx + 1, hy + 8, 1, 1, '#ffffff');
-    p(ctx, hx, hy + 10, 2, 1, c(pal.eyeGlow));
-    // Far eye
-    p(ctx, hx + 4, hy + 7, 2, 1, c(pal.outline));
-    p(ctx, hx + 4, hy + 8, 2, 3, c(pal.eye));
-    p(ctx, hx + 5, hy + 8, 1, 1, '#ffffff');
-    p(ctx, hx + 4, hy + 10, 2, 1, c(pal.eyeGlow));
-    if (intense) {
-      p(ctx, hx - 1, hy + 6, 3, 1, c(pal.eyeGlow));
-      p(ctx, hx + 4, hy + 6, 2, 1, c(pal.eyeGlow));
+  // === 3. BACK VERLET FLOWING CLOAK & LONG HAIR TAIL ===
+  // Sweep filled cloth polygon between cloakTop & cloakBot Verlet chains!
+  for (let i = 0; i < phys.cloakTop.pts.length - 1; i++) {
+    const a1 = phys.cloakTop.pts[i];
+    const a2 = phys.cloakTop.pts[i + 1];
+    const b1 = phys.cloakBot.pts[i];
+    const b2 = phys.cloakBot.pts[i + 1];
+    const mid1 = { x: (a1.x + b1.x) * 0.5, y: (a1.y + b1.y) * 0.5 };
+    const mid2 = { x: (a2.x + b2.x) * 0.5, y: (a2.y + b2.y) * 0.5 };
+    pLine(ctx, a1.x, a1.y, a2.x, a2.y, c(pal.outline), 5);
+    pLine(ctx, mid1.x, mid1.y, mid2.x, mid2.y, c(pal.cloakDk), 6);
+    pLine(ctx, b1.x, b1.y, b2.x, b2.y, c(pal.cloak), 4);
+    if (i === phys.cloakTop.pts.length - 2) {
+      // Gold embroidered tattered cloak hem!
+      pLine(ctx, a2.x, a2.y, b2.x, b2.y, c(pal.trim), 2);
     }
   }
-  p(ctx, hx - 2, hy + 11, 2, 1, 'rgba(244,114,182,0.38)');
-  p(ctx, hx + 2, hy + 12, 2, 1, c(pal.skinSh));
 
-  // === 6. SIGNATURE SCULPTED DRAGON CROWN / IMMORTAL HAIRPIN ===
-  if (arch === 'loi') {
-    // Curved Crimson-Gold Twin Dragon Horns + Flame Tiara + Amethyst Jewel
-    p(ctx, hx - 7, hy - 5, 3, 6, c(pal.outline));
-    p(ctx, hx - 8, hy - 6, 2, 2, c(pal.outline));
-    p(ctx, hx - 6, hy - 4, 2, 4, c(pal.crown));
-    p(ctx, hx - 7, hy - 5, 2, 2, c(pal.crownHi));
-    p(ctx, hx + 4, hy - 5, 3, 6, c(pal.outline));
-    p(ctx, hx + 6, hy - 6, 2, 2, c(pal.outline));
-    p(ctx, hx + 5, hy - 4, 2, 4, c(pal.crown));
-    p(ctx, hx + 5, hy - 5, 2, 2, c(pal.crownHi));
-    p(ctx, hx - 3, hy - 6, 6, 7, c(pal.outline));
-    p(ctx, hx - 2, hy - 5, 4, 5, c(pal.crownDk));
-    p(ctx, hx - 1, hy - 4, 2, 4, c(pal.crownHi));
-    p(ctx, hx - 1, hy - 2, 2, 2, c(pal.gem));
-    p(ctx, hx - 5, hy, 10, 2, c(pal.trim));
+  // Verlet Celestial Silk Ribbon
+  for (let i = 0; i < phys.ribbon.pts.length - 1; i++) {
+    const a = phys.ribbon.pts[i];
+    const b = phys.ribbon.pts[i + 1];
+    pLine(ctx, a.x, a.y + 1, b.x, b.y + 1, c(pal.outline), 2);
+    pLine(ctx, a.x, a.y, b.x, b.y, i > 2 ? c(pal.ribbonHi) : c(pal.ribbon), 2);
+  }
+
+  // Verlet Flowing Long Hair Ponytail!
+  for (let i = 0; i < phys.hair.pts.length - 1; i++) {
+    const a = phys.hair.pts[i];
+    const b = phys.hair.pts[i + 1];
+    const th = Math.max(1, Math.round(3.6 - i * 0.45));
+    pLine(ctx, a.x, a.y + 1, b.x, b.y + 1, c(pal.outline), th + 1);
+    pLine(ctx, a.x, a.y, b.x, b.y, i < 2 ? c(pal.hair) : c(pal.hairDk), th);
+  }
+
+  // Back-Mounted Sheathed Weapon (only during Beam / Chained!)
+  if (weaponOnBack && f.weaponVisible) {
+    drawHeldWeapon(ctx, chest.x - 4, chest.y + 2, -0.58, weaponKind, time, tintOnly, 0);
+  }
+
+  // === 4. BACK LEG & BACK ARM (2-Bone IK, darker atmospheric shade!) ===
+  drawPixelLimb(ctx, hipB, legB.mid, 4, c(pal.outline), c(pal.robeDk), c(pal.robe));
+  drawPixelLimb(ctx, legB.mid, legB.end, 3, c(pal.outline), c(pal.bootDk), c(pal.boot));
+  // Back martial boot foot
+  p(ctx, legB.end.x - 2, legB.end.y - 2, 7, 3, c(pal.outline));
+  p(ctx, legB.end.x - 1, legB.end.y - 1, 5, 2, c(pal.boot));
+
+  // Back Arm (extended holding Bow / front grip of Polearm / Sword-Seal!)
+  drawPixelLimb(ctx, shB, armB.mid, 3, c(pal.outline), c(pal.robeDk), c(pal.robe));
+  drawPixelLimb(ctx, armB.mid, armB.end, 2, c(pal.outline), c(pal.boot), c(pal.trimDk));
+  p(ctx, armB.end.x - 1, armB.end.y - 1, 3, 3, c(pal.skinSh));
+
+  // If holding Bow, render Bow RIGHT IN BACK HAND before Front Arm draws string!
+  if (isBow && f.weaponVisible && !weaponOnBack) {
+    drawHeldWeapon(ctx, armB.end.x + 1, armB.end.y, 0, weaponKind, time, tintOnly, bowPull);
+    // Clenched fingers over bow handle!
+    p(ctx, armB.end.x - 1, armB.end.y - 1, 3, 3, c(pal.skin));
+  }
+
+  // === 5. FRONT LEG (Long Athletic 30px Martial Leg + High-Collar Boot!) ===
+  drawPixelLimb(ctx, hipF, legF.mid, 4, c(pal.outline), c(pal.robe), c(pal.robeHi));
+  drawPixelLimb(ctx, legF.mid, legF.end, 3, c(pal.outline), c(pal.boot), c(pal.trimDk));
+  // Gold knee guard & shin greave detail
+  p(ctx, legF.mid.x - 1, legF.mid.y - 1, 3, 2, c(pal.trim));
+  p(ctx, legF.end.x - 2, legF.end.y - 2, 7, 3, c(pal.outline));
+  p(ctx, legF.end.x - 1, legF.end.y - 1, 5, 2, c(pal.boot));
+  p(ctx, legF.end.x + 1, legF.end.y - 1, 2, 1, c(pal.trim));
+
+  // === 6. SPLIT FLOWING DAOIST COAT-TAILS (EXPOSING LONG ATHLETIC LEGS!) ===
+  const tailKick = Math.max(0, (legF.mid.x - pelvis.x) * 0.4);
+  const flapWave = Math.round(Math.sin(time * 6.5 * wind) * 1.8 * wind);
+  // Rear coat-tail
+  pLine(ctx, pelvis.x - 4, pelvis.y + 1, pelvis.x - 10 - flapWave, pelvis.y + 17, c(pal.outline), 6);
+  pLine(ctx, pelvis.x - 4, pelvis.y + 1, pelvis.x - 10 - flapWave, pelvis.y + 16, c(pal.robeDk), 4);
+  p(ctx, pelvis.x - 12 - flapWave, pelvis.y + 15, 4, 2, c(pal.trim));
+  // Narrow central martial loin-tab (leaves legs clean & athletic!)
+  pLine(ctx, pelvis.x + 1, pelvis.y + 1, pelvis.x + 2 + tailKick * 0.4, pelvis.y + 15, c(pal.outline), 5);
+  pLine(ctx, pelvis.x + 1, pelvis.y + 1, pelvis.x + 2 + tailKick * 0.4, pelvis.y + 14, c(pal.robe), 3);
+  p(ctx, pelvis.x + 1 + tailKick * 0.4, pelvis.y + 13, 3, 2, c(pal.trimHi));
+
+  // === 7. HEROIC V-TAPER TORSO (BROAD SHOULDERS -> NARROW WAIST -> HIGH V-COLLAR!) ===
+  // Broad upper chest & tapered waist
+  pLine(ctx, waist.x, waist.y + 2, chest.x, chest.y - 2, c(pal.outline), 11);
+  pLine(ctx, waist.x, waist.y + 1, chest.x, chest.y - 1, c(pal.robe), 9);
+  // Shadowed back torso & sunlit front chest bevel (Selective Outlining!)
+  pLine(ctx, waist.x - 3, waist.y + 1, chest.x - 4, chest.y - 1, c(pal.robeDk), 3);
+  pLine(ctx, waist.x + 3, waist.y + 1, chest.x + 4, chest.y - 1, c(pal.robeHi), 2);
+  pLine(ctx, waist.x + 5, waist.y + 1, chest.x + 6, chest.y - 1, c(pal.outlineLit), 1);
+
+  // High Crossed Immortal V-Lapel Collar + Inner Silk Tunic
+  pLine(ctx, chest.x - 2, chest.y - 2, waist.x + 1, waist.y + 1, c(pal.trim), 2);
+  pLine(ctx, chest.x + 4, chest.y - 2, waist.x + 1, waist.y, c(pal.trimHi), 1);
+  p(ctx, chest.x, chest.y - 2, 3, 4, c(pal.inner));
+
+  // Tapered Waist Martial Belt + Glowing Jade Buckle
+  p(ctx, waist.x - 5, waist.y, 11, 4, c(pal.outline));
+  p(ctx, waist.x - 4, waist.y + 1, 9, 2, c(pal.sash));
+  p(ctx, waist.x + 1, waist.y, 3, 3, c(pal.trimHi));
+  p(ctx, waist.x + 2, waist.y + 1, 1, 1, c(pal.gem));
+
+  // Tiên Lộ Wine Gourd at back waist
+  if (arch === 'tienlo') {
+    p(ctx, waist.x - 8, waist.y + 1, 4, 6, c(pal.outline));
+    p(ctx, waist.x - 7, waist.y + 2, 2, 4, c('#d97706'));
+    p(ctx, waist.x - 7, waist.y + 2, 1, 2, c('#fde68a'));
+  }
+
+  // === 8. SLIM NECK + COMPACT SHARP WARRIOR HEAD (`9×10px`, RATIO 1:6.6 — ZERO CHIBI!) ===
+  p(ctx, neck.x - 2, neck.y - 3, 4, 4, c(pal.outline));
+  p(ctx, neck.x - 1, neck.y - 3, 2, 3, c(pal.skinSh));
+
+  const hx = Math.round(headCenter.x);
+  const hy = Math.round(headCenter.y);
+
+  // Compact angular cranium & sharp jawline (9x10px total!)
+  p(ctx, hx - 4, hy - 5, 8, 1, c(pal.outline));
+  p(ctx, hx - 5, hy - 4, 10, 7, c(pal.outline));
+  p(ctx, hx - 4, hy + 3, 8, 2, c(pal.outline));
+  p(ctx, hx - 2, hy + 5, 5, 1, c(pal.outline)); // sharp warrior chin!
+
+  // Hair cap
+  p(ctx, hx - 4, hy - 4, 8, 3, c(pal.hair));
+  p(ctx, hx - 4, hy - 3, 3, 6, c(pal.hairDk));
+  p(ctx, hx - 2, hy - 4, 4, 1, c(pal.hairHi));
+
+  // Cold chiseled face plane (+X facing, NO pink anime blush!)
+  p(ctx, hx - 1, hy - 1, 5, 5, c(pal.skin));
+  p(ctx, hx - 1, hy + 3, 4, 2, c(pal.skinSh)); // strong jaw shadow
+  p(ctx, hx - 1, hy - 1, 1, 4, c(pal.skinSh)); // cheek hollow shadow
+
+  // Windswept sharp bangs framing temple
+  p(ctx, hx - 3, hy - 2, 7, 1, c(pal.hair));
+  p(ctx, hx + 1, hy - 1, 1, 2, c(pal.hairDk));
+  p(ctx, hx - 3, hy, 2, 6, c(pal.hair)); // side lock
+
+  // Piercing Narrow Cold Warrior Eyes (1px razor slit + glowing sword-intent flare!)
+  const blinkT = (time * 0.85 + (arch === 'bach' ? 1.7 : 0)) % 4.6;
+  const isBlink = blinkT > 4.48 && st === 'idle';
+  const flare = st === 'slash' || st === 'clash' || st === 'parry' || st === 'beam' || st === 'dash' || f.useHat;
+  if (!isBlink) {
+    p(ctx, hx, hy, 2, 1, c(pal.outline));
+    p(ctx, hx + 3, hy, 2, 1, c(pal.outline));
+    p(ctx, hx + 1, hy + 1, 1, 1, c(flare ? pal.eyeGlow : '#0f172a'));
+    p(ctx, hx + 3, hy + 1, 1, 1, c(flare ? pal.eyeGlow : '#0f172a'));
+    if (flare && !tintOnly) {
+      // Subtle Katana ZERO luminous eye-trail spark!
+      p(ctx, hx, hy + 1, 1, 1, '#ffffff');
+    }
+  } else {
+    p(ctx, hx, hy + 1, 4, 1, c(pal.outline));
+  }
+
+  // Headgear: Toggleable `Nón Lá U Minh` (Wide Dark Wuxia Bamboo Hat!) OR Sleek Sculpted Crown/Topknot!
+  if (f.useHat) {
+    // Wide Sleek Dark Conical Bamboo Hat (`26px` wide × `7px` tall) casting mysterious shadow over brow!
+    p(ctx, hx - 3, hy - 8, 6, 2, c(pal.outline));
+    p(ctx, hx - 8, hy - 6, 16, 2, c(pal.outline));
+    p(ctx, hx - 13, hy - 4, 26, 3, c(pal.outline));
+    // Woven dark bamboo layers + golden accent rim
+    p(ctx, hx - 2, hy - 7, 4, 1, c(pal.trim));
+    p(ctx, hx - 7, hy - 5, 14, 1, c('#3b2e26'));
+    p(ctx, hx - 11, hy - 4, 22, 1, c('#261d18'));
+    p(ctx, hx - 12, hy - 3, 24, 1, c(pal.trimDk));
+    p(ctx, hx - 4, hy - 3, 14, 1, c(pal.trim));
+    // Shadow cast over upper face — leaves piercing glowing eyes shining from darkness!
+    p(ctx, hx - 2, hy - 1, 6, 1, c(pal.outline));
+    p(ctx, hx + 1, hy + 1, 1, 1, c(pal.eyeGlow));
+    p(ctx, hx + 3, hy + 1, 1, 1, c(pal.eyeGlow));
+  } else if (arch === 'loi') {
+    // Sleek Compact Crimson-Gold Dragon Horns (NOT oversized chibi!)
+    p(ctx, hx - 4, hy - 9, 2, 5, c(pal.outline));
+    p(ctx, hx - 5, hy - 10, 2, 2, c(pal.crownHi));
+    p(ctx, hx - 4, hy - 8, 1, 3, c(pal.crown));
+    p(ctx, hx + 2, hy - 9, 2, 5, c(pal.outline));
+    p(ctx, hx + 3, hy - 10, 2, 2, c(pal.crownHi));
+    p(ctx, hx + 2, hy - 8, 1, 3, c(pal.crown));
+    p(ctx, hx - 2, hy - 8, 4, 4, c(pal.crownDk));
+    p(ctx, hx - 1, hy - 7, 2, 2, c(pal.gem));
   } else if (arch === 'bach') {
-    // Crystal Ice-Dragon Antlers + Floating Frost Shards!
-    p(ctx, hx - 7, hy - 6, 3, 7, c(pal.outline));
-    p(ctx, hx - 8, hy - 7, 2, 2, c(pal.outline));
-    p(ctx, hx - 6, hy - 5, 2, 5, c(pal.crown));
-    p(ctx, hx - 7, hy - 6, 2, 3, c(pal.crownHi));
-    p(ctx, hx + 4, hy - 6, 3, 7, c(pal.outline));
-    p(ctx, hx + 6, hy - 7, 2, 2, c(pal.outline));
-    p(ctx, hx + 5, hy - 5, 2, 5, c(pal.crown));
-    p(ctx, hx + 5, hy - 6, 2, 3, c(pal.crownHi));
-    p(ctx, hx - 2, hy - 7, 4, 8, c(pal.outline));
-    p(ctx, hx - 1, hy - 6, 2, 6, c(pal.crownHi));
-    p(ctx, hx - 1, hy - 2, 2, 2, c(pal.gem));
-    p(ctx, hx - 5, hy, 10, 2, c(pal.crown));
-    const fBob = Math.round(Math.sin(time * 5) * 1.5);
-    p(ctx, hx - 10, hy - 4 + fBob, 2, 2, '#e0f2fe');
-    p(ctx, hx + 9, hy - 5 - fBob, 2, 2, '#bae6fd');
+    // Sleek Crystal Ice-Dragon Crown
+    p(ctx, hx - 4, hy - 9, 2, 5, c(pal.crown));
+    p(ctx, hx - 5, hy - 10, 2, 2, c(pal.crownHi));
+    p(ctx, hx + 2, hy - 9, 2, 5, c(pal.crown));
+    p(ctx, hx + 3, hy - 10, 2, 2, c(pal.crownHi));
+    p(ctx, hx - 1, hy - 9, 2, 5, c(pal.crownHi));
+    p(ctx, hx - 1, hy - 6, 2, 1, c(pal.gem));
   } else {
-    // Tiên Lộ Jade Topknot + Golden Hairpin + Cultivator Headband!
-    p(ctx, hx - 4, hy - 5, 7, 6, c(pal.outline));
-    p(ctx, hx - 3, hy - 4, 5, 4, c(pal.hair));
-    p(ctx, hx - 2, hy - 3, 3, 2, c(pal.crown));
-    p(ctx, hx - 8, hy - 2, 15, 1, c(pal.trimHi));
-    p(ctx, hx - 6, hy + 2, 12, 2, c(pal.inner));
-    p(ctx, hx + 3, hy + 2, 2, 2, c(pal.gem));
+    // Sleek Immortal Jade Topknot + Thin Gold Hairpin!
+    p(ctx, hx - 3, hy - 9, 5, 4, c(pal.outline));
+    p(ctx, hx - 2, hy - 8, 3, 3, c(pal.hair));
+    p(ctx, hx - 1, hy - 7, 2, 2, c(pal.crown));
+    p(ctx, hx - 6, hy - 7, 11, 1, c(pal.trimHi));
   }
 
-  // === 7. FRONT ARM & WIDE DRAPED IMMORTAL SLEEVE ===
-  if (f.state === 'flurry') {
-    const ext = Math.round(Math.sin(time * 58) * 7);
-    p(ctx, 2 + ext, -22 + crouch, 10, 6, c(pal.outline));
-    p(ctx, 3 + ext, -21 + crouch, 8, 4, c(pal.robeHi));
-    p(ctx, 9 + ext, -21 + crouch, 4, 4, c(pal.auraOuter));
-    p(ctx, 11 + ext, -20 + crouch, 2, 2, '#ffffff');
-  } else if (f.state === 'beam' || f.state === 'charge') {
-    p(ctx, 1 + tx, -23 + ty, 11, 6, c(pal.outline));
-    p(ctx, 2 + tx, -22 + ty, 8, 4, c(pal.robeHi));
-    p(ctx, 4 + tx, -22 + ty, 5, 1, c(pal.trimHi));
-    p(ctx, 9 + tx, -22 + ty, 3, 4, c(pal.skin));
-    p(ctx, 11 + tx, -22 + ty, 2, 4, c(pal.auraOuter));
-  } else if (f.state === 'clash') {
-    p(ctx, 1 + tx, -28 + ty, 9, 6, c(pal.outline));
-    p(ctx, 2 + tx, -27 + ty, 7, 4, c(pal.robeHi));
-    p(ctx, 7 + tx, -27 + ty, 3, 3, c(pal.skin));
-  } else if (f.state === 'chained') {
-    p(ctx, -6 + tx, -22 + ty, 6, 9, c(pal.outline));
-    p(ctx, -5 + tx, -21 + ty, 4, 7, c(pal.robe));
-    p(ctx, -4 + tx, -15 + ty, 3, 2, c(pal.skin));
-  } else {
-    // Graceful flared Daoist wide sleeve draping down cleanly!
-    p(ctx, -6 + tx, -24 + ty, 7, 8, c(pal.outline));
-    p(ctx, -7 + tx, -18 + ty, 8, 5, c(pal.outline));
-    p(ctx, -5 + tx, -23 + ty, 5, 9, c(pal.robeHi));
-    p(ctx, -6 + tx, -17 + ty, 6, 3, c(pal.robe));
-    p(ctx, -6 + tx, -15 + ty, 6, 2, c(pal.trim));
-    p(ctx, -3 + tx, -13 + ty, 3, 3, c(pal.skin));
+  // === 9. HAND-LOCKED WEAPON (SWORD / TWO-HAND POLEARM) + KATANA ZERO SMEAR ARC! ===
+  if (f.weaponVisible && !weaponOnBack && !isBow) {
+    if (isPolearm) {
+      // EXACT Two-Hand Shaft Vector from Rear Hand (armF) -> Front Hand (armB)!
+      const shaftAng = Math.atan2(armB.end.y - armF.end.y, armB.end.x - armF.end.x) + Math.PI * 0.5;
+      const midX = (armF.end.x + armB.end.x) * 0.5;
+      const midY = (armF.end.y + armB.end.y) * 0.5;
+      drawHeldWeapon(ctx, midX, midY, shaftAng, weaponKind, time, tintOnly, 0);
+
+      // Piercing Spear/Halberd Smear Flash!
+      if (smearAlpha > 0.08 && !tintOnly) {
+        const tipX = midX + Math.sin(shaftAng) * 52;
+        const tipY = midY - Math.cos(shaftAng) * 52;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = smearAlpha * 0.85;
+        pLine(ctx, tipX - 18, tipY - 4, tipX + 14, tipY, pal.auraOuter, 4);
+        pLine(ctx, tipX - 18, tipY + 4, tipX + 14, tipY, pal.auraOuter, 4);
+        pLine(ctx, tipX - 10, tipY, tipX + 18, tipY, '#ffffff', 2);
+        ctx.restore();
+      }
+    } else {
+      // Sword gripped strictly inside Front Hand (armF.end)!
+      if (smearAlpha > 0.08 && !tintOnly) {
+        // Razor-crisp Solid Curved Katana ZERO Pixel Crescent Smear Ribbon!
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const cxA = chest.x + 8;
+        const cyA = chest.y + 4;
+        const steps = 26;
+        const aStart = combo === 1 ? 1.35 : -1.72;
+        const aEnd = combo === 1 ? -1.35 : 1.08;
+        let prevOx = 0, prevOy = 0, prevMx = 0, prevMy = 0;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const a = aStart + (aEnd - aStart) * u;
+          const bell = Math.sin(u * Math.PI);
+          const rOut = 32 + bell * 9;
+          const rMid = 26 + bell * 5;
+          const ox = cxA + Math.cos(a) * rOut;
+          const oy = cyA + Math.sin(a) * rOut;
+          const mx = cxA + Math.cos(a) * rMid;
+          const my = cyA + Math.sin(a) * rMid;
+          if (i > 0) {
+            ctx.globalAlpha = smearAlpha * bell * 0.72;
+            pLine(ctx, prevMx, prevMy, mx, my, pal.auraOuter, 5);
+            ctx.globalAlpha = smearAlpha * bell * 0.96;
+            pLine(ctx, prevOx, prevOy, ox, oy, '#ffffff', 2);
+          }
+          prevOx = ox; prevOy = oy; prevMx = mx; prevMy = my;
+        }
+        ctx.restore();
+      }
+      drawHeldWeapon(ctx, armF.end.x, armF.end.y, swordAngle, weaponKind, time, tintOnly, 0);
+    }
   }
 
-  // Hit flash overlay
-  if (f.flash > 0.05 && !tintOnly) {
-    ctx.globalAlpha = Math.min(0.85, f.flash);
-    p(ctx, -10 + tx, -48 + ty, 20, 48 - ty, '#ffffff');
-    ctx.globalAlpha = 1;
+  // === 10. FRONT ARM + SCULPTED SHOULDER PAULDRON + CLENCHED GRIP HAND OVER HILT! ===
+  drawPixelLimb(ctx, shF, armF.mid, 3, c(pal.outline), c(pal.robeHi), c(pal.robeHi));
+  drawPixelLimb(ctx, armF.mid, armF.end, 2, c(pal.outline), c(pal.boot), c(pal.trim));
+  // Sharp Armored Dragon Shoulder Pauldron snapped to Front Shoulder!
+  p(ctx, shF.x - 4, shF.y - 3, 7, 5, c(pal.outline));
+  p(ctx, shF.x - 3, shF.y - 2, 5, 3, c(pal.trimDk));
+  p(ctx, shF.x - 2, shF.y - 2, 4, 2, c(pal.trim));
+  p(ctx, shF.x - 1, shF.y - 2, 2, 1, c(pal.trimHi));
+  // Front Hand Clenched OVER weapon grip!
+  p(ctx, armF.end.x - 2, armF.end.y - 2, 4, 4, c(pal.outline));
+  p(ctx, armF.end.x - 1, armF.end.y - 1, 2, 2, c(pal.skin));
+
+  // Bow Released Spirit Arrow Streak!
+  if (bowShootArrow && !tintOnly) {
+    const fly = Math.min(1, (ph - 0.62) / 0.30);
+    const ax = armB.end.x + 14 + fly * 92;
+    const ay = armB.end.y;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    pLine(ctx, ax - 24, ay, ax, ay, pal.auraOuter, 3);
+    pLine(ctx, ax - 16, ay, ax + 4, ay, '#ffffff', 1);
+    ctx.restore();
+  }
+
+  // Parry Cross-Spark Diamond when in Parry stance!
+  if (st === 'parry' && !tintOnly) {
+    const sx = armF.end.x + 4;
+    const sy = armF.end.y - 6;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    pLine(ctx, sx - 12, sy, sx + 12, sy, '#fde047', 2);
+    pLine(ctx, sx, sy - 12, sx, sy + 12, '#fde047', 2);
+    p(ctx, sx - 2, sy - 2, 5, 5, '#ffffff');
+    ctx.restore();
   }
 
   ctx.restore();
-}
 
-/**
- * Draws Ornate High-Craft `36–46px` Pixel Spirit Weapons (Sword / Halberd / Bow / Spear)!
- */
-export function drawMasterWeapon(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  angle: number,
-  kind: 'loi_halberd' | 'bach_sword' | 'tienlo_sword' | 'tienlo_bow' | 'tienlo_spear',
-  time: number,
-): void {
-  const hover = Math.sin(time * 5.0 + x * 0.05) * 2.2;
-  ctx.save();
-  ctx.translate(Math.round(x), Math.round(y + hover));
-  ctx.rotate(angle);
-
-  if (kind === 'loi_halberd') {
-    p(ctx, -2, -32, 4, 48, '#0d071c');
-    p(ctx, -1, -31, 2, 46, '#64748b');
-    p(ctx, -1, -31, 1, 46, '#e2e8f0');
-    p(ctx, -11, -28, 22, 13, '#0d071c');
-    p(ctx, -10, -27, 20, 11, '#312e81');
-    p(ctx, -9, -26, 18, 9, '#38bdf8');
-    p(ctx, -5, -25, 10, 7, '#9333ea');
-    p(ctx, -2, -24, 4, 5, '#f0abfc');
-    p(ctx, -1, -23, 2, 3, '#ffffff');
-    p(ctx, -11, -25, 2, 7, '#f0f9ff');
-    p(ctx, 9, -25, 2, 7, '#f0f9ff');
-    p(ctx, -2, -37, 4, 8, '#0d071c');
-    p(ctx, -1, -36, 2, 7, '#e0f2fe');
-    p(ctx, 0, -38, 1, 4, '#ffffff');
-    p(ctx, -3, -15, 6, 2, '#f59e0b');
-    p(ctx, -3, 13, 6, 4, '#f59e0b');
-    p(ctx, -1, 14, 2, 2, '#fef08a');
-  } else if (kind === 'bach_sword' || kind === 'tienlo_sword') {
-    const isJade = kind === 'tienlo_sword';
-    p(ctx, -3, -36, 6, 38, '#0a162b');
-    p(ctx, -2, -35, 4, 36, isJade ? '#99f6e4' : '#bae6fd');
-    p(ctx, -1, -38, 2, 39, '#ffffff');
-    p(ctx, -1, -32, 2, 26, isJade ? '#14b8a6' : '#38bdf8');
-    p(ctx, 0, -34, 1, 22, '#f0f9ff');
-    p(ctx, -10, 0, 20, 5, '#0a162b');
-    p(ctx, -9, 1, 18, 3, '#ca8a04');
-    p(ctx, -8, 1, 16, 2, '#facc15');
-    p(ctx, -3, 0, 6, 6, '#fef08a');
-    p(ctx, -1, 2, 2, 2, isJade ? '#2dd4bf' : '#38bdf8');
-    p(ctx, -2, 6, 4, 10, '#0a162b');
-    p(ctx, -1, 6, 2, 9, '#334155');
-    p(ctx, -3, 14, 6, 4, '#facc15');
-    p(ctx, -1, 15, 2, 2, isJade ? '#5eead4' : '#e0f2fe');
-  } else if (kind === 'tienlo_bow') {
-    const pull = 4 + Math.sin(time * 4.5) * 3.5;
-    pLine(ctx, -4, -22, 6, -12, '#0b141a', 4);
-    pLine(ctx, 6, -12, 4, 0, '#0b141a', 4);
-    pLine(ctx, 4, 0, 6, 12, '#0b141a', 4);
-    pLine(ctx, 6, 12, -4, 22, '#0b141a', 4);
-
-    pLine(ctx, -4, -22, 6, -12, '#d97706', 2);
-    pLine(ctx, 6, -12, 4, 0, '#f59e0b', 2);
-    pLine(ctx, 4, 0, 6, 12, '#f59e0b', 2);
-    pLine(ctx, 6, 12, -4, 22, '#d97706', 2);
-    p(ctx, 3, -3, 3, 6, '#2dd4bf');
-    pLine(ctx, -4, -21, -4 - pull, 0, '#fef08a', 1);
-    pLine(ctx, -4 - pull, 0, -4, 21, '#fef08a', 1);
-    pLine(ctx, -4 - pull, 0, 14, 0, '#2dd4bf', 2);
-    pLine(ctx, -3 - pull, 0, 15, 0, '#ffffff', 1);
-    p(ctx, 13, -2, 3, 5, '#5eead4');
-    p(ctx, 15, -1, 3, 3, '#ffffff');
-  } else {
-    p(ctx, -2, -30, 4, 56, '#0b141a');
-    p(ctx, -1, -29, 2, 54, '#475569');
-    p(ctx, -1, -29, 1, 54, '#94a3b8');
-    const tw = Math.round(Math.sin(time * 9) * 2);
-    p(ctx, -5, -20, 10, 5, '#991b1b');
-    p(ctx, -6 + tw, -17, 4, 6, '#ef4444');
-    p(ctx, 2 + tw, -17, 4, 5, '#f87171');
-    p(ctx, -4, -38, 8, 17, '#0b141a');
-    p(ctx, -3, -37, 6, 15, '#14b8a6');
-    p(ctx, -2, -41, 4, 18, '#99f6e4');
-    p(ctx, -1, -43, 2, 18, '#ffffff');
-    p(ctx, -3, -22, 6, 3, '#facc15');
+  // Exact Character Silhouette White Hit-Flash (ZERO white rectangle block!)
+  if (f.flash > 0.08 && !tintOnly && !isGhost) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.75, f.flash * 0.78);
+    drawTallHeroCore(ctx, { ...f, flash: 0 }, arch, weaponKind, time, '#ffffff', true);
+    ctx.restore();
   }
-
-  ctx.restore();
 }
 
 let cachedStripCanvas: HTMLCanvasElement | null = null;
 
 /**
- * Helper to render a crisp 3× Loupe Comparison Strip showing:
- *   [Cũ 32px Video] vs [Lôi Long 52px Mới] · [Bạch Long 52px Mới] · [Nhân Vật Tiên Lộ 52px (Kiếm/Cung/Giáo)]
+ * Renders the 3× Pixel Loupe Comparison Strip (`1140×330`, `380×110` @ 3×, `hy = 88`):
+ *  [1. Cũ 32px Chibi + Vũ Khí Bay] vs [2. Mới Lôi Long 70px Cầm Kích 2 Tay] · [3. Mới Bạch Long 70px Cầm Kiếm] · [4. Mới Tiên Lộ 70px Cầm Kiếm/Cung/Thương + Nón Lá]
  */
 export function drawHeroShowcaseStrip(
   canvas: HTMLCanvasElement,
   time: number,
   poseState: HeroAnimState,
   tienloWeapon: TienLoWeapon,
+  useHat: boolean,
   drawOldChibi: (ctx: CanvasRenderingContext2D, f: FighterRenderState, isLoi: boolean, t: number) => void,
 ): void {
   const ctx = canvas.getContext('2d')!;
@@ -641,10 +1038,10 @@ export function drawHeroShowcaseStrip(
   o.imageSmoothingEnabled = false;
   o.clearRect(0, 0, pw, ph);
 
-  const hy = ph - 18;
+  const hy = ph - 22;
   const grad = o.createLinearGradient(0, 0, 0, hy);
-  grad.addColorStop(0, '#060a16');
-  grad.addColorStop(1, '#0e1b34');
+  grad.addColorStop(0, '#050914');
+  grad.addColorStop(1, '#0d1b36');
   o.fillStyle = grad;
   o.fillRect(0, 0, pw, hy);
 
@@ -652,32 +1049,48 @@ export function drawHeroShowcaseStrip(
   o.fillStyle = 'rgba(148, 163, 184, 0.16)';
   for (let i = 1; i < 4; i++) o.fillRect(Math.round(slotW * i), 4, 1, ph - 8);
 
-  const baseFighter = (x: number, facing: 1 | -1 = 1): FighterRenderState => ({
-    x, y: hy, facing, state: poseState,
-    weaponAngle: -0.25, weaponOffsetX: 16, weaponOffsetY: -22, weaponVisible: true, flash: 0,
+  const mkFighter = (
+    x: number,
+    facing: 1 | -1,
+    weaponKind: MasterWeaponKind,
+    verletId: string,
+    hat = false,
+  ): FighterRenderState => ({
+    x,
+    y: hy,
+    facing,
+    state: poseState,
+    weaponAngle: -0.25,
+    weaponOffsetX: 16,
+    weaponOffsetY: -20,
+    weaponVisible: true,
+    flash: 0,
+    weaponKind,
+    comboStep: (Math.floor(time * 0.9) % 3) as 0 | 1 | 2,
+    attackPhase: (time * 1.15) % 1,
+    useHat: hat,
+    verletId,
   });
 
-  drawOldChibi(o, baseFighter(slotW * 0.5, 1), true, time);
+  // Slot 1: Old 32px Chibi (with floating sword beside him for honest comparison!)
+  drawOldChibi(o, mkFighter(slotW * 0.5, 1, 'loi_halberd', 'old'), true, time);
 
-  const x2 = slotW * 1.5;
-  drawMasterFighter(o, baseFighter(x2 - 4, 1), 'loi', time, true);
-  drawMasterWeapon(o, x2 + 19, hy - 22, 0.28 + Math.sin(time * 2.5) * 0.08, 'loi_halberd', time);
+  // Slot 2: NEW 70px Tall Heroic Lôi Long holding Thunder Halberd with 2 hands!
+  drawMasterFighter(o, mkFighter(slotW * 1.5, 1, 'loi_halberd', 'show_loi', false), 'loi', time, true);
 
-  const x3 = slotW * 2.5;
-  drawMasterFighter(o, baseFighter(x3 + 4, -1), 'bach', time, true);
-  drawMasterWeapon(o, x3 - 19, hy - 22, -0.28 - Math.sin(time * 2.5) * 0.08, 'bach_sword', time);
+  // Slot 3: NEW 70px Tall Heroic Bạch Long holding Immortal Sword!
+  drawMasterFighter(o, mkFighter(slotW * 2.5, -1, 'bach_sword', 'show_bach', false), 'bach', time, true);
 
-  const x4 = slotW * 3.5;
-  drawMasterFighter(o, baseFighter(x4 - 4, 1), 'tienlo', time, true);
-  const wKind = tienloWeapon === 'sword' ? 'tienlo_sword' : (tienloWeapon === 'bow' ? 'tienlo_bow' : 'tienlo_spear');
-  const wAng = tienloWeapon === 'bow' ? 0 : (tienloWeapon === 'spear' ? 0.42 : 0.25);
-  drawMasterWeapon(o, x4 + 19, hy - 22, wAng, wKind, time);
+  // Slot 4: NEW 70px Tall Heroic Tiên Lộ holding Sword / 2-Hand Bow / 2-Hand Spear (+ optional Nón Lá U Minh!)
+  const tlWpn: MasterWeaponKind =
+    tienloWeapon === 'sword' ? 'tienlo_sword' : (tienloWeapon === 'bow' ? 'tienlo_bow' : 'tienlo_spear');
+  drawMasterFighter(o, mkFighter(slotW * 3.5, 1, tlWpn, 'show_tienlo', useHat), 'tienlo', time, true);
 
   // Crisp Mirror Reflection strip at bottom of showcase
   o.fillStyle = '#071022';
   o.fillRect(0, hy, pw, ph - hy);
   o.save();
-  o.globalAlpha = 0.45;
+  o.globalAlpha = 0.52;
   o.translate(0, hy * 2);
   o.scale(1, -1);
   o.drawImage(off, 0, 0, pw, hy, 0, 0, pw, hy);
@@ -689,12 +1102,13 @@ export function drawHeroShowcaseStrip(
   ctx.clearRect(0, 0, W, H);
   ctx.drawImage(off, 0, 0, W, H);
 
-  const wpnLabel = tienloWeapon === 'sword' ? 'Linh Kiếm' : (tienloWeapon === 'bow' ? 'Thần Cung' : 'Hỏa Long Thương');
+  const wpnLabel = tienloWeapon === 'sword' ? 'Cầm Linh Kiếm' : (tienloWeapon === 'bow' ? '2 Tay Kéo Cung' : '2 Tay Cầm Thương');
+  const hatTag = useHat ? ' + Nón Lá U Minh' : '';
   const labels = [
-    { t: 'CŨ · CHIBI 32PX (VIDEO)', s: 'Khối 28px · Ít chi tiết áo & mặt', c: '#94a3b8' },
-    { t: 'MỚI · LÔI LONG 52PX', s: 'Vương miện sừng · Giáp vai · Pháp luân', c: '#d8b4fe' },
-    { t: 'MỚI · BẠCH LONG 52PX', s: 'Tiên đái số 8 · Mắt chớp · Thêu vàng', c: '#7dd3fc' },
-    { t: 'MỚI · NHÂN VẬT TIÊN LỘ', s: `Đạo bào Ngọc Bích · ${wpnLabel}`, c: '#5eead4' },
+    { t: 'CŨ · CHIBI LÙN 32PX', s: 'Đầu to · Chân ngắn · Vũ khí bay rời', c: '#94a3b8' },
+    { t: 'MỚI · LÔI LONG 70PX (1:6.5)', s: '2 tay cầm Lôi Kích · Verlet Tóc/Áo', c: '#d8b4fe' },
+    { t: 'MỚI · BẠCH LONG 70PX (1:6.5)', s: 'Tay cầm Kiếm sắc lạnh · Chân dài IK', c: '#7dd3fc' },
+    { t: 'MỚI · TIÊN LỘ 70PX (KATANA ZERO)', s: `${wpnLabel}${hatTag}`, c: '#5eead4' },
   ];
   const sw = W / 4;
   ctx.textAlign = 'center';

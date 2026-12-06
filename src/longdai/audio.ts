@@ -21,7 +21,7 @@ export class LongDaiAudio {
     return this.ctx;
   }
 
-  play(kind: 'roar' | 'clang' | 'punch' | 'lightning' | 'beam' | 'chain' | 'rift' | 'shatter'): void {
+  play(kind: 'roar' | 'clang' | 'parry' | 'slash' | 'punch' | 'lightning' | 'beam' | 'chain' | 'rift' | 'shatter'): void {
     const ctx = this.ensure();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -31,7 +31,36 @@ export class LongDaiAudio {
     osc.connect(gain);
     gain.connect(ctx.destination);
 
-    if (kind === 'clang') {
+    if (kind === 'parry') {
+      // Sekiro / Katana ZERO resonant dual-harmonic steel parry ring!
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(2240, now);
+      osc.frequency.exponentialRampToValueAtTime(1120, now + 0.32);
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.start(now);
+      osc.stop(now + 0.37);
+
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(3380, now);
+      osc2.frequency.exponentialRampToValueAtTime(1680, now + 0.28);
+      gain2.gain.setValueAtTime(0.14, now);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(now);
+      osc2.stop(now + 0.31);
+    } else if (kind === 'slash') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    } else if (kind === 'clang') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(1480, now);
       osc.frequency.exponentialRampToValueAtTime(320, now + 0.18);

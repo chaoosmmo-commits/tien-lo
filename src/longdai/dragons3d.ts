@@ -272,7 +272,7 @@ export interface Hero3DPoseInput {
   x: number; // pixel x (0..480)
   y: number; // pixel y (horizon = 180)
   facing: 1 | -1;
-  state: 'idle' | 'dash' | 'clash' | 'flurry' | 'charge' | 'beam' | 'chained' | 'hidden';
+  state: string;
   t: number;
 }
 
@@ -295,6 +295,19 @@ export class LongDai3DPixelizer {
 
   readonly dragonCanvas: HTMLCanvasElement;
   readonly heroCanvas: HTMLCanvasElement;
+  readonly swordSwarmCanvas: HTMLCanvasElement;
+  readonly avatarCanvas: HTMLCanvasElement;
+
+  private swarmScene: THREE.Scene;
+  private swarmCam: THREE.OrthographicCamera;
+  private swarmSwords: THREE.Group[] = [];
+
+  private avatarScene: THREE.Scene;
+  private avatarCam: THREE.OrthographicCamera;
+  private avatarRoot = new THREE.Group();
+  private avatarArmR = new THREE.Group();
+  private avatarArmL = new THREE.Group();
+  private avatarBagua = new THREE.Group();
 
   constructor(width = 480, height = 190) {
     this.dragonCanvas = document.createElement('canvas');
@@ -304,6 +317,14 @@ export class LongDai3DPixelizer {
     this.heroCanvas = document.createElement('canvas');
     this.heroCanvas.width = width;
     this.heroCanvas.height = height;
+
+    this.swordSwarmCanvas = document.createElement('canvas');
+    this.swordSwarmCanvas.width = width;
+    this.swordSwarmCanvas.height = height;
+
+    this.avatarCanvas = document.createElement('canvas');
+    this.avatarCanvas.width = width;
+    this.avatarCanvas.height = height;
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: false,
@@ -340,7 +361,7 @@ export class LongDai3DPixelizer {
     this.bachDragon = buildDragon3D(BACH_THEME, ramp, -1);
     this.dragonScene.add(this.loiDragon.group, this.bachDragon.group);
 
-    // 2. Upgraded 3D->Pixel Hero Scene (same exact world bounds as 480x190 stage!)
+    // 2. Upgraded 3D->Pixel Hero Scene
     this.heroScene = new THREE.Scene();
     this.heroCam = new THREE.OrthographicCamera(-dH * asp, dH * asp, dH, -dH, 0.1, 30);
     this.heroCam.position.set(0, 0, 10);
@@ -350,6 +371,129 @@ export class LongDai3DPixelizer {
     this.loiHero = buildHero3D(true, ramp);
     this.bachHero = buildHero3D(false, ramp);
     this.heroScene.add(this.loiHero.root, this.bachHero.root);
+
+    // 3. 3D->2D Vạn Kiếm Quy Tông (28 Sinusoidal Double-Helix Spirit Swords!)
+    this.swarmScene = new THREE.Scene();
+    this.swarmCam = new THREE.OrthographicCamera(-dH * asp, dH * asp, dH, -dH, 0.1, 30);
+    this.swarmCam.position.set(0, 0, 10);
+    this.swarmCam.lookAt(0, 0, 0);
+    addLights(this.swarmScene);
+
+    const swBladeMat = new THREE.MeshToonMaterial({ color: 0xe0f2fe, emissive: 0x2dd4bf, emissiveIntensity: 0.55, gradientMap: ramp });
+    const swGuardMat = new THREE.MeshToonMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.35, gradientMap: ramp });
+    const swHiltMat = new THREE.MeshToonMaterial({ color: 0x134e4a, gradientMap: ramp });
+    const bladeGeo = new THREE.ConeGeometry(0.055, 0.82, 4);
+    bladeGeo.scale(1.2, 1, 0.28);
+    const guardGeo = new THREE.BoxGeometry(0.24, 0.055, 0.06);
+    const hiltGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.22, 6);
+
+    for (let i = 0; i < 28; i++) {
+      const sg = new THREE.Group();
+      const b = new THREE.Mesh(bladeGeo, swBladeMat);
+      b.position.y = 0.42;
+      const g = new THREE.Mesh(guardGeo, swGuardMat);
+      g.position.y = 0.02;
+      const h = new THREE.Mesh(hiltGeo, swHiltMat);
+      h.position.y = -0.10;
+      sg.add(b, g, h);
+      this.swarmScene.add(sg);
+      this.swarmSwords.push(sg);
+    }
+
+    // 4. 3D->2D Pháp Tướng Kiếm Đế (Colossal Celestial Jade-Obsidian Emperor + Twin Crown Horns + Tilted 3D Bagua!)
+    this.avatarScene = new THREE.Scene();
+    this.avatarCam = new THREE.OrthographicCamera(-dH * asp, dH * asp, dH, -dH, 0.1, 30);
+    this.avatarCam.position.set(0, 0, 10);
+    this.avatarCam.lookAt(0, 0, 0);
+    addLights(this.avatarScene);
+
+    const avBodyMat = new THREE.MeshToonMaterial({
+      color: 0x0d5c63, emissive: 0x063842, emissiveIntensity: 0.55, gradientMap: ramp, transparent: true, opacity: 0.72,
+    });
+    const avRimMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.85 });
+    const avGoldMat = new THREE.MeshToonMaterial({
+      color: 0xeab308, emissive: 0x92400e, emissiveIntensity: 0.45, gradientMap: ramp, transparent: true, opacity: 0.88,
+    });
+    const avEyeMat = new THREE.MeshBasicMaterial({ color: 0x99f6e4 });
+    const avBladeMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.92 });
+
+    // Colossal Armored Celestial Torso + Glowing Rune Core & Ribs
+    const chestM = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.50, 1.60, 8), avBodyMat);
+    chestM.position.y = 0.52;
+    const chestPlate = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), avRimMat);
+    chestPlate.position.set(0, 0.74, 0.68);
+    chestPlate.scale.set(0.95, 1.35, 0.35);
+    const collarRim = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.06, 6, 16), avGoldMat);
+    collarRim.rotation.x = Math.PI * 0.45;
+    collarRim.position.set(0, 1.24, 0.05);
+
+    const headM = new THREE.Mesh(new THREE.OctahedronGeometry(0.40, 1), avBodyMat);
+    headM.position.set(0, 1.66, 0.08);
+    const visorL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.065, 0.14), avEyeMat);
+    visorL.position.set(-0.14, 1.70, 0.40);
+    visorL.rotation.z = -0.22;
+    const visorR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.065, 0.14), avEyeMat);
+    visorR.position.set(0.14, 1.70, 0.40);
+    visorR.rotation.z = 0.22;
+    // Twin Swept Golden Emperor Crown Horns!
+    const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.72, 5), avGoldMat);
+    hornL.position.set(-0.34, 2.15, 0.04);
+    hornL.rotation.z = 0.36;
+    const hornR = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.72, 5), avGoldMat);
+    hornR.position.set(0.34, 2.15, 0.04);
+    hornR.rotation.z = -0.36;
+    const crownCrest = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), avRimMat);
+    crownCrest.position.set(0, 2.08, 0.16);
+
+    // Sharp Layered Winged Pauldrons
+    const shL = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.72, 5), avGoldMat);
+    shL.position.set(-1.12, 1.16, 0);
+    shL.rotation.z = 0.78;
+    const shR = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.72, 5), avGoldMat);
+    shR.position.set(1.12, 1.16, 0);
+    shR.rotation.z = -0.78;
+
+    // Twin Giant Arms + Colossal 3D Heavenly Greatsword!
+    this.avatarArmR.position.set(1.06, 1.02, 0.15);
+    const armGeo = new THREE.CylinderGeometry(0.21, 0.15, 1.25, 7);
+    armGeo.translate(0, -0.58, 0);
+    const armRMesh = new THREE.Mesh(armGeo, avBodyMat);
+    const giantBlade = new THREE.Mesh(new THREE.ConeGeometry(0.22, 3.6, 4), avBladeMat);
+    giantBlade.scale.set(1.3, 1, 0.24);
+    giantBlade.position.set(0, -1.15, 1.75);
+    giantBlade.rotation.x = Math.PI * 0.5;
+    const giantCore = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 2.9), avRimMat);
+    giantCore.position.set(0, -1.15, 1.45);
+    const giantGuard = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 0.16), avGoldMat);
+    giantGuard.position.set(0, -1.15, 0.18);
+    this.avatarArmR.add(armRMesh, giantBlade, giantCore, giantGuard);
+
+    this.avatarArmL.position.set(-1.06, 1.02, 0.15);
+    const armLMesh = new THREE.Mesh(armGeo, avBodyMat);
+    this.avatarArmL.add(armLMesh);
+
+    // Tilted Rotating 3D Bagua Formation Ring at base!
+    const baguaOut = new THREE.Mesh(
+      new THREE.TorusGeometry(2.15, 0.055, 6, 32),
+      new THREE.MeshBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.85 }),
+    );
+    const baguaIn = new THREE.Mesh(
+      new THREE.TorusGeometry(1.55, 0.045, 6, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.90 }),
+    );
+    this.avatarBagua.add(baguaOut, baguaIn);
+    this.avatarBagua.rotation.x = Math.PI * 0.39;
+    this.avatarBagua.position.set(0, -1.35, -0.5);
+
+    // Sacred Halo Ring behind Avatar Head
+    const avHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(1.22, 0.045, 6, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.85 }),
+    );
+    avHalo.position.set(0, 1.56, -0.55);
+
+    this.avatarRoot.add(chestM, chestPlate, collarRim, headM, visorL, visorR, hornL, hornR, crownCrest, shL, shR, this.avatarArmR, this.avatarArmL, avHalo);
+    this.avatarScene.add(this.avatarRoot, this.avatarBagua);
   }
 
   /**
@@ -360,7 +504,7 @@ export class LongDai3DPixelizer {
    */
   renderDragons(time: number, entryProgress: number, dissolve: number): void {
     const updateDragon = (rig: DragonRig, headX: number, baseY: number, phaseOffset: number) => {
-      const dir = rig.facing; // +1 = Loi (tail extends left), -1 = Bach (tail extends right)
+      const dir = rig.facing;
       const amp = 0.29;
       const freq = 5.4;
       const waveK = 0.40;
@@ -394,14 +538,100 @@ export class LongDai3DPixelizer {
     };
 
     const slide = 1 - Math.pow(1 - Math.min(1, entryProgress), 3);
-    const loiHeadX = -6.2 + slide * 5.15;   // stops at -1.05
-    const bachHeadX = 6.2 - slide * 5.15;   // stops at +1.05
+    const loiHeadX = -6.2 + slide * 5.15;
+    const bachHeadX = 6.2 - slide * 5.15;
     updateDragon(this.loiDragon, loiHeadX, -1.08, 0);
     updateDragon(this.bachDragon, bachHeadX, -1.08, 1.8);
 
     this.renderer.render(this.dragonScene, this.dragonCam);
     const ctx = this.dragonCanvas.getContext('2d')!;
     ctx.clearRect(0, 0, this.dragonCanvas.width, this.dragonCanvas.height);
+    ctx.drawImage(this.renderer.domElement, 0, 0);
+  }
+
+  /**
+   * 3D->2D Vạn Kiếm Quy Tông: 28 real 3D jade-gold swords orbiting in a sinusoidal double-helix
+   * around the cultivator, then locking forward and firing in a supersonic barrage!
+   */
+  renderSwordSwarm3D(time: number, originPxX: number, facing: 1 | -1, progress: number): void {
+    const w = this.swordSwarmCanvas.width;
+    const h = this.swordSwarmCanvas.height;
+    const dH = 2.4;
+    const dW = dH * (w / h);
+    const ox = ((originPxX / w) * 2 - 1) * dW;
+
+    const launchPhase = Math.max(0, (progress - 0.42) / 0.58);
+    const appear = Math.min(1, progress / 0.22);
+
+    for (let i = 0; i < this.swarmSwords.length; i++) {
+      const sw = this.swarmSwords[i];
+      const frac = i / this.swarmSwords.length;
+      const ringAng = time * 4.2 + frac * Math.PI * 2;
+      const helixR = (1.15 + Math.sin(time * 5.0 + i * 0.7) * 0.25) * appear;
+
+      if (launchPhase <= 0.01) {
+        // Orbiting 3D sinusoidal fan + double helix around cultivator!
+        const x = ox + Math.cos(ringAng) * helixR * 0.85 - facing * 0.4;
+        const y = -0.35 + Math.sin(ringAng) * helixR * 1.15 + Math.sin(time * 7 + i) * 0.14;
+        const z = Math.sin(ringAng * 2) * 1.2;
+        sw.position.set(x, y, z);
+        sw.rotation.set(0.35 * Math.cos(ringAng), 0, -facing * Math.PI * 0.5 + Math.sin(ringAng) * 0.28);
+        sw.scale.setScalar(0.85 + (z + 1.2) * 0.15);
+      } else {
+        // Staggered supersonic forward launch wave!
+        const delay = frac * 0.42;
+        const fly = Math.max(0, Math.min(1, (launchPhase - delay) / 0.52));
+        const ease = fly * fly * (3 - 2 * fly);
+        const startY = -1.25 + frac * 2.55;
+        const x = ox - facing * 0.5 + facing * ease * 9.8;
+        const y = startY + Math.sin(fly * 10 + i) * 0.18;
+        const z = Math.cos(i * 1.7) * 0.8;
+        sw.position.set(x, y, z);
+        sw.rotation.set(0, 0, -facing * Math.PI * 0.5);
+        sw.scale.setScalar(1.05 * (1 - Math.max(0, fly - 0.82) * 4));
+      }
+    }
+
+    this.renderer.render(this.swarmScene, this.swarmCam);
+    const ctx = this.swordSwarmCanvas.getContext('2d')!;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(this.renderer.domElement, 0, 0);
+  }
+
+  /**
+   * 3D->2D Pháp Tướng Kiếm Đế + Trận Pháp Bát Quái 3D:
+   * Colossal Celestial Sword-Emperor rises behind the hero and cleaves across the arena!
+   */
+  renderAvatarGiant3D(time: number, originPxX: number, facing: 1 | -1, progress: number): void {
+    const w = this.avatarCanvas.width;
+    const h = this.avatarCanvas.height;
+    const dH = 2.4;
+    const dW = dH * (w / h);
+    const ox = ((originPxX / w) * 2 - 1) * dW;
+
+    const rise = Math.min(1, progress / 0.25);
+    const fade = progress > 0.80 ? Math.max(0, (1 - progress) / 0.20) : 1;
+    const sc = (0.35 + 0.88 * (1 - Math.pow(1 - rise, 3))) * fade;
+
+    this.avatarRoot.position.set(ox - facing * 0.55, -1.65 + rise * 0.95 + Math.sin(time * 3.5) * 0.08, -1.5);
+    this.avatarRoot.scale.setScalar(Math.max(0.01, sc));
+    this.avatarRoot.rotation.y = facing === 1 ? 0.38 : Math.PI - 0.38;
+
+    // Dramatic colossal greatsword windup -> devastating downward cleave!
+    const swingP = Math.max(0, Math.min(1, (progress - 0.28) / 0.44));
+    const swingEase = 1 - Math.pow(1 - swingP, 3);
+    this.avatarArmR.rotation.x = -2.1 + swingEase * 2.55;
+    this.avatarArmR.rotation.z = -0.35 + Math.sin(swingP * Math.PI) * 0.45;
+    this.avatarArmL.rotation.x = -0.55 + Math.sin(time * 4) * 0.12;
+    this.avatarArmL.rotation.z = 0.45;
+
+    this.avatarBagua.position.set(ox, -1.88, -0.4);
+    this.avatarBagua.scale.setScalar(Math.max(0.01, sc * 0.95));
+    this.avatarBagua.rotation.z = time * 1.8;
+
+    this.renderer.render(this.avatarScene, this.avatarCam);
+    const ctx = this.avatarCanvas.getContext('2d')!;
+    ctx.clearRect(0, 0, w, h);
     ctx.drawImage(this.renderer.domElement, 0, 0);
   }
 
@@ -420,7 +650,6 @@ export class LongDai3DPixelizer {
       rig.root.visible = true;
       const wx = ((p.x / w) * 2 - 1) * dW;
       const wy = (1 - (p.y / h) * 2) * dH;
-      // Boots sit at localY ~= 0.30, so offset root slightly down so boots kiss the mirror waterline at y=180!
       rig.root.position.set(wx, wy - 0.25, 0);
       rig.root.scale.set(0.88, 0.88, 0.88);
       rig.root.rotation.y = p.facing === 1 ? 0.25 : Math.PI - 0.25;

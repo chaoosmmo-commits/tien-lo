@@ -3,110 +3,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thượng Cổ Long Đài — Master Pixel 52px Siêu Chi Tiết + 3D→2D Rồng Sóng Sin</title>
+  <title>Thượng Cổ Long Đài — Combo A: Cao Thủ 70px Cầm Tay + WebGL2 Đèn Mức 2 + Vạn Kiếm/Pháp Tướng 3D→2D + Đấu Boss</title>
 </head>
 <body>
   <div class="ld-app">
     <header class="ld-top">
       <div class="ld-brand">
-        <h1>THƯỢNG CỔ LONG ĐÀI — NHÂN VẬT MASTER PIXEL 52PX SIÊU CHI TIẾT + 3D→2D RỒNG SÓNG SIN</h1>
-        <p>Nâng cấp trọn bộ nhân vật lên Master Pixel 52px (mắt chớp có sáng, vương miện sừng, tiên đái lượn số 8, giáp vai, pháp luân 2 tầng, tàn ảnh) + Soi cận 3× ngay bên dưới!</p>
+        <h1>THƯỢNG CỔ LONG ĐÀI · COMBO A — CAO THỦ 70PX CẦM TAY (KATANA ZERO) + WEBGL2 MỨC 2 + 3D→2D + ĐẤU BOSS</h1>
+        <p>Tỷ lệ cao ráo sắc lạnh 1:6.5 (hết chibi) · 22 khớp IK + Verlet Tóc/Áo · Cầm chặt Kiếm/Cung/Thương/Kích · Đèn WebGL2 Mức 2 &amp; Sàn Gương Gợn Sóng · Vạn Kiếm &amp; Pháp Tướng 3D→2D · Phản Kiếm Parry!</p>
       </div>
       <div class="ld-row">
-        <a class="ld-btn gold active" href="./pro2d3d.html">🥇🥈 Đề Xuất 1 (.GLB 67 Xương) &amp; Đề Xuất 2 (2D Spine Mesh)</a>
         <a class="ld-btn link" href="./upgrade3d.html">← 3D 48 Khớp → Pixel</a>
         <a class="ld-btn link" href="./code5.html">← 5 Cấp Code</a>
       </div>
     </header>
 
-    <!-- MAIN CINEMA & PLAYABLE STAGE -->
+    <!-- MAIN ARENA STAGE -->
     <section class="ld-stage-card">
       <div class="ld-bar">
         <div class="ld-row">
-          <button class="ld-btn gold active" id="ld-mode-cinema">🎬 Xem Phim 36s</button>
-          <button class="ld-btn jade" id="ld-mode-sandbox">🎮 Tự Đánh &amp; Bấm Chiêu</button>
+          <button class="ld-btn jade active" id="ld-mode-duel">⚔️ Đấu Boss (Chơi Thật)</button>
+          <button class="ld-btn gold" id="ld-mode-cinema">🎬 Xem Phim 36s</button>
+          <button class="ld-btn" id="ld-mode-sandbox">🎮 Thử 8 Chiêu</button>
         </div>
         <div class="ld-row">
           <span class="ld-lbl">Dáng nhân vật:</span>
-          <button class="ld-btn jade active" data-style="master">✨ Master Pixel 52px (MỚI)</button>
-          <button class="ld-btn" data-style="chibi">Chibi Video 32px (Cũ)</button>
+          <button class="ld-btn jade active" data-style="master">⚔️ Cao 70px · Cầm Tay (MỚI)</button>
+          <button class="ld-btn" data-style="chibi">Chibi Cũ 32px</button>
           <button class="ld-btn" data-style="hero3d">3D→Pixel</button>
         </div>
         <div class="ld-row">
+          <button class="ld-btn active" id="ld-hat">🎋 Nón Lá U Minh: BẬT</button>
+          <button class="ld-btn active" id="ld-l2">✨ Đèn Mức 2 + Gợn Nước: BẬT</button>
           <button class="ld-btn active" id="ld-mirror">Sàn Gương: BẬT</button>
-          <button class="ld-btn active" id="ld-bloom">HDR Bloom: BẬT</button>
-          <button class="ld-btn" id="ld-slow">Quay Chậm 0.35×</button>
+          <button class="ld-btn active" id="ld-bloom">Bloom: BẬT</button>
+          <button class="ld-btn" id="ld-slow">Chậm 0.35×</button>
           <button class="ld-btn" id="ld-sfx">Âm Thanh: TẮT</button>
         </div>
       </div>
 
       <div class="ld-canvas-wrap">
-        <canvas id="ld-canvas" width="960" height="540"></canvas>
-        <div class="ld-hud-top">
-          <span class="ld-chip"><b id="ld-fps">60 FPS</b> · <b id="ld-beat">1/7 · SONG LONG GIÁNG THẾ</b></span>
-          <span class="ld-chip" id="ld-tech-chip">MASTER PIXEL 52PX · RỒNG 3D→2D · SÀN GƯƠNG · BLOOM</span>
+        <div class="ld-stage-box">
+          <canvas id="ld-canvas" width="960" height="540"></canvas>
+          <canvas id="ld-hud-canvas" width="960" height="540"></canvas>
+          <div class="ld-hud-top">
+            <span class="ld-chip"><b id="ld-fps">60 FPS</b> · <b id="ld-beat">⚔️ ĐẤU BOSS THẬT</b></span>
+            <span class="ld-chip" id="ld-tech-chip">CAO 70PX CẦM TAY · WEBGL2 MỨC 2 · SÀN GƯƠNG GỢN SÓNG</span>
+          </div>
+          <div class="ld-hud-bot" id="ld-sandbox-hint" style="display:none">
+            <span class="ld-hint" id="ld-hint-text"><b>[A/D]</b> Di chuyển · <b>[J/LMB]</b> Chém 3 Nhịp · <b>[K/RMB]</b> Phản Kiếm (Parry!) · <b>[Shift]</b> Lướt Tàn Ảnh · <b>[1/2/3]</b> Đổi Kiếm/Cung/Thương · <b>[U/I/O]</b> Vạn Kiếm / Pháp Tướng / Beam</span>
+            <button class="ld-btn gold" id="ld-push-beam" style="display:none">⚡ ĐẨY CHƯỞNG [SPACE]</button>
+          </div>
         </div>
-        <div class="ld-hud-bot" id="ld-sandbox-hint" style="display:none">
-          <span class="ld-hint">Phím <b>[A/D]</b> di chuyển · <b>[1–6]</b> tung tuyệt kỹ · Đang Đọ Chưởng hãy bấm <b>[SPACE]</b> liên tục để đẩy thắng Bạch Long!</span>
-          <button class="ld-btn gold" id="ld-push-beam">⚡ BẤM ĐẨY CHƯỞNG [SPACE]</button>
+      </div>
+
+      <!-- BOSS DUEL PLAYABLE COMBAT HOTBAR -->
+      <div class="ld-bar ld-skill-bar" id="ld-duel-bar">
+        <div class="ld-row">
+          <span class="ld-lbl gold">Đổi Vũ Khí Cầm Tay:</span>
+          <button class="ld-btn jade active" data-duelwpn="sword">[1] Linh Kiếm</button>
+          <button class="ld-btn jade" data-duelwpn="bow">[2] Thần Cung (2 Tay)</button>
+          <button class="ld-btn jade" data-duelwpn="spear">[3] Hỏa Long Thương (2 Tay)</button>
+        </div>
+        <div class="ld-row">
+          <button class="ld-btn" id="ld-act-slash">[J] Chém / Bắn / Đâm</button>
+          <button class="ld-btn gold" id="ld-act-parry">[K] ⚡ Phản Kiếm (Parry)</button>
+          <button class="ld-btn" id="ld-act-dash">[Shift] Lướt Tàn Ảnh</button>
+          <button class="ld-btn jade" id="ld-act-swords">[U] Vạn Kiếm 3D→2D</button>
+          <button class="ld-btn gold" id="ld-act-avatar">[I] Pháp Tướng 3D→2D</button>
+          <button class="ld-btn" id="ld-act-beam">[O] Chưởng Beam</button>
+          <button class="ld-btn link" id="ld-act-reset">↺ Hiệp Mới</button>
         </div>
       </div>
 
       <!-- CINEMA SCRUBBER & 7-SCENE JUMP BAR -->
-      <div class="ld-bar" id="ld-cinema-bar">
+      <div class="ld-bar" id="ld-cinema-bar" style="display:none">
         <div class="ld-row ld-scrub-wrap">
           <button class="ld-btn" id="ld-play-pause">⏸ Tạm Dừng</button>
           <input id="ld-scrub" type="range" min="0" max="36" step="0.05" value="0" />
           <span class="ld-time" id="ld-time">00.0s / 36.0s</span>
         </div>
         <div class="ld-row">
-          <span class="ld-lbl">Nhảy thẳng cảnh:</span>
+          <span class="ld-lbl">Nhảy cảnh:</span>
           <button class="ld-btn" data-jump="2.2">1. Song Long 3D</button>
-          <button class="ld-btn" data-jump="8.4">2. Thoại Băng Rũ</button>
+          <button class="ld-btn" data-jump="5.4">2. Hóa Hình 70px</button>
           <button class="ld-btn" data-jump="11.55">3. Đọ Binh Khí</button>
-          <button class="ld-btn" data-jump="15.5">4. Tử Quyền Speed-Line</button>
+          <button class="ld-btn" data-jump="15.5">4. Tử Quyền</button>
           <button class="ld-btn gold" data-jump="21.0">5. Đọ Chưởng Beam</button>
-          <button class="ld-btn" data-jump="25.6">6. Xích Khóa Chữ X</button>
-          <button class="ld-btn" data-jump="29.5">7. Khe Nứt Hư Không</button>
+          <button class="ld-btn" data-jump="25.6">6. Xích Chữ X</button>
+          <button class="ld-btn" data-jump="29.5">7. Khe Nứt</button>
         </div>
       </div>
 
-      <!-- SANDBOX 6-SKILL HOTBAR -->
-      <div class="ld-bar ld-skill-bar">
+      <!-- SANDBOX 8-SKILL HOTBAR -->
+      <div class="ld-bar ld-skill-bar" id="ld-sandbox-bar" style="display:none">
         <div class="ld-row">
-          <span class="ld-lbl gold">Kích Hoạt Chiêu Tức Thì (Tự Chơi):</span>
-          <button class="ld-btn" data-skill="dragons">[1] Song Long Sóng Sin</button>
-          <button class="ld-btn" data-skill="clash">[2] Đọ Binh Khí</button>
-          <button class="ld-btn" data-skill="flurry">[3] Tử Quyền Liên Hoàn</button>
-          <button class="ld-btn gold" data-skill="beam">[4] Đọ Chưởng Beam Struggle</button>
-          <button class="ld-btn" data-skill="chains">[5] Ngự Ma Xích Chữ X</button>
-          <button class="ld-btn" data-skill="rift">[6] Xé Rách Hư Không</button>
+          <span class="ld-lbl gold">8 Tuyệt Kỹ 3D→2D &amp; Shader Mức 2:</span>
+          <button class="ld-btn" data-skill="dragons">[1] Song Long 3D</button>
+          <button class="ld-btn jade" data-skill="swords3d">[7] Vạn Kiếm 3D→2D (MỚI)</button>
+          <button class="ld-btn gold" data-skill="avatar3d">[8] Pháp Tướng 3D→2D (MỚI)</button>
+          <button class="ld-btn" data-skill="clash">[2] Đọ Binh Khí + Parry</button>
+          <button class="ld-btn" data-skill="flurry">[3] Liên Hoàn Quyền</button>
+          <button class="ld-btn gold" data-skill="beam">[4] Đọ Chưởng Beam</button>
+          <button class="ld-btn" data-skill="chains">[5] Ngự Ma Xích</button>
+          <button class="ld-btn" data-skill="rift">[6] Khe Nứt Hư Không</button>
         </div>
       </div>
     </section>
 
-    <!-- LIVE 3x PIXEL LOUPE HERO DETAIL COMPARISON STRIP (OLD 32PX vs NEW 52PX MASTER + TIÊN LỘ HERO!) -->
+    <!-- LIVE 3× PIXEL LOUPE HERO UPGRADE COMPARISON STRIP (OLD 32PX CHIBI vs NEW 70PX TALL HAND-HELD!) -->
     <section class="ld-showcase-card" id="ld-showcase-card">
       <div class="ld-bar">
         <div class="ld-row">
-          <span class="ld-lbl gold">🔍 SOI CẬN 3× PIXEL · SO SÁNH CŨ 32PX ↔ MỚI 52PX MASTER (100% CODE):</span>
+          <span class="ld-lbl gold">🔍 SOI CẬN 3× PIXEL · SO SÁNH CŨ 32PX CHIBI ↔ MỚI 70PX CAO RÁO CẦM TAY (TỶ LỆ 1:6.5):</span>
         </div>
         <div class="ld-row">
-          <span class="ld-lbl">Trạng thái:</span>
-          <button class="ld-btn active" data-pose="idle">Đứng Thở &amp; Chớp Mắt</button>
-          <button class="ld-btn" data-pose="dash">Lao Tới + Tàn Ảnh</button>
-          <button class="ld-btn" data-pose="flurry">Quyền Pháp</button>
-          <button class="ld-btn" data-pose="beam">Tụ Chưởng Gió Lớn</button>
+          <span class="ld-lbl">Động tác:</span>
+          <button class="ld-btn active" data-pose="idle">Đứng Sắc Lạnh</button>
+          <button class="ld-btn" data-pose="run">Chạy IK</button>
+          <button class="ld-btn" data-pose="dash">Lướt + Tàn Ảnh</button>
+          <button class="ld-btn jade" data-pose="slash">Vung Đòn + Smear</button>
+          <button class="ld-btn gold" data-pose="parry">Phản Kiếm (Parry)</button>
+          <button class="ld-btn" data-pose="beam">Tụ Chưởng</button>
         </div>
         <div class="ld-row">
           <span class="ld-lbl">Vũ khí Tiên Lộ:</span>
-          <button class="ld-btn jade active" data-tlwpn="sword">Linh Kiếm</button>
-          <button class="ld-btn jade" data-tlwpn="bow">Thần Cung</button>
-          <button class="ld-btn jade" data-tlwpn="spear">Hỏa Long Thương</button>
+          <button class="ld-btn jade active" data-tlwpn="sword">Cầm Linh Kiếm</button>
+          <button class="ld-btn jade" data-tlwpn="bow">2 Tay Kéo Cung</button>
+          <button class="ld-btn jade" data-tlwpn="spear">2 Tay Cầm Thương</button>
         </div>
       </div>
       <div class="ld-showcase-wrap">
-        <canvas id="ld-showcase-canvas" width="1140" height="270"></canvas>
+        <canvas id="ld-showcase-canvas" width="1140" height="330"></canvas>
       </div>
     </section>
   </div>
