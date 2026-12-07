@@ -58,9 +58,21 @@ interface Pop {
   crit: boolean;
 }
 
+export interface HiResPart {
+  canvas: HTMLCanvasElement;
+  wUnits: number;
+  hUnits: number;
+  pxUnits: number;
+  pyUnits: number;
+}
+
+export type SixPartKey = 'head' | 'hat' | 'body' | 'hand' | 'foot' | 'weapon';
+
 export class SkpEngine {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
+  previewCanvas: HTMLCanvasElement | null;
+  previewCtx: CanvasRenderingContext2D | null;
   private lowCv: HTMLCanvasElement;
   private lowCtx: CanvasRenderingContext2D;
 
@@ -73,13 +85,17 @@ export class SkpEngine {
   action: SkpAction = 'idle';
   viewMode: SkpViewMode = 'pixel';
   showAnchors = false;
+  xrayMode = false;
   paused = false;
   speed = 1;
 
-  // Custom uploaded PNG overrides for Hat, Body, or Weapon!
+  // Custom uploaded PNG overrides (individual OR full 3x2 6-part unified AI sheet!)
   customHat: PixelSprite | null = null;
   customBody: PixelSprite | null = null;
   customWeapon: PixelSprite | null = null;
+  sheetParts: Partial<Record<SixPartKey, HiResPart>> | null = null;
+  sheetImg: HTMLImageElement | null = null;
+  sheetStatus = 'Sẵn sàng nạp 1 ảnh Sheet 6 mảnh (3×2 · nền #FF00FF)';
 
   private cache = new Map<string, PixelSprite>();
   private rafId = 0;
@@ -103,13 +119,152 @@ export class SkpEngine {
 
   onChange?: () => void;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, previewCanvas: HTMLCanvasElement | null = null) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d')!;
+    this.previewCanvas = previewCanvas;
+    this.previewCtx = previewCanvas ? previewCanvas.getContext('2d') : null;
     this.lowCv = document.createElement('canvas');
     this.lowCv.width = VIRTUAL_W;
     this.lowCv.height = VIRTUAL_H;
     this.lowCtx = this.lowCv.getContext('2d')!;
+    this.refreshPreview();
+  }
+
+  refreshPreview(): void {
+    if (!this.previewCanvas || !this.previewCtx) return;
+    const pctx = this.previewCtx;
+    const pw = this.previewCanvas.width;
+    const ph = this.previewCanvas.height;
+    pctx.clearRect(0, 0, pw, ph);
+    pctx.fillStyle = '#111a2b';
+    pctx.fillRect(0, 0, pw, ph);
+
+    if (this.sheetImg) {
+      pctx.imageSmoothingEnabled = false;
+      pctx.drawImage(this.sheetImg, 0, 0, pw, ph);
+    } else {
+      // Draw exact 6-part master gray-block blueprint preview!
+      const cw = pw / 3;
+      const ch = ph / 2;
+      const items: { label: string; sp: PixelSprite; col: number; row: number }[] = [
+        { label: '1. Đầu', sp: this.getSprite('hd_1_0_0', () => makeHead(true, false, false)), col: 0, row: 0 },
+        { label: '2. Mũ/Tóc', sp: this.getSprite('hat_pham_1', () => makeHat('pham', true)), col: 1, row: 0 },
+        { label: '3. Thân (12px)', sp: this.getSprite('bd_pham_1', () => makeBody('pham', true)), col: 2, row: 0 },
+        { label: '4. Tay Tròn', sp: this.getSprite('hn_pham_1', () => makeHand('pham', true)), col: 0, row: 1 },
+        { label: '5. Chấm Chân', sp: this.getSprite('ft_pham_1', () => makeFoot('pham', true)), col: 1, row: 1 },
+        { label: '6. Vũ Khí', sp: this.getSprite('wp_sword_0_1', () => makeWeapon('sword', 0, true)), col: 2, row: 1 },
+      ];
+      pctx.imageSmoothingEnabled = false;
+      for (const it of items) {
+        const cx = it.col * cw + cw * 0.5;
+        const cy = it.row * ch + ch * 0.52;
+        const sc = 3;
+        pctx.drawImage(
+          it.sp.canvas,
+          Math.round(cx - (it.sp.w * sc) / 2),
+          Math.round(cy - (it.sp.h * sc) / 2),
+          it.sp.w * sc,
+          it.sp.h * sc,
+        );
+        pctx.fillStyle = '#c8e4ff';
+        pctx.font = '700 10px system-ui, sans-serif';
+        pctx.textAlign = 'center';
+        pctx.fillText(it.label, cx, it.row * ch + 13);
+      }
+    }
+
+    // Crisp 3×2 grid lines
+    pctx.strokeStyle = 'rgba(56, 226, 190, 0.45)';
+    pctx.lineWidth = 1;
+    for (let c = 1; c < 3; c++) {
+      pctx.beginPath();
+      pctx.moveTo((pw * c) / 3, 0);
+      pctx.lineTo((pw * c) / 3, ph);
+      pctx.stroke();
+    }
+    pctx.beginPath();
+    pctx.moveTo(0, ph / 2);
+    pctx.lineTo(pw, ph / 2);
+    pctx.stroke();
+  }
+
+  /** Slice a unified 3×2 (960×640) #FF00FF sheet into 6 pixel-locked SKP parts! */
+  importSixPartSheet(file: File): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const SW = 960;
+          const SH = 640;
+          const CELL = 320;
+          const work = document.createElement('canvas');
+          work.width = SW;
+          work.height = SH;
+          const wctx = work.getContext('2d')!;
+          wctx.imageSmoothingEnabled = false;
+          wctx.drawImage(img, 0, 0, SW, SH);
+
+          // Strip #FF00FF magenta chroma-key cleanly
+          const id = wctx.getImageData(0, 0, SW, SH);
+          const d = id.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            if (r > 155 && b > 155 && g < 120 && Math.abs(r - b) < 75) {
+              d[i + 3] = 0;
+            } else if (r > 130 && b > 130 && g < 110 && r - g > 45 && b - g > 45) {
+              d[i] = Math.min(r, g + 16);
+              d[i + 2] = Math.min(b, g + 16);
+            }
+          }
+          wctx.putImageData(id, 0, 0);
+
+          // Exact 3x2 coordinate map matching skp_6part_template.png (10px = 1 logical SKP unit)
+          const defs: { key: SixPartKey; col: number; row: number; pxU: number; pyU: number }[] = [
+            { key: 'head', col: 0, row: 0, pxU: 16, pyU: 23 },
+            { key: 'hat', col: 1, row: 0, pxU: 16, pyU: 22.5 },
+            { key: 'body', col: 2, row: 0, pxU: 16, pyU: 23 },
+            { key: 'hand', col: 0, row: 1, pxU: 16, pyU: 16 },
+            { key: 'foot', col: 1, row: 1, pxU: 16, pyU: 16 },
+            { key: 'weapon', col: 2, row: 1, pxU: 8, pyU: 16 },
+          ];
+          const parts: Partial<Record<SixPartKey, HiResPart>> = {};
+          for (const df of defs) {
+            const c = document.createElement('canvas');
+            c.width = CELL;
+            c.height = CELL;
+            c.getContext('2d')!.drawImage(work, df.col * CELL, df.row * CELL, CELL, CELL, 0, 0, CELL, CELL);
+            parts[df.key] = {
+              canvas: c,
+              wUnits: CELL / 10,
+              hUnits: CELL / 10,
+              pxUnits: df.pxU,
+              pyUnits: df.pyU,
+            };
+          }
+          this.sheetImg = img;
+          this.sheetParts = parts;
+          this.sheetStatus = `✓ Đã tự cắt 6 mảnh từ: ${file.name}`;
+          this.viewMode = 'pixel';
+          this.refreshPreview();
+          this.onChange?.();
+          resolve();
+        };
+        img.onerror = reject;
+        img.src = String(reader.result);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  clearSixPartSheet(): void {
+    this.sheetImg = null;
+    this.sheetParts = null;
+    this.sheetStatus = 'Sẵn sàng nạp 1 ảnh Sheet 6 mảnh (3×2 · nền #FF00FF)';
+    this.refreshPreview();
+    this.onChange?.();
   }
 
   private getSprite(key: string, build: () => PixelSprite): PixelSprite {
@@ -666,35 +821,62 @@ export class SkpEngine {
       ctx.ellipse(Math.round(R.rootX), GROUND_Y + 1, 9, 2.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      const drawPart = (
+        key: SixPartKey,
+        fallback: PixelSprite,
+        x: number,
+        y: number,
+        rot = 0,
+        sx = 1,
+        sy = 1,
+      ) => {
+        if (!gray && this.sheetParts && this.sheetParts[key]) {
+          const hp = this.sheetParts[key]!;
+          if (this.xrayMode) {
+            this.drawSprite(ctx, fallback, x, y, rot, sx, sy);
+          }
+          ctx.save();
+          if (this.xrayMode) ctx.globalAlpha = 0.72;
+          ctx.translate(Math.round(x), Math.round(y));
+          if (rot !== 0) ctx.rotate(rot);
+          if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(hp.canvas, -hp.pxUnits, -hp.pyUnits, hp.wUnits, hp.hUnits);
+          ctx.restore();
+        } else {
+          this.drawSprite(ctx, fallback, x, y, rot, sx, sy);
+        }
+      };
+
       // Riding Flying Sword under feet!
       if (R.rideSword) {
-        this.drawSprite(ctx, spWeapon, R.rootX - 6, R.rootY + 2, 0);
+        drawPart('weapon', spWeapon, R.rootX - 6, R.rootY + 2, 0);
       }
 
       // 1. Scarf / Flowing Ribbon Tail behind upper shoulders
       this.drawScarfTail(ctx, R.rootX - 5, R.rootY - 12, R.scarfFlap, gray);
 
       // 2. Back Foot & Front Foot (2 tiny cute dots!)
-      this.drawSprite(ctx, spFoot, R.rootX + R.footLX, R.rootY + R.footLY, R.footLRot);
-      this.drawSprite(ctx, spFoot, R.rootX + R.footRX, R.rootY + R.footRY, R.footRRot);
+      drawPart('foot', spFoot, R.rootX + R.footLX, R.rootY + R.footLY, R.footLRot);
+      drawPart('foot', spFoot, R.rootX + R.footRX, R.rootY + R.footRY, R.footRRot);
 
       // 3. Elongated Balanced Body / Armor (12px tall!)
-      this.drawSprite(ctx, spBody, R.rootX, R.rootY - 3, R.bodyTilt, R.bodySqX, R.bodySqY);
+      drawPart('body', spBody, R.rootX, R.rootY - 3, R.bodyTilt, R.bodySqX, R.bodySqY);
 
       // 4. Big Adorable Head + Swappable Hat/Hair perched cleanly atop taller torso!
       const headX = R.rootX + Math.sin(R.bodyTilt) * 11;
       const headY = R.rootY - 14 + R.headBob;
-      this.drawSprite(ctx, spHead, headX, headY, R.headTilt, R.bodySqX, R.bodySqY);
-      this.drawSprite(ctx, spHat, headX, headY - 2, R.headTilt, R.bodySqX, R.bodySqY);
+      drawPart('head', spHead, headX, headY, R.headTilt, R.bodySqX, R.bodySqY);
+      drawPart('hat', spHat, headX, headY - 2, R.headTilt, R.bodySqX, R.bodySqY);
 
       // 5. Left Floating Round Hand
-      this.drawSprite(ctx, spHand, R.rootX + R.handLX, R.rootY + R.handLY - 2);
+      drawPart('hand', spHand, R.rootX + R.handLX, R.rootY + R.handLY - 2);
 
       // 6. Weapon + Right Floating Round Hand ON TOP of grip!
       const wx = R.rootX + R.handRX;
       const wy = R.rootY + R.handRY - 2;
       if (!R.rideSword && this.loadout.weaponType !== 'unarmed') {
-        this.drawSprite(ctx, spWeapon, wx, wy, R.wAng);
+        drawPart('weapon', spWeapon, wx, wy, R.wAng);
         // Bowstring connecting bow tips to left hand!
         if (this.loadout.weaponType === 'bow') {
           ctx.strokeStyle = '#e8fffb';
@@ -706,7 +888,7 @@ export class SkpEngine {
           ctx.stroke();
         }
       }
-      this.drawSprite(ctx, spHand, wx, wy);
+      drawPart('hand', spHand, wx, wy);
 
       // Optional 6-Part Anchor Dots Overlay
       if (this.showAnchors) {

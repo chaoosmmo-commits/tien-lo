@@ -12,13 +12,14 @@ import {
 } from './types';
 
 const canvas = document.getElementById('skp-canvas') as HTMLCanvasElement;
-const engine = new SkpEngine(canvas);
+const previewCv = document.getElementById('skp-sheet-preview') as HTMLCanvasElement | null;
+const engine = new SkpEngine(canvas, previewCv);
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const elHud = $('hud-status');
 const elWpn = $('weapon-name');
-const selCustom = $<HTMLSelectElement>('sel-custom');
-const inpPng = $<HTMLInputElement>('inp-png');
+const elSheetStatus = $('sheet-status');
+const inpSheet = $<HTMLInputElement>('inp-sheet');
 
 function sync(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => {
@@ -44,10 +45,12 @@ function sync(): void {
   });
 
   $('btn-anchors').classList.toggle('is-active', engine.showAnchors);
+  $('btn-xray').classList.toggle('is-active', engine.xrayMode);
   $('btn-pause').classList.toggle('is-active', engine.paused);
   $('btn-pause').textContent = engine.paused ? '▶ Tiếp' : '⏸ Dừng';
 
   elWpn.textContent = WEAPON_NAMES[engine.loadout.weaponType][engine.loadout.weaponTier];
+  elSheetStatus.textContent = engine.sheetStatus;
   elHud.textContent = `6 Mảnh SKP (0 Bung Khớp) · Mũ: ${HAT_LABELS[engine.loadout.hat]} · Thân: ${BODY_LABELS[engine.loadout.body]} · ${WEAPON_LABELS[engine.loadout.weaponType]} · ${ACTION_LABELS[engine.action]}`;
 }
 
@@ -109,22 +112,30 @@ $('btn-anchors').addEventListener('click', () => {
   engine.showAnchors = !engine.showAnchors;
   sync();
 });
+$('btn-xray').addEventListener('click', () => {
+  engine.xrayMode = !engine.xrayMode;
+  sync();
+});
 $('btn-pause').addEventListener('click', () => {
   engine.paused = !engine.paused;
   sync();
 });
-$('btn-upload').addEventListener('click', () => inpPng.click());
-inpPng.addEventListener('change', async () => {
-  const f = inpPng.files?.[0];
+$('btn-dl-template').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = './sprites/skp/skp_6part_template.png';
+  a.download = 'skp_khuon_6_manh_960x640_FF00FF.png';
+  a.click();
+});
+$('btn-upload-sheet').addEventListener('click', () => inpSheet.click());
+inpSheet.addEventListener('change', async () => {
+  const f = inpSheet.files?.[0];
   if (!f) return;
-  await engine.loadCustomPart(selCustom.value as 'hat' | 'body' | 'weapon', f);
-  inpPng.value = '';
+  await engine.importSixPartSheet(f);
+  inpSheet.value = '';
   sync();
 });
-$('btn-clear').addEventListener('click', () => {
-  engine.customHat = null;
-  engine.customBody = null;
-  engine.customWeapon = null;
+$('btn-clear-sheet').addEventListener('click', () => {
+  engine.clearSixPartSheet();
   sync();
 });
 

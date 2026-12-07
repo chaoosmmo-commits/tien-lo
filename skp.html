@@ -20,6 +20,7 @@
             <button class="btn" data-view="exploded">Tách 6 Mảnh</button>
           </div>
           <button id="btn-anchors" class="btn btn-outline">Soi Điểm Neo</button>
+          <button id="btn-xray" class="btn btn-outline">X-Ray Khung</button>
           <div class="pills">
             <button class="btn is-active" data-speed="1">1×</button>
             <button class="btn" data-speed="0.4">0.4×</button>
@@ -99,17 +100,17 @@
           </div>
 
           <div class="sec">
-            <div class="sec-title">5 · Nạp Ảnh PNG Rời Vào 1 Trong 3 Ô</div>
-            <select id="sel-custom" class="sel" aria-label="Chọn ô nạp PNG">
-              <option value="hat">Ô Mũ / Tóc (hat)</option>
-              <option value="body">Ô Thân Áo / Giáp (body)</option>
-              <option value="weapon">Ô Vũ Khí (weapon)</option>
-            </select>
+            <div class="sec-title">5 · Khuôn 6 Mảnh 3×2 (960×640) &amp; Tự Cắt 1 Ảnh AI</div>
+            <canvas id="skp-sheet-preview" width="300" height="200" style="width: 100%; border-radius: 6px; border: 1px solid #2a3f5c"></canvas>
+            <button id="btn-dl-template" class="btn btn-gold" style="width: 100%">
+              ⬇ Tải Khuôn 6 Mảnh Chuẩn (#FF00FF)
+            </button>
             <div class="g2">
-              <button id="btn-upload" class="btn btn-gold">⬆ Nạp PNG</button>
-              <button id="btn-clear" class="btn btn-outline">✕ Xóa PNG</button>
+              <button id="btn-upload-sheet" class="btn btn-outline">⬆ Nạp 1 Ảnh 3×2 AI</button>
+              <button id="btn-clear-sheet" class="btn btn-outline">✕ Xóa Ảnh Nạp</button>
             </div>
-            <input id="inp-png" type="file" accept="image/png,image/webp" hidden />
+            <input id="inp-sheet" type="file" accept="image/png,image/webp,image/jpeg" hidden />
+            <div id="sheet-status" style="font-size: 10.5px; color: #93acc4"></div>
           </div>
         </aside>
       </main>
