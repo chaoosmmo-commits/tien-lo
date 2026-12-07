@@ -282,28 +282,36 @@ export function makeBody(style: SkpStyleId, gray: boolean): PixelSprite {
         '..oooooooooooo..',
         '.oLLLLLLLLLLLLo.',
         '.oLMMMMMMMMMMMo.',
+        '.oLMMMMMMMMMMMo.',
         '.oLMMMM++MMMMMo.',
         '.oLMMMMMMMMMMMo.',
+        '.oLMMMMMMMMMMMo.',
         '.oLDDDDDDDDDDDo.',
+        '.oLDDDDDDDDDDDo.',
+        '.oDDDDDDDDDDDDo.',
         '.oDDDDDDDDDDDDo.',
         '..oooooooooooo..',
       ],
       { o: INK, L: '#b3bed2', M: '#8692a8', D: '#616c80', '+': '#ff4d6d' },
       8,
-      7,
+      11,
     );
   }
 
   if (style === 'knight') {
-    // Homage to Soul Knight Prequel Red Scarf + Iron Tunic!
+    // Homage to Soul Knight Prequel Red Scarf + Iron Tunic (elongated +4px!)
     return bakeGrid(
       [
         '..oooooooooooo..',
         '.oRRrrrrrrrrRRo.',
         '.oRRRRRRRRRRRRo.',
         '.oMLLLLLLLLLLMo.',
+        '.oMLLLLLLLLLLMo.',
         '.oMMMMMMMMMMMMo.',
+        '.oMMMMggggMMMMo.',
         '.oMMDDDDDDDDMMo.',
+        '.oMMDDDDDDDDMMo.',
+        '.oDDDDDDDDDDDDo.',
         '.oDDDDDDDDDDDDo.',
         '..oooooooooooo..',
       ],
@@ -314,21 +322,26 @@ export function makeBody(style: SkpStyleId, gray: boolean): PixelSprite {
         L: '#8b90a1',
         M: '#5c6070',
         D: '#404352',
+        g: '#d9a043',
       },
       8,
-      7,
+      11,
     );
   }
 
   if (style === 'pham') {
-    // Mortal Rustic Hemp Tunic + Crossed Y-Collar + Red Rope Belt!
+    // Mortal Rustic Hemp Tunic + Crossed Y-Collar + Red Rope Belt + Lower Flap!
     return bakeGrid(
       [
         '..oooooooooooo..',
         '.oBBbCWWWWCbBBo.',
         '.oBBBbbCCbbBBBo.',
+        '.oBBBBbCCbBBBBo.',
         '.oBBBBBbbBBBBBo.',
+        '.oBBBBBBBBBBBBo.',
         '.oRRRRRrrRRRRRo.',
+        '.oRRRRRrrRRRRRo.',
+        '.oBBbDDrrDDbBBo.',
         '.oBBbDDrrDDbBBo.',
         '.oDDDDDrrDDDDDo.',
         '..oooooooooooo..',
@@ -344,19 +357,23 @@ export function makeBody(style: SkpStyleId, gray: boolean): PixelSprite {
         r: '#e06358',
       },
       8,
-      7,
+      11,
     );
   }
 
   if (style === 'luyen_khi') {
-    // Thanh Vân White-Jade Daoist Robe + Jade Sash!
+    // Thanh Vân White-Jade Daoist Robe + Jade Sash + Flowing Robe Skirt!
     return bakeGrid(
       [
         '..oooooooooooo..',
         '.oWWwJwwwwJwWWo.',
         '.oWWWWJJJJWWWWo.',
         '.oWWWWwJJwWWWWo.',
+        '.oWWWWwJJwWWWWo.',
+        '.oWWWWWWWWWWWWo.',
         '.oJJJJJGGJJJJJo.',
+        '.oJJJJJGGJJJJJo.',
+        '.oWWwddGGddwWWo.',
         '.oWWwddGGddwWWo.',
         '.odddddGGdddddo.',
         '..oooooooooooo..',
@@ -370,19 +387,23 @@ export function makeBody(style: SkpStyleId, gray: boolean): PixelSprite {
         G: '#e6b84c',
       },
       8,
-      7,
+      11,
     );
   }
 
   if (style === 'ket_dan') {
-    // Huyền Vũ Purple-Gold Armored Chest + Glowing Spirit Core!
+    // Huyền Vũ Purple-Gold Armored Chest + Glowing Spirit Core + Tassets!
     return bakeGrid(
       [
         '..oooooooooooo..',
         '.oGGPPPPPPPPGGoo',
         '.oPPppGvvGppPPo.',
         '.oPPPPvvvvPPPPo.',
+        '.oPPPPvvvvPPPPo.',
+        '.oPPppGvvGppPPo.',
         '.oGGGGGGGGGGGGo.',
+        '.oGGGGvvvvGGGGo.',
+        '.oPPddGvvGddPPo.',
         '.oPPddGvvGddPPo.',
         '.oddddddddddddo.',
         '..oooooooooooo..',
@@ -396,19 +417,23 @@ export function makeBody(style: SkpStyleId, gray: boolean): PixelSprite {
         v: '#c480ff',
       },
       8,
-      7,
+      11,
     );
   }
 
-  // Hóa Thần — Imperial White-Gold Immortal Robe + Jade Dragon Core!
+  // Hóa Thần — Imperial White-Gold Immortal Robe + Jade Dragon Core + Royal Hem!
   return bakeGrid(
     [
       '..oooooooooooo..',
       '.oGGWWJWWJWWGGo.',
       '.oWWGGJjjJGGWWo.',
       '.oWWWWJJJJWWWWo.',
+      '.oWWWWJjjJWWWWo.',
+      '.oWWWWWWWWWWWWo.',
       '.oGGGGJjjJGGGGo.',
+      '.oGGGGGGGGGGGGo.',
       '.oWWddGGGGddWWo.',
+      '.oWWddJGGJddWWo.',
       '.oPPddJGGJddPPo.',
       '..oooooooooooo..',
     ],
@@ -422,7 +447,7 @@ export function makeBody(style: SkpStyleId, gray: boolean): PixelSprite {
       j: '#b5fff0',
     },
     8,
-    7,
+    11,
   );
 }
 

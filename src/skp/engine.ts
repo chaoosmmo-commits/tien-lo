@@ -671,28 +671,28 @@ export class SkpEngine {
         this.drawSprite(ctx, spWeapon, R.rootX - 6, R.rootY + 2, 0);
       }
 
-      // 1. Scarf / Flowing Ribbon Tail behind body
-      this.drawScarfTail(ctx, R.rootX - 5, R.rootY - 9, R.scarfFlap, gray);
+      // 1. Scarf / Flowing Ribbon Tail behind upper shoulders
+      this.drawScarfTail(ctx, R.rootX - 5, R.rootY - 12, R.scarfFlap, gray);
 
       // 2. Back Foot & Front Foot (2 tiny cute dots!)
       this.drawSprite(ctx, spFoot, R.rootX + R.footLX, R.rootY + R.footLY, R.footLRot);
       this.drawSprite(ctx, spFoot, R.rootX + R.footRX, R.rootY + R.footRY, R.footRRot);
 
-      // 3. Compact Body / Armor
+      // 3. Elongated Balanced Body / Armor (12px tall!)
       this.drawSprite(ctx, spBody, R.rootX, R.rootY - 3, R.bodyTilt, R.bodySqX, R.bodySqY);
 
-      // 4. Big Adorable Head + Swappable Hat/Hair!
-      const headX = R.rootX + Math.sin(R.bodyTilt) * 8;
-      const headY = R.rootY - 10 + R.headBob;
+      // 4. Big Adorable Head + Swappable Hat/Hair perched cleanly atop taller torso!
+      const headX = R.rootX + Math.sin(R.bodyTilt) * 11;
+      const headY = R.rootY - 14 + R.headBob;
       this.drawSprite(ctx, spHead, headX, headY, R.headTilt, R.bodySqX, R.bodySqY);
       this.drawSprite(ctx, spHat, headX, headY - 2, R.headTilt, R.bodySqX, R.bodySqY);
 
       // 5. Left Floating Round Hand
-      this.drawSprite(ctx, spHand, R.rootX + R.handLX, R.rootY + R.handLY);
+      this.drawSprite(ctx, spHand, R.rootX + R.handLX, R.rootY + R.handLY - 2);
 
       // 6. Weapon + Right Floating Round Hand ON TOP of grip!
       const wx = R.rootX + R.handRX;
-      const wy = R.rootY + R.handRY;
+      const wy = R.rootY + R.handRY - 2;
       if (!R.rideSword && this.loadout.weaponType !== 'unarmed') {
         this.drawSprite(ctx, spWeapon, wx, wy, R.wAng);
         // Bowstring connecting bow tips to left hand!
@@ -701,7 +701,7 @@ export class SkpEngine {
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(wx - 4, wy - 5);
-          ctx.lineTo(R.rootX + R.handLX, R.rootY + R.handLY);
+          ctx.lineTo(R.rootX + R.handLX, R.rootY + R.handLY - 2);
           ctx.lineTo(wx - 4, wy + 5);
           ctx.stroke();
         }
@@ -712,8 +712,8 @@ export class SkpEngine {
       if (this.showAnchors) {
         const anchors: [number, number, string][] = [
           [headX, headY - 4, '#ffd166'],
-          [R.rootX, R.rootY - 6, '#38e8b0'],
-          [R.rootX + R.handLX, R.rootY + R.handLY, '#ff4d6d'],
+          [R.rootX, R.rootY - 8, '#38e8b0'],
+          [R.rootX + R.handLX, R.rootY + R.handLY - 2, '#ff4d6d'],
           [wx, wy, '#ff4d6d'],
           [R.rootX + R.footLX, R.rootY + R.footLY, '#56cfe1'],
           [R.rootX + R.footRX, R.rootY + R.footRY, '#56cfe1'],
