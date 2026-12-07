@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiên Lộ — Khung Xương Trước, Lắp Da Sau (Rig 1:7 Tu Tiên · Skin Placeholder)</title>
+    <link rel="stylesheet" href="./src/khungda.css" />
+  </head>
+  <body>
+    <div class="studio-shell">
+      <header class="topbar">
+        <div class="brand">
+          <h1>TIÊN LỘ · KHUNG XƯƠNG → LẮP DA (37 KHỚP · TỶ LỆ 1:7.1 TU TIÊN)</h1>
+          <span>Dựng khung khối xám trước → Lắp 6 ô trang bị rời (Skin Placeholder) → 4 bộ võ học riêng theo vũ khí</span>
+        </div>
+
+        <div class="top-groups">
+          <div class="pill-group" title="Chuyển chế độ Khối Xám / Lắp Da / X-Ray">
+            <button class="btn is-active" data-view="skin">Lắp Da</button>
+            <button class="btn" data-view="gray">Khối Xám</button>
+            <button class="btn" data-view="split">X-Ray</button>
+          </div>
+
+          <button id="btn-bones" class="btn btn-outline" title="Soi 37 khớp xương + tâm xoay Pivot (phím B)">
+            Soi Xương
+          </button>
+
+          <div class="pill-group" title="Độ nét HD-2D hoặc Pixel Art">
+            <button class="btn is-active" data-style="hd2d">HD-2D Nét</button>
+            <button class="btn" data-style="pixel256">Pixel 216p</button>
+            <button class="btn" data-style="pixel180">Pixel 156p</button>
+          </div>
+
+          <div class="pill-group" title="Tốc độ kiểm tra khớp">
+            <button class="btn is-active" data-speed="1">1×</button>
+            <button class="btn" data-speed="0.4">0.4×</button>
+            <button class="btn" data-speed="0.15">0.15×</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-grid">
+        <section class="stage-col">
+          <div class="stage-frame">
+            <canvas id="stage-canvas" width="960" height="540"></canvas>
+            <div class="stage-overlay-top">
+              <div id="hud-telemetry" class="badge">37 Khớp · Tỷ lệ 1:7.1</div>
+              <div id="hud-anim-badge" class="badge badge-jade">AnimSet_KiemTu</div>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <div class="action-list">
+              <button class="btn is-active" data-action="idle">[1] Đứng Tư Thế</button>
+              <button class="btn" data-action="run">[2] Khinh Công</button>
+              <button class="btn" data-action="combo">[3] Liên Chiêu 4 Đòn</button>
+              <button class="btn" data-action="ultimate">[4] Tuyệt Kỹ Tu Tiên</button>
+              <button class="btn" data-action="parry">[5] Đỡ Đòn</button>
+              <button class="btn" data-action="hover">[6] Ngự Không / Đạp Kiếm</button>
+            </div>
+            <div class="play-tools">
+              <button id="btn-pause" class="btn btn-outline">⏸ Dừng</button>
+              <button id="btn-step" class="btn btn-outline">⏭ Từng Khung</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="dock">
+          <div class="dock-section">
+            <div class="sec-head">
+              <span class="sec-title">1 · Bộ Cảnh Giới Nhanh (1 Rig → 4 Tu Sĩ)</span>
+            </div>
+            <div class="grid-4">
+              <button class="slot-btn" data-preset="pham">Phàm Nhân</button>
+              <button class="slot-btn" data-preset="luyen_khi">Luyện Khí</button>
+              <button class="slot-btn" data-preset="ket_dan">Kết Đan</button>
+              <button class="slot-btn" data-preset="hoa_than">Hóa Thần</button>
+            </div>
+          </div>
+
+          <div class="dock-section">
+            <div class="sec-head">
+              <span class="sec-title">2 · Dòng Vũ Khí (Đổi Bộ Animation)</span>
+            </div>
+            <div class="grid-4">
+              <button class="slot-btn gold-active is-active" data-wtype="sword">Kiếm Tu</button>
+              <button class="slot-btn gold-active" data-wtype="spear">Thương Tu</button>
+              <button class="slot-btn gold-active" data-wtype="bow">Cung Tu</button>
+              <button class="slot-btn gold-active" data-wtype="unarmed">Tay Không</button>
+            </div>
+
+            <div class="sec-head" style="margin-top: 4px">
+              <span class="slot-label">Phẩm chất vũ khí (Đổi Skin · 0 đổi Anim):</span>
+              <span id="weapon-tier-name" class="sec-sub">Thanh Phong Linh Kiếm</span>
+            </div>
+            <div class="grid-3">
+              <button class="slot-btn" data-wtier="0">Bậc 1 · Phàm</button>
+              <button class="slot-btn is-active" data-wtier="1">Bậc 2 · Linh</button>
+              <button class="slot-btn" data-wtier="2">Bậc 3 · Tiên</button>
+            </div>
+          </div>
+
+          <div class="dock-section">
+            <div class="sec-head">
+              <span class="sec-title">3 · Mix Trang Bị Tự Do (Skin Placeholders)</span>
+            </div>
+
+            <div class="slot-label">Mũ / Quan & Tóc (`helmet`):</div>
+            <div class="grid-4">
+              <button class="slot-btn" data-head="pham">Bố Đái</button>
+              <button class="slot-btn is-active" data-head="luyen_khi">Ngọc Trâm</button>
+              <button class="slot-btn" data-head="ket_dan">Kim Quan</button>
+              <button class="slot-btn" data-head="hoa_than">Đế Miện</button>
+            </div>
+
+            <div class="slot-label">Giáp Thân & Vai (`torso` + `pauldron` + `arms`):</div>
+            <div class="grid-4">
+              <button class="slot-btn" data-armor="pham">Bố Y</button>
+              <button class="slot-btn is-active" data-armor="luyen_khi">Đạo Bào</button>
+              <button class="slot-btn" data-armor="ket_dan">Lôi Giáp</button>
+              <button class="slot-btn" data-armor="hoa_than">Tiên Đế</button>
+            </div>
+
+            <div class="slot-label">Quần / Vạt Bào & Hài (`pants` + `boots` + Verlet):</div>
+            <div class="grid-4">
+              <button class="slot-btn" data-pants="pham">Vải Thô</button>
+              <button class="slot-btn is-active" data-pants="luyen_khi">Hạc Thường</button>
+              <button class="slot-btn" data-pants="ket_dan">Chiến Khố</button>
+              <button class="slot-btn" data-pants="hoa_than">Cửu Tiêu</button>
+            </div>
+
+            <div class="slot-label">Khí Tức Cảnh Giới (`realmAura`):</div>
+            <div class="grid-4">
+              <button class="slot-btn" data-aura="pham">Không</button>
+              <button class="slot-btn is-active" data-aura="luyen_khi">Luyện Khí</button>
+              <button class="slot-btn" data-aura="ket_dan">Kết Đan</button>
+              <button class="slot-btn" data-aura="hoa_than">Hóa Thần</button>
+            </div>
+          </div>
+
+          <div class="dock-section">
+            <div class="sec-head">
+              <span class="sec-title">4 · Xưởng Khuôn Blueprint & Nạp Ảnh PNG</span>
+            </div>
+            <button id="btn-export-bp" class="btn btn-gold" style="width: 100%">
+              ⬇ Xuất Khuôn Blueprint Khối Xám (PNG)
+            </button>
+            <select id="sel-custom-slot" class="select-input" aria-label="Chọn Slot để nạp PNG"></select>
+            <div class="grid-2">
+              <button id="btn-upload-png" class="btn btn-outline">⬆ Nạp PNG Vào Slot</button>
+              <button id="btn-clear-png" class="btn btn-outline">✕ Xóa Ảnh Tùy Chỉnh</button>
+            </div>
+            <input id="input-custom-png" type="file" accept="image/png,image/webp" hidden />
+            <div id="custom-slot-status" class="hint-note"></div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./src/khungda/main.ts"></script>
+  </body>
+</html>

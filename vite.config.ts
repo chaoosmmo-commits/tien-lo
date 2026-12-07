@@ -16,6 +16,7 @@ export default defineConfig({
         pro2d3d: resolve(__dirname, 'pro2d3d.html'),
         tienlo: resolve(__dirname, 'tienlo.html'),
         bac5: resolve(__dirname, 'bac5.html'),
+        khungda: resolve(__dirname, 'khungda.html'),
       },
     },
   },
