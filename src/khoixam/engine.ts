@@ -26,13 +26,13 @@ export class KhoiXamEngine {
   previewCanvas: HTMLCanvasElement;
   previewCtx: CanvasRenderingContext2D;
 
-  rigId: RigPresetId = 'semi43';
-  layout: StageLayout = 'compare3';
+  rigId: RigPresetId = 'chibi30';
+  layout: StageLayout = 'single';
   footMode: FootMode = 'split12';
-  visualMode: VisualMode = 'gray';
-  weaponMode: WeaponMode = 'sword';
+  visualMode: VisualMode = 'skin';
+  weaponMode: WeaponMode = 'unarmed';
   actionMode: ActionMode = 'idle';
-  showBones = true;
+  showBones = false;
   xrayAlpha = 0; // 0 = off, >0 draws gray block ghost under custom skin
   paused = false;
   speed = 1;
@@ -45,6 +45,7 @@ export class KhoiXamEngine {
   private procCache = new Map<string, Partial<Record<GridSlotId, BakedSlot>>>();
   private weaponCache = new Map<string, BakedSlot>();
   customSlots: Partial<Record<GridSlotId, BakedSlot>> | null = null;
+  customSheetImg: HTMLImageElement | HTMLCanvasElement | null = null;
   customSourceName = '';
 
   // Timeline state
@@ -64,6 +65,26 @@ export class KhoiXamEngine {
     this.adjusts = {} as Record<GridSlotId, SlotAdjust>;
     this.resetAdjusts();
     this.refreshSheetPreview();
+    void this.loadBuiltInMortalSheet();
+  }
+
+  /** Auto-load the AI-generated 12-part Mortal Pixel Art sheet onto Chibi 1:3.0 */
+  loadBuiltInMortalSheet(): Promise<void> {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        this.customSheetImg = img;
+        this.customSlots = sliceSheetToSlots(img, false);
+        this.customSourceName = '✓ Đã ghép bộ Phàm Nhân Pixel Art (1 ảnh 4×3 · 12 mảnh đồng nhất)';
+        this.visualMode = 'skin';
+        this.refreshSheetPreview();
+        this.render();
+        this.onChange?.();
+        resolve();
+      };
+      img.onerror = () => resolve();
+      img.src = './sprites/khoixam/pham_nhan_chibi30_sheet.png';
+    });
   }
 
   resetAdjusts(): void {
@@ -104,23 +125,49 @@ export class KhoiXamEngine {
   }
 
   refreshSheetPreview(): void {
-    const M = RIG_PRESETS[this.rigId];
-    const sheet = buildMasterSheetCanvas(
-      M,
-      this.footMode,
-      this.visualMode === 'skin' && !this.customSlots ? 'skin' : this.visualMode,
-      'blueprint',
-      this.visualMode !== 'skin',
-    );
     const pctx = this.previewCtx;
-    pctx.clearRect(0, 0, this.previewCanvas.width, this.previewCanvas.height);
-    pctx.drawImage(sheet, 0, 0, this.previewCanvas.width, this.previewCanvas.height);
+    const pw = this.previewCanvas.width;
+    const ph = this.previewCanvas.height;
+    pctx.clearRect(0, 0, pw, ph);
+
+    if (this.customSheetImg && this.visualMode === 'skin') {
+      // Show the actual AI-generated 12-part Pixel Art Sheet inside the 4x3 grid!
+      pctx.fillStyle = '#121928';
+      pctx.fillRect(0, 0, pw, ph);
+      pctx.imageSmoothingEnabled = false;
+      pctx.drawImage(this.customSheetImg, 0, 0, pw, ph);
+      pctx.strokeStyle = 'rgba(78, 230, 192, 0.35)';
+      pctx.lineWidth = 1;
+      for (let c = 1; c < 4; c++) {
+        pctx.beginPath();
+        pctx.moveTo((pw * c) / 4, 0);
+        pctx.lineTo((pw * c) / 4, ph);
+        pctx.stroke();
+      }
+      for (let r = 1; r < 3; r++) {
+        pctx.beginPath();
+        pctx.moveTo(0, (ph * r) / 3);
+        pctx.lineTo(pw, (ph * r) / 3);
+        pctx.stroke();
+      }
+    } else {
+      const M = RIG_PRESETS[this.rigId];
+      const sheet = buildMasterSheetCanvas(
+        M,
+        this.footMode,
+        this.visualMode === 'skin' && !this.customSlots ? 'skin' : this.visualMode,
+        'blueprint',
+        this.visualMode !== 'skin',
+      );
+      pctx.imageSmoothingEnabled = true;
+      pctx.drawImage(sheet, 0, 0, pw, ph);
+    }
 
     // Highlight currently selected slot cell on the blueprint preview!
     const cell = MASTER_GRID.find((c) => c.slot === this.selectedSlot);
     if (cell) {
-      const cw = this.previewCanvas.width / 4;
-      const ch = this.previewCanvas.height / 3;
+      const cw = pw / 4;
+      const ch = ph / 3;
       pctx.strokeStyle = '#ffd166';
       pctx.lineWidth = 3;
       pctx.strokeRect(cell.col * cw + 1.5, cell.row * ch + 1.5, cw - 3, ch - 3);
@@ -140,15 +187,11 @@ export class KhoiXamEngine {
     return sheet.toDataURL('image/png');
   }
 
-  /** 1-Click Proof Test: Generate a #FF00FF Xianxia Skin Sheet and run it straight through the Auto-Cutter! */
+  /** 1-Click Reload Built-in AI Mortal Pixel Art Sheet! */
   runMockAutoCutTest(): void {
-    const M = RIG_PRESETS[this.rigId];
-    const mockMagentaSheet = buildMasterSheetCanvas(M, this.footMode, 'skin', 'magenta', false);
-    this.customSlots = sliceSheetToSlots(mockMagentaSheet, true);
-    this.customSourceName = `Sheet Mẫu #FF00FF (${M.ratioLabel}) → Tự Cắt 12 Ô OK!`;
-    this.visualMode = 'skin';
-    this.refreshSheetPreview();
-    this.onChange?.();
+    this.rigId = 'chibi30';
+    this.footMode = 'split12';
+    void this.loadBuiltInMortalSheet();
   }
 
   /** Import real user/AI 1024×768 PNG sheet and auto-cut all 12 slots */
@@ -158,6 +201,7 @@ export class KhoiXamEngine {
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
+          this.customSheetImg = img;
           this.customSlots = sliceSheetToSlots(img, true);
           this.customSourceName = `Đã tự cắt 12 ô từ: ${file.name}`;
           this.visualMode = 'skin';
@@ -175,6 +219,7 @@ export class KhoiXamEngine {
 
   clearCustomSheet(): void {
     this.customSlots = null;
+    this.customSheetImg = null;
     this.customSourceName = '';
     this.refreshSheetPreview();
     this.onChange?.();
@@ -218,6 +263,7 @@ export class KhoiXamEngine {
     if (!slot) return;
     const adj = this.adjusts[slot.slot] ?? { ox: 0, oy: 0, scale: 1, rotDeg: 0 };
     ctx.save();
+    ctx.imageSmoothingEnabled = !(this.customSlots && this.visualMode === 'skin');
     ctx.translate(pivotX + adj.ox, pivotY + adj.oy);
     ctx.rotate(rotRad + (adj.rotDeg * Math.PI) / 180);
     if (dimFar) ctx.globalAlpha *= 0.72;
