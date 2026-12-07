@@ -15,6 +15,7 @@ export default defineConfig({
         longdai: resolve(__dirname, 'longdai.html'),
         pro2d3d: resolve(__dirname, 'pro2d3d.html'),
         tienlo: resolve(__dirname, 'tienlo.html'),
+        bac5: resolve(__dirname, 'bac5.html'),
       },
     },
   },

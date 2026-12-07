@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiên Lộ · Nhân Vật Bậc 5 Thuần Code (Xương 2D FK+IK · Lò Xo Quán Tính · Vải Verlet · SDF 128×90)</title>
+</head>
+<body>
+  <div class="band">
+    <div class="head-row">
+      <div>
+        <h1>Tiên Lộ · Bộ Nhân Vật Bậc 5 (100% Vẽ Bằng Code)</h1>
+        <p class="lead">Áp dụng nguyên vẹn kiến trúc Bậc 5: khung xương 2D FK + cột sống Bézier 6 đốt + IK 2 đốt cho vũ khí 2 tay (Cung &amp; Thương), lò xo thiếu giảm chấn riêng từng khớp, chuỗi Verlet cho tóc đuôi ngựa · 3 lọn mai · dải lụa · ngọc bội · vạt áo vải 3×7 · tay áo 2×5 · tua thương, raster SDF 128×90 bảng màu 7 bậc lệch sắc + Bayer 4×4 + viền tối 1px + khung kéo giãn smear + vệt chém phát sáng mềm.</p>
+      </div>
+      <div class="nav-links">
+        <a class="nav-btn" href="./tienlo.html">← Tiên Lộ Khởi Nguyên</a>
+        <a class="nav-btn" href="./longdai.html">← Thượng Cổ Long Đài</a>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="ctl">
+      <div class="grp">
+        <h2>Hiển thị nhân vật</h2>
+        <div class="row" id="gChar">
+          <button data-v="all" aria-pressed="true">Cả 4 Phái (2×2)</button>
+          <button data-v="sword" aria-pressed="false">Kiếm Tu</button>
+          <button data-v="unarmed" aria-pressed="false">Phàm Nhân Tay Không</button>
+          <button data-v="bow" aria-pressed="false">Cung Tu (IK 2 Tay)</button>
+          <button data-v="spear" aria-pressed="false">Thương Tu (IK 2 Tay)</button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <h2>Động tác</h2>
+        <div class="row" id="gAct">
+          <button data-v="auto" aria-pressed="false">Tự diễn</button>
+          <button data-v="idle" aria-pressed="false">Thủ thế</button>
+          <button data-v="run" aria-pressed="false">Chạy</button>
+          <button data-v="combo" aria-pressed="true">Liên chiêu</button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <h2>Tốc độ</h2>
+        <div class="row" id="gSpd">
+          <button data-v="1" aria-pressed="true">Thường</button>
+          <button data-v="0.3" aria-pressed="false">Chậm ×0.3</button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <h2>Xương &amp; Verlet</h2>
+        <div class="row" id="gBone">
+          <button data-v="0" aria-pressed="true">Ẩn</button>
+          <button data-v="1" aria-pressed="false">Hiện khớp</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">Mẹo: Nháy đúp vào bất kỳ ô nhân vật nào để phóng to toàn khung (hoặc chọn trên thanh "Hiển thị nhân vật"). Không dùng PNG, không dùng ctx.shadowBlur, không dùng ctx.filter, không dùng thư viện xương ngoài.</p>
+  </div>
+  <script type="module" src="/src/bac5/main.ts"></script>
+</body>
+</html>
