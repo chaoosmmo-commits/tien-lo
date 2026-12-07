@@ -2,6 +2,13 @@ export const W = 128;
 export const H = 90;
 export const GROUND = 79;
 
+export type ResMode = '128' | '192' | '256';
+export const RES_CONFIG: Record<ResMode, { rw: number; rh: number; scale: number; label: string }> = {
+  '128': { rw: 128, rh: 90, scale: 1.0, label: '128×90 (Gốc ~45px)' },
+  '192': { rw: 192, rh: 135, scale: 1.5, label: '192×135 (HD ~70px)' },
+  '256': { rw: 256, rh: 180, scale: 2.0, label: '256×180 (Ultra ~92px)' },
+};
+
 export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.5);
 export const LX = -0.55;
 export const LY = -0.66;
@@ -122,20 +129,5 @@ export class Chain {
         b[1] -= dy * k;
       }
     }
-  }
-}
-
-export class Spring2D {
-  v: Vec2 = [0, 0];
-  x: Vec2 | null = null;
-
-  step(t: Vec2, dt: number, k = 90, dmp = 11): Vec2 {
-    if (!this.x) this.x = [t[0], t[1]];
-    for (let i = 0; i < 2; i++) {
-      const f = (t[i] - this.x[i]) * k - this.v[i] * dmp;
-      this.v[i] += f * dt;
-      this.x[i] += this.v[i] * dt;
-    }
-    return this.x;
   }
 }

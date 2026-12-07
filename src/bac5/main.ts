@@ -1,12 +1,14 @@
 import '../bac5.css';
 import { Bac5Action, Bac5Weapon, TIENLO_CHARS } from './characters';
 import { Bac5ActorCell } from './engine';
+import { ResMode } from './math';
 
 const grid = document.getElementById('grid')!;
 let ACT: Bac5Action = 'combo';
 let SPD = 1;
 let BONES = false;
 let FOCUS: 'all' | Bac5Weapon = 'all';
+let RES: ResMode = '192';
 
 function applyFocus(mode: 'all' | Bac5Weapon): void {
   FOCUS = mode;
@@ -19,7 +21,15 @@ function applyFocus(mode: 'all' | Bac5Weapon): void {
   });
 }
 
-const cells = TIENLO_CHARS.map((c) => new Bac5ActorCell(c, grid, () => applyFocus(FOCUS === c.id ? 'all' : c.id)));
+function applyRes(mode: ResMode): void {
+  RES = mode;
+  cells.forEach((cell) => cell.setRes(mode));
+  document.querySelectorAll<HTMLButtonElement>('#gRes button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.v === mode));
+  });
+}
+
+const cells = TIENLO_CHARS.map((c) => new Bac5ActorCell(c, grid, RES, () => applyFocus(FOCUS === c.id ? 'all' : c.id)));
 
 function wireGroup(id: string, fn: (v: string) => void): void {
   const btns = [...document.querySelectorAll<HTMLButtonElement>(`#${id} button`)];
@@ -44,6 +54,9 @@ wireGroup('gBone', (v) => {
 wireGroup('gChar', (v) => {
   applyFocus((v || 'all') as 'all' | Bac5Weapon);
 });
+wireGroup('gRes', (v) => {
+  applyRes((v || '192') as ResMode);
+});
 
 let last = performance.now();
 let manualPaused = false;
@@ -63,7 +76,6 @@ function frame(now: number): void {
 
 requestAnimationFrame(frame);
 
-// Deterministic audit hook for 4-round Playwright pixel comparison against reference demo-nhan-vat-5-bac-khop.html!
 (window as unknown as Record<string, unknown>).__bac5 = {
   cells,
   setPaused(v: boolean): void {
@@ -84,6 +96,9 @@ requestAnimationFrame(frame);
   },
   setFocus(m: 'all' | Bac5Weapon): void {
     applyFocus(m);
+  },
+  setRes(r: ResMode): void {
+    applyRes(r);
   },
   stepFrames(count: number, dt = 1 / 60): void {
     for (let i = 0; i < count; i++) {

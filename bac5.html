@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tiên Lộ · Nhân Vật Bậc 5 Thuần Code (Xương 2D FK+IK · Lò Xo Quán Tính · Vải Verlet · SDF 128×90)</title>
+  <title>Tiên Lộ · Bậc 5+ Giải Phẫu 37 Khớp Xương Thật &amp; Đa Độ Nét SDF (128×90 ↔ 192×135 ↔ 256×180)</title>
 </head>
 <body>
   <div class="band">
     <div class="head-row">
       <div>
-        <h1>Tiên Lộ · Bộ Nhân Vật Bậc 5 (100% Vẽ Bằng Code)</h1>
-        <p class="lead">Áp dụng nguyên vẹn kiến trúc Bậc 5: khung xương 2D FK + cột sống Bézier 6 đốt + IK 2 đốt cho vũ khí 2 tay (Cung &amp; Thương), lò xo thiếu giảm chấn riêng từng khớp, chuỗi Verlet cho tóc đuôi ngựa · 3 lọn mai · dải lụa · ngọc bội · vạt áo vải 3×7 · tay áo 2×5 · tua thương, raster SDF 128×90 bảng màu 7 bậc lệch sắc + Bayer 4×4 + viền tối 1px + khung kéo giãn smear + vệt chém phát sáng mềm.</p>
+        <h1>Tiên Lộ · Bộ Nhân Vật Bậc 5+ (37 Khớp Xương Cơ Thể Thật + HD-Pixel SDF)</h1>
+        <p class="lead">Nâng cấp cả 2 hướng trực tiếp trên nền Bậc 5 thuần code: <b>(1) Giải phẫu 37 khớp xương cơ thể thật</b> (thêm 2 xương đòn đẩy/rút vai, cổ 2 đốt giữ tầm nhìn, bàn tay nắm đấm/xòe chưởng/kéo dây cung, bàn chân 2 đốt gập gót–mũi bám đất khi chạy &amp; bật nhảy) tách bạch minh bạch với <b>72–78 điểm vải/tóc Verlet</b>; <b>(2) Đổi trực tiếp độ nét SDF 128×90 (~45px) ↔ 192×135 (~70px HD) ↔ 256×180 (~92px Ultra)</b> có viền 1px mảnh, ánh mắt, khóa đai &amp; chi tiết giáp sắc nét.</p>
       </div>
       <div class="nav-links">
         <a class="nav-btn" href="./tienlo.html">← Tiên Lộ Khởi Nguyên</a>
@@ -21,6 +21,15 @@
     <div class="grid" id="grid"></div>
 
     <div class="ctl">
+      <div class="grp">
+        <h2>Độ nét Pixel SDF (So sánh trực tiếp!)</h2>
+        <div class="row" id="gRes">
+          <button data-v="128" aria-pressed="false">128×90 (Gốc ~45px)</button>
+          <button data-v="192" aria-pressed="true">192×135 (HD ~70px · MỚI)</button>
+          <button data-v="256" aria-pressed="false">256×180 (Ultra ~92px)</button>
+        </div>
+      </div>
+
       <div class="grp">
         <h2>Hiển thị nhân vật</h2>
         <div class="row" id="gChar">
@@ -51,15 +60,15 @@
       </div>
 
       <div class="grp">
-        <h2>Xương &amp; Verlet</h2>
+        <h2>Xương thật (Vàng-Hồng) &amp; Verlet (Xanh)</h2>
         <div class="row" id="gBone">
           <button data-v="0" aria-pressed="true">Ẩn</button>
-          <button data-v="1" aria-pressed="false">Hiện khớp</button>
+          <button data-v="1" aria-pressed="false">Hiện đủ 37 xương + Verlet</button>
         </div>
       </div>
     </div>
 
-    <p class="note">Mẹo: Nháy đúp vào bất kỳ ô nhân vật nào để phóng to toàn khung (hoặc chọn trên thanh "Hiển thị nhân vật"). Không dùng PNG, không dùng ctx.shadowBlur, không dùng ctx.filter, không dùng thư viện xương ngoài.</p>
+    <p class="note">Bấm "Hiện đủ 37 xương + Verlet" kết hợp "Chậm ×0.3" để soi rõ: 2 xương đòn nhún/đẩy vai, 6 đốt cột sống Bézier, cổ 2 đốt, ngón tay nắm/mở, và mũi chân gập bám sàn khi chạy! 0 PNG, 0 ctx.shadowBlur, 0 ctx.filter.</p>
   </div>
   <script type="module" src="/src/bac5/main.ts"></script>
 </body>

@@ -1,14 +1,26 @@
-import { BAYER, clamp, GROUND, H, lerp, LX, LY, LZ, ramp, Vec2, W } from './math';
+import { BAYER, clamp, GROUND, H, lerp, LX, LY, LZ, ramp, RES_CONFIG, ResMode, Vec2, W } from './math';
 
+/** Multi-resolution SDF pixel raster buffer: supports 128x90 (1.0x), 192x135 (1.5x ~70px hero), and 256x180 (2.0x ~92px hero). */
 export class Px {
-  img: ImageData;
-  u: Uint32Array;
-  ch: Uint32Array;
+  rw = W;
+  rh = H;
+  scale = 1.0;
+  img!: ImageData;
+  u!: Uint32Array;
+  ch!: Uint32Array;
 
-  constructor() {
-    this.img = new ImageData(W, H);
+  constructor(mode: ResMode = '192') {
+    this.resize(mode);
+  }
+
+  resize(mode: ResMode): void {
+    const cfg = RES_CONFIG[mode];
+    this.rw = cfg.rw;
+    this.rh = cfg.rh;
+    this.scale = cfg.scale;
+    this.img = new ImageData(this.rw, this.rh);
     this.u = new Uint32Array(this.img.data.buffer);
-    this.ch = new Uint32Array(W * H);
+    this.ch = new Uint32Array(this.rw * this.rh);
   }
 }
 
@@ -19,7 +31,7 @@ export function shadeIdx(lum: number, x: number, y: number, far: number, edge: b
   return clamp(st, 0, 6);
 }
 
-/** Exact per-pixel SDF capsule with pseudo-3D normal, directional lighting, Bayer 4x4 dithering & far shading. */
+/** Per-pixel SDF capsule with pseudo-3D normal, directional lighting, Bayer 4x4 dithering & resolution scaling. */
 export function capsule(
   px: Px,
   ox: number,
@@ -33,11 +45,16 @@ export function capsule(
   far: number,
   tex = '',
 ): void {
-  const ax = a[0];
-  const ay = a[1];
-  const bx = b[0];
-  const by = b[1];
-  const R = Math.max(ra, rb) + 1;
+  const sc = px.scale;
+  const rw = px.rw;
+  const rh = px.rh;
+  const ax = a[0] * sc;
+  const ay = a[1] * sc;
+  const bx = b[0] * sc;
+  const by = b[1] * sc;
+  const sra = Math.max(0.55, ra * sc);
+  const srb = Math.max(0.55, rb * sc);
+  const R = Math.max(sra, srb) + 1;
   const x0 = Math.floor(Math.min(ax, bx) - R);
   const x1 = Math.ceil(Math.max(ax, bx) + R);
   const y0 = Math.floor(Math.min(ay, by) - R);
@@ -45,6 +62,8 @@ export function capsule(
   const dx = bx - ax;
   const dy = by - ay;
   const l2 = dx * dx + dy * dy || 1e-6;
+  const sox = ox * sc;
+  const soy = Math.round(oy * sc);
 
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
@@ -53,7 +72,7 @@ export function capsule(
       const t = clamp(((qx - ax) * dx + (qy - ay) * dy) / l2, 0, 1);
       const cx = ax + dx * t;
       const cy = ay + dy * t;
-      const r = lerp(ra, rb, t);
+      const r = lerp(sra, srb, t);
       const vx = qx - cx;
       const vy = qy - cy;
       const d = Math.hypot(vx, vy);
@@ -64,16 +83,17 @@ export function capsule(
       let lum = (nx * (fl ? -LX : LX) + ny * LY + nz * LZ) * 0.5 + 0.52;
       if (tex === 'band' && Math.floor(t * 7) % 2) lum -= 0.18;
       if (tex === 'steel') lum += nx * (fl ? -1 : 1) < -0.1 ? 0.25 : -0.05;
-      const sx = fl ? Math.round(2 * ox - x - 1) : x;
+      if (tex === 'armor') lum += Math.sin(t * 14) * 0.08 + (nz > 0.85 ? 0.16 : 0);
+      const sx = fl ? Math.round(2 * sox - x - 1) : x;
       const X = sx;
-      const Y = y + oy;
-      if (X < 0 || X >= W || Y < 0 || Y >= H) continue;
-      px.ch[Y * W + X] = rp[shadeIdx(lum, X, Y, far, false)];
+      const Y = y + soy;
+      if (X < 0 || X >= rw || Y < 0 || Y >= rh) continue;
+      px.ch[Y * rw + X] = rp[shadeIdx(lum, X, Y, far, false)];
     }
   }
 }
 
-/** Exact per-pixel cloth/blade polygon rasterizer with vertical shading & sinusoidal fold modulation. */
+/** Per-pixel cloth/blade polygon rasterizer with vertical shading & sinusoidal fold modulation. */
 export function poly(
   px: Px,
   ox: number,
@@ -84,95 +104,131 @@ export function poly(
   far: number,
   fold: number,
 ): void {
+  const sc = px.scale;
+  const rw = px.rw;
+  const rh = px.rh;
+  const spts: Vec2[] = pts.map((p) => [p[0] * sc, p[1] * sc]);
   let x0 = 1e9;
   let x1 = -1e9;
   let y0 = 1e9;
   let y1 = -1e9;
-  for (const p of pts) {
+  for (const p of spts) {
     x0 = Math.min(x0, p[0]);
     x1 = Math.max(x1, p[0]);
     y0 = Math.min(y0, p[1]);
     y1 = Math.max(y1, p[1]);
   }
+  const sox = ox * sc;
+  const soy = Math.round(oy * sc);
+
   for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) {
     for (let x = Math.floor(x0); x <= Math.ceil(x1); x++) {
       const qx = x + 0.5;
       const qy = y + 0.5;
       let inside = false;
-      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-        const [xi, yi] = pts[i];
-        const [xj, yj] = pts[j];
+      for (let i = 0, j = spts.length - 1; i < spts.length; j = i++) {
+        const [xi, yi] = spts[i];
+        const [xj, yj] = spts[j];
         if ((yi > qy) !== (yj > qy) && qx < ((xj - xi) * (qy - yi)) / (yj - yi) + xi) {
           inside = !inside;
         }
       }
       if (!inside) continue;
       const v = (qy - y0) / (y1 - y0 + 1e-6);
+      const lx = qx / sc;
+      const ly = qy / sc;
       const lum =
         0.66 -
         v * 0.22 +
-        (fold ? Math.sin((qx * 1.0 + qy * 0.35) * fold) * 0.13 : 0) -
+        (fold ? Math.sin((lx * 1.0 + ly * 0.35) * fold) * 0.13 : 0) -
         ((qx - x0) / (x1 - x0 + 1e-6)) * 0.12;
-      const sx = fl ? Math.round(2 * ox - x - 1) : x;
-      const Y = y + oy;
-      if (sx < 0 || sx >= W || Y < 0 || Y >= H) continue;
-      px.ch[Y * W + sx] = rp[shadeIdx(lum, sx, Y, far, false)];
+      const sx = fl ? Math.round(2 * sox - x - 1) : x;
+      const Y = y + soy;
+      if (sx < 0 || sx >= rw || Y < 0 || Y >= rh) continue;
+      px.ch[Y * rw + sx] = rp[shadeIdx(lum, sx, Y, far, false)];
     }
   }
 }
 
-/** 1px dark silhouette outline around character buffer + Bayer ground contact shadow. */
+/** Direct single pixel write in logical space (for crisp eyes, glints & brows at any resolution!). */
+export function setPixelScaled(px: Px, x: number, y: number, col: number): void {
+  if (x >= 0 && x < px.rw && y >= 0 && y < px.rh) {
+    px.ch[y * px.rw + x] = col;
+  }
+}
+
+/** 1px crisp dark silhouette outline around character buffer + Bayer ground contact shadow. */
 export function compositeSilhouetteAndShadow(px: Px, rx: number, air: number): void {
   const u = px.u;
   const ch = px.ch;
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const i = y * W + x;
+  const rw = px.rw;
+  const rh = px.rh;
+  for (let y = 0; y < rh; y++) {
+    for (let x = 0; x < rw; x++) {
+      const i = y * rw + x;
       if (ch[i]) {
         u[i] = ch[i];
         continue;
       }
       if (
         (x > 0 && ch[i - 1]) ||
-        (x < W - 1 && ch[i + 1]) ||
-        (y > 0 && ch[i - W]) ||
-        (y < H - 1 && ch[i + W])
+        (x < rw - 1 && ch[i + 1]) ||
+        (y > 0 && ch[i - rw]) ||
+        (y < rh - 1 && ch[i + rw])
       ) {
         u[i] = 0xff1c0e0c;
       }
     }
   }
-  for (let x = -9; x <= 9; x++) {
-    const X = Math.round(rx + x);
-    if (X < 0 || X >= W) continue;
-    if (((X + GROUND) & 1) === 0 && Math.abs(x) < 9 - air * 0.4) {
-      const i = (GROUND + 1) * W + X;
-      u[i] = ((u[i] & 0xff000000) | ((u[i] & 0xfefefe) >> 1)) >>> 0;
+  const sc = px.scale;
+  const gy = Math.round(GROUND * sc);
+  const rad = Math.round((9 - air * 0.4) * sc);
+  const cx = Math.round(rx * sc);
+  for (let dy = 1; dy <= Math.max(1, Math.round(sc)); dy++) {
+    const sy = gy + dy;
+    if (sy >= rh) continue;
+    for (let dx = -rad; dx <= rad; dx++) {
+      const X = cx + dx;
+      if (X < 0 || X >= rw) continue;
+      if (((X + sy) & 1) === 0 && Math.abs(dx) < rad - (dy - 1) * 2) {
+        const i = sy * rw + X;
+        u[i] = ((u[i] & 0xff000000) | ((u[i] & 0xfefefe) >> 1)) >>> 0;
+      }
     }
   }
 }
 
 export function drawBg(px: Px, scroll: number): void {
   const u = px.u;
-  for (let y = 0; y < H; y++) {
-    const k = y / H;
+  const rw = px.rw;
+  const rh = px.rh;
+  const sc = px.scale;
+  const gy = Math.round(GROUND * sc);
+
+  for (let y = 0; y < rh; y++) {
+    const k = y / rh;
     const r = (8 + k * 10) | 0;
     const g = (14 + k * 16) | 0;
     const b = (24 + k * 22) | 0;
     const c = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
-    for (let x = 0; x < W; x++) u[y * W + x] = c;
+    for (let x = 0; x < rw; x++) u[y * rw + x] = c;
   }
-  for (let x = 0; x < W; x++) {
-    const h = 60 + Math.sin((x + scroll * 0.15) * 0.05) * 8 + Math.sin((x + scroll * 0.15) * 0.13) * 3;
-    for (let y = Math.floor(h); y < GROUND; y++) {
-      const d = (y - h) / (GROUND - h);
-      u[y * W + x] = (((255 << 24) | (((40 + d * 10) | 0) << 16) | (((28 + d * 8) | 0) << 8) | ((20 + d * 6) | 0))) >>> 0;
+  for (let x = 0; x < rw; x++) {
+    const lx = x / sc;
+    const h = (60 + Math.sin((lx + scroll * 0.15) * 0.05) * 8 + Math.sin((lx + scroll * 0.15) * 0.13) * 3) * sc;
+    for (let y = Math.floor(h); y < gy; y++) {
+      const d = (y - h) / Math.max(1, gy - h);
+      u[y * rw + x] =
+        ((255 << 24) | (((40 + d * 10) | 0) << 16) | (((28 + d * 8) | 0) << 8) | ((20 + d * 6) | 0)) >>> 0;
     }
   }
-  for (let y = GROUND; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const sx = x + Math.floor(scroll);
-      const tile = (Math.floor(sx / 16) + Math.floor((y - GROUND) / 5)) & 1;
+  const tileW = Math.round(16 * sc);
+  const tileH = Math.round(5 * sc);
+  const sScroll = Math.floor(scroll * sc);
+  for (let y = gy; y < rh; y++) {
+    for (let x = 0; x < rw; x++) {
+      const sx = x + sScroll;
+      const tile = (Math.floor(sx / tileW) + Math.floor((y - gy) / tileH)) & 1;
       let r = 34;
       let g = 40;
       let b = 44;
@@ -181,17 +237,21 @@ export function drawBg(px: Px, scroll: number): void {
         g = 36;
         b = 40;
       }
-      if (sx % 16 === 0 || (y - GROUND) % 5 === 0) {
+      if (sx % tileW === 0 || (y - gy) % tileH === 0) {
         r = 20;
         g = 24;
         b = 30;
       }
-      if (y === GROUND) {
-        r = 70;
-        g = 86;
-        b = 96;
+      if (y === gy) {
+        r = 76;
+        g = 94;
+        b = 106;
+      } else if (sc >= 1.5 && y === gy + 1) {
+        r = 46;
+        g = 56;
+        b = 64;
       }
-      u[y * W + x] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+      u[y * rw + x] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
     }
   }
 }

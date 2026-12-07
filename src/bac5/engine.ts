@@ -8,9 +8,16 @@ import {
   ComboKeyframe,
   procPose,
 } from './characters';
-import { Chain, clamp, dir, E, GROUND, H, lerp, ramp, Vec2, W } from './math';
+import { Chain, clamp, dir, E, GROUND, lerp, ramp, RES_CONFIG, ResMode, Vec2, W } from './math';
 import { capsule, compositeSilhouetteAndShadow, drawBg, drawDummy, Px } from './raster';
-import { buildSkeleton, drawCharTier5, LocalChains, SkeletonPose } from './rigDraw';
+import {
+  buildSkeleton,
+  drawAnatomicalBones,
+  drawCharTier5,
+  LocalChains,
+  REAL_BODY_JOINT_COUNT,
+  SkeletonPose,
+} from './rigDraw';
 
 interface TrailSample {
   t: Vec2;
@@ -54,7 +61,7 @@ const AUTO_SEQ: ['idle' | 'run' | 'combo', number][] = [
   ['combo', 4.3],
 ];
 
-/** Exact Tier-5 Character Arena Actor with underdamped springs, 9 Verlet chain groups, smear frames & soft additive VFX. */
+/** Tier-5+ Anatomical Character Arena Actor (37 real body joints + 72-78 Verlet nodes + 128/192/256 multi-res SDF). */
 export class Bac5ActorCell {
   readonly c: Bac5CharDef;
   readonly el: HTMLDivElement;
@@ -62,10 +69,11 @@ export class Bac5ActorCell {
   readonly ctx: CanvasRenderingContext2D;
   readonly off: HTMLCanvasElement;
   readonly octx: CanvasRenderingContext2D;
-  readonly px = new Px();
+  readonly px: Px;
   readonly rp: Record<string, number[]> = {};
   readonly jcEl: HTMLElement;
 
+  resMode: ResMode = '192';
   t = 0;
   act: 'idle' | 'run' | 'combo' = 'idle';
   prev: Bac5Pose | null = null;
@@ -74,7 +82,7 @@ export class Bac5ActorCell {
   comboT = 0;
   autoT = 0;
 
-  // Tier-5 Verlet secondary physics chains
+  // Verlet secondary physics chains
   hair: Chain;
   rib: Chain[];
   sash: Chain[];
@@ -84,7 +92,7 @@ export class Bac5ActorCell {
   slc: Chain[];
   tassel: Chain;
 
-  // Tier-5 underdamped joint spring state
+  // Underdamped joint spring state (including clavicles & toe flexion!)
   sm: Bac5Pose | null = null;
   sv: Record<string, number> = {};
   prevJ: { w: Vec2; t: Vec2 } | null = null;
@@ -102,8 +110,10 @@ export class Bac5ActorCell {
   scroll = 0;
   lastRoot: number | null = null;
 
-  constructor(c: Bac5CharDef, container: HTMLElement, onFocus?: () => void) {
+  constructor(c: Bac5CharDef, container: HTMLElement, resMode: ResMode = '192', onFocus?: () => void) {
     this.c = c;
+    this.resMode = resMode;
+    this.px = new Px(resMode);
     for (const k of Object.keys(c.mat)) this.rp[k] = ramp(c.mat[k]);
 
     this.el = document.createElement('div');
@@ -117,8 +127,8 @@ export class Bac5ActorCell {
     this.ctx = this.cv.getContext('2d')!;
     this.jcEl = this.el.querySelector('.jc')!;
     this.off = document.createElement('canvas');
-    this.off.width = W;
-    this.off.height = H;
+    this.off.width = this.px.rw;
+    this.off.height = this.px.rh;
     this.octx = this.off.getContext('2d')!;
 
     this.hair = new Chain(9, 2.3, 1000);
@@ -130,6 +140,15 @@ export class Bac5ActorCell {
     this.cloth = [new Chain(7, clothSeg, 700), new Chain(7, clothSeg, 700), new Chain(7, clothSeg, 700)];
     this.slc = [new Chain(5, 1.5, 800), new Chain(5, 1.5, 800)];
     this.tassel = new Chain(6, 1.35, 420);
+  }
+
+  setRes(mode: ResMode): void {
+    if (this.resMode === mode) return;
+    this.resMode = mode;
+    this.px.resize(mode);
+    const cfg = RES_CONFIG[mode];
+    this.off.width = cfg.rw;
+    this.off.height = cfg.rh;
   }
 
   setAct(a: 'idle' | 'run' | 'combo'): void {
@@ -231,7 +250,6 @@ export class Bac5ActorCell {
       this.setAct(globalAct);
     }
 
-    // Hit-stop freeze frames (0.04x speed!)
     let sdt = dt;
     if (this.stop > 0) {
       this.stop -= dt;
@@ -267,14 +285,19 @@ export class Bac5ActorCell {
     }
     this.lastPose = p;
 
-    // Exact Tier-5 underdamped joint springs (overshoot & settle hierarchy!)
+    // Underdamped joint springs for EVERY body angle (spine, chest, neck, head, clavicles, arms, legs, toe-bend, weapon!)
     if (!this.sm) {
       this.sm = JSON.parse(JSON.stringify(p)) as Bac5Pose;
       this.sv = {};
     }
     const sm = this.sm;
     const sv = this.sv;
-    const sprScalar = (key: 'sp' | 'ch' | 'nk' | 'hd' | 'w', tv: number, k: number, d: number) => {
+    const sprScalar = (
+      key: 'sp' | 'ch' | 'nk' | 'hd' | 'w' | 'clavN' | 'clavF' | 'toeN' | 'toeF',
+      tv: number,
+      k: number,
+      d: number,
+    ) => {
       const id = `${key}-1`;
       let x = sm[key];
       let v = sv[id] || 0;
@@ -307,6 +330,10 @@ export class Bac5ActorCell {
     sprScalar('nk', p.nk, 380, 20);
     sprScalar('hd', p.hd, 260, 16);
     sprScalar('w', p.w, 620, 26);
+    sprScalar('clavN', p.clavN, 760, 32);
+    sprScalar('clavF', p.clavF, 760, 32);
+    sprScalar('toeN', p.toeN, 920, 38);
+    sprScalar('toeF', p.toeF, 920, 38);
     for (const k of ['aN', 'aF'] as const) {
       const cfg: [number, number][] = [
         [900, 36],
@@ -325,6 +352,10 @@ export class Bac5ActorCell {
       nk: sm.nk,
       hd: sm.hd,
       w: sm.w,
+      clavN: sm.clavN,
+      clavF: sm.clavF,
+      toeN: sm.toeN,
+      toeF: sm.toeF,
       aN: [...sm.aN] as [number, number, number],
       aF: [...sm.aF] as [number, number, number],
       lN: [...sm.lN] as [number, number, number],
@@ -333,14 +364,16 @@ export class Bac5ActorCell {
 
     if (this.act === 'run') this.scroll += sdt * 70;
 
-    // Build FK + IK skeleton & ground feet accurately
+    // Build 37-joint FK + IK skeleton & ground feet accurately (ankle, ball, AND toe tip!)
     const rx = 34 + p.x;
     const J: SkeletonPose = buildSkeleton(this.c, p, rx);
     const fy = Math.max(
       J.lN.a[1] + 1.8 * this.c.build,
-      J.lN.t[1] + 1.4 * this.c.build,
+      J.lN.ball[1] + 1.5 * this.c.build,
+      J.lN.t[1] + 1.1 * this.c.build,
       J.lF.a[1] + 1.8 * this.c.build,
-      J.lF.t[1] + 1.4 * this.c.build,
+      J.lF.ball[1] + 1.5 * this.c.build,
+      J.lF.t[1] + 1.1 * this.c.build,
     );
     const oy = Math.round(GROUND - fy - p.air);
     const fl = p.face < 0 ? 1 : 0;
@@ -349,7 +382,7 @@ export class Bac5ActorCell {
     const Wp = (q: Vec2): Vec2 => [wx(q), q[1] + oy];
     const toLocal = (q: Vec2): Vec2 => [fl ? 2 * ox - q[0] : q[0], q[1] - oy];
 
-    // Step Verlet chains in world coordinates
+    // Step Verlet chains in logical world space
     const vel = this.lastRoot !== null ? (rx - this.lastRoot) / Math.max(1e-4, sdt) : 0;
     this.lastRoot = rx;
     const wind = -(this.act === 'run' ? 260 : 0) - vel * 25 - 30 + Math.sin(this.t * 1.7) * 30;
@@ -366,7 +399,6 @@ export class Bac5ActorCell {
     stepCh(this.lock[2], Fh(-3.4, 2.0));
     stepCh(this.pend, [J.S[0] + 3.2, J.S[1] + 3.2]);
 
-    // 3x7 Verlet robe cloth pulled gently toward near/far leg knees + wind + gravity!
     const kn = (Lg: SkeletonPose['lN']) => Wp([lerp(Lg.k[0], Lg.a[0], 0.6), lerp(Lg.k[1], Lg.a[1], 0.6)]);
     const kF = kn(J.lF);
     const kN = kn(J.lN);
@@ -405,12 +437,20 @@ export class Bac5ActorCell {
       stepCh(this.tassel, collar);
     }
 
-    // Joint count readout matching Tier-5 formula!
-    const extraTassel = this.c.weapon === 'spear' ? this.tassel.p.length : 0;
-    const nJoints = 46 + this.hair.p.length + this.rib[0].p.length + this.sash[0].p.length + 10 + 6 + 4 + 21 + 10 + extraTassel;
-    if (this.jcEl.textContent !== `${nJoints} khớp`) this.jcEl.textContent = `${nJoints} khớp`;
+    // 100% HONEST TRANSPARENT JOINT BREAKDOWN!
+    const verletPts =
+      this.hair.p.length +
+      this.rib[0].p.length +
+      this.sash[0].p.length +
+      this.lock.reduce((a, q) => a + q.p.length, 0) +
+      this.pend.p.length +
+      this.cloth.reduce((a, q) => a + q.p.length, 0) +
+      this.slc.reduce((a, q) => a + q.p.length, 0) +
+      (this.c.weapon === 'spear' ? this.tassel.p.length : 0);
+    const labelTxt = `${REAL_BODY_JOINT_COUNT} xương thật · ${verletPts} vải/tóc (${this.px.rw}×${this.px.rh})`;
+    if (this.jcEl.textContent !== labelTxt) this.jcEl.textContent = labelTxt;
 
-    // Pixel raster pass
+    // Multi-resolution SDF pixel raster pass
     drawBg(this.px, this.scroll);
     this.px.ch.fill(0);
     if (this.act !== 'run') drawDummy(this.px, this.dummy.a, this.dummy.flash);
@@ -428,7 +468,7 @@ export class Bac5ActorCell {
     };
     this.blink = (this.blink + sdt) % 3.4;
 
-    // Tier-5 High-Velocity Smear Frames when weapon/limb speed > 260 px/s!
+    // High-Velocity Smear Frames when weapon/limb speed > 260 px/s!
     const smearOrigin: Vec2 =
       this.c.weapon === 'unarmed'
         ? J.wp
@@ -472,7 +512,7 @@ export class Bac5ActorCell {
     compositeSilhouetteAndShadow(this.px, rx, p.air);
     this.octx.putImageData(this.px.img, 0, 0);
 
-    // Weapon trail samples (world space)
+    // Weapon trail samples (logical world space)
     const tip = Wp(J.wt);
     const bas = Wp(
       this.c.weapon === 'spear'
@@ -488,7 +528,6 @@ export class Bac5ActorCell {
       this.trail.length = Math.max(0, this.trail.length - 2);
     }
 
-    // Spawn flying spirit arrows for Bow Class + bowstring release pulse!
     for (const k of shootNow) {
       const startW = Wp(J.wt);
       const count = k.big ? 3 : 1;
@@ -509,7 +548,6 @@ export class Bac5ActorCell {
       this.shake = Math.max(this.shake, k.big ? 1.8 : 0.9);
     }
 
-    // Update flying arrows & collide with Dummy!
     for (const ar of this.arrows) {
       ar.x += ar.vx * sdt;
       ar.y += ar.vy * sdt;
@@ -550,7 +588,6 @@ export class Bac5ActorCell {
 
     this.drawGlowTrail(ctx, S, p.air > 5);
 
-    // Soft additive Bow charge aura + spirit arrows + rings + bouncing sparks
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     if (this.c.weapon === 'bow' && (p.draw ?? 0) > 0.55) {
@@ -623,7 +660,6 @@ export class Bac5ActorCell {
     this.sparks = this.sparks.filter((s) => s.t < s.life);
     ctx.restore();
 
-    // Crisp damage numbers
     ctx.textAlign = 'center';
     for (const n of this.nums) {
       n.t += dt;
@@ -640,72 +676,22 @@ export class Bac5ActorCell {
     this.nums = this.nums.filter((n) => n.t < 0.9);
     ctx.textAlign = 'left';
 
-    // Spring-loaded dummy recovery
     this.dummy.v += (-this.dummy.a * 60 - this.dummy.v * 6) * dt;
     this.dummy.a += this.dummy.v * dt * 0.05;
     this.dummy.flash = Math.max(0, this.dummy.flash - dt);
 
-    // Optional Skeleton & Verlet Debug Overlay (including 6-segment Bézier spine!)
     if (showBones) {
-      ctx.save();
-      ctx.lineWidth = Math.max(1, S * 0.35);
-      ctx.strokeStyle = 'rgba(255,230,120,.9)';
-      ctx.fillStyle = '#ff5a8a';
-      const Q = (q: Vec2): Vec2 => [wx(q) * S, (q[1] + oy) * S];
-      const spineSegs: [Vec2, Vec2][] = [];
-      let spPrev = J.R;
-      for (let i = 1; i <= 6; i++) {
-        const k = i / 6;
-        const u = 1 - k;
-        const q: Vec2 = [
-          u * u * J.R[0] + 2 * u * k * J.S[0] + k * k * J.C[0],
-          u * u * J.R[1] + 2 * u * k * J.S[1] + k * k * J.C[1],
-        ];
-        spineSegs.push([spPrev, q]);
-        spPrev = q;
-      }
-      const segs: [Vec2, Vec2][] = [
-        ...spineSegs,
-        [J.C, J.N],
-        [J.N, J.Hc],
-        [J.aN.sh, J.aN.e],
-        [J.aN.e, J.aN.w],
-        [J.aN.w, J.aN.h],
-        [J.aF.sh, J.aF.e],
-        [J.aF.e, J.aF.w],
-        [J.lN.hp, J.lN.k],
-        [J.lN.k, J.lN.a],
-        [J.lN.a, J.lN.t],
-        [J.lF.hp, J.lF.k],
-        [J.lF.k, J.lF.a],
-        [J.lF.a, J.lF.t],
-        [J.wb, J.wt],
+      const chainsAll = [
+        this.hair,
+        this.rib[0],
+        this.sash[0],
+        ...this.lock,
+        this.pend,
+        ...this.cloth,
+        ...this.slc,
       ];
-      for (const [a, b] of segs) {
-        const A = Q(a);
-        const B = Q(b);
-        ctx.beginPath();
-        ctx.moveTo(A[0], A[1]);
-        ctx.lineTo(B[0], B[1]);
-        ctx.stroke();
-      }
-      for (const [a, b] of segs) {
-        for (const q of [a, b]) {
-          const A = Q(q);
-          ctx.fillRect(A[0] - S * 0.55, A[1] - S * 0.55, S * 1.1, S * 1.1);
-        }
-      }
-      ctx.fillStyle = '#5ef2d4';
-      const chainsDbg = [this.hair, this.rib[0], this.sash[0], ...this.lock, this.pend, ...this.cloth];
-      if (this.c.weapon === 'spear') chainsDbg.push(this.tassel);
-      for (const ch of chainsDbg) {
-        if (ch.init) {
-          for (const q of ch.p) {
-            ctx.fillRect(q[0] * S - S * 0.4, q[1] * S - S * 0.4, S * 0.8, S * 0.8);
-          }
-        }
-      }
-      ctx.restore();
+      if (this.c.weapon === 'spear') chainsAll.push(this.tassel);
+      drawAnatomicalBones(ctx, J, chainsAll, wx, oy, S);
     }
   }
 }
