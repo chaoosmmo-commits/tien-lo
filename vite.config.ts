@@ -17,6 +17,7 @@ export default defineConfig({
         tienlo: resolve(__dirname, 'tienlo.html'),
         bac5: resolve(__dirname, 'bac5.html'),
         khungda: resolve(__dirname, 'khungda.html'),
+        khoixam: resolve(__dirname, 'khoixam.html'),
       },
     },
   },
