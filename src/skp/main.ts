@@ -1,0 +1,171 @@
+import { SkpEngine } from './engine';
+import {
+  ACTION_LABELS,
+  BODY_LABELS,
+  HAT_LABELS,
+  WEAPON_LABELS,
+  WEAPON_NAMES,
+  type SkpAction,
+  type SkpStyleId,
+  type SkpViewMode,
+  type SkpWeaponType,
+} from './types';
+
+const canvas = document.getElementById('skp-canvas') as HTMLCanvasElement;
+const engine = new SkpEngine(canvas);
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const elHud = $('hud-status');
+const elWpn = $('weapon-name');
+const selCustom = $<HTMLSelectElement>('sel-custom');
+const inpPng = $<HTMLInputElement>('inp-png');
+
+function sync(): void {
+  document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.view === engine.viewMode);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.action === engine.action);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-hat]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.hat === engine.loadout.hat);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-body]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.body === engine.loadout.body);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-wtype]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.wtype === engine.loadout.weaponType);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-wtier]').forEach((b) => {
+    b.classList.toggle('is-active', Number(b.dataset.wtier) === engine.loadout.weaponTier);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((b) => {
+    b.classList.toggle('is-active', Number(b.dataset.speed) === engine.speed);
+  });
+
+  $('btn-anchors').classList.toggle('is-active', engine.showAnchors);
+  $('btn-pause').classList.toggle('is-active', engine.paused);
+  $('btn-pause').textContent = engine.paused ? '▶ Tiếp' : '⏸ Dừng';
+
+  elWpn.textContent = WEAPON_NAMES[engine.loadout.weaponType][engine.loadout.weaponTier];
+  elHud.textContent = `6 Mảnh SKP (0 Bung Khớp) · Mũ: ${HAT_LABELS[engine.loadout.hat]} · Thân: ${BODY_LABELS[engine.loadout.body]} · ${WEAPON_LABELS[engine.loadout.weaponType]} · ${ACTION_LABELS[engine.action]}`;
+}
+
+document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => {
+  b.addEventListener('click', () => {
+    engine.viewMode = b.dataset.view as SkpViewMode;
+    sync();
+  });
+});
+document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
+  b.addEventListener('click', () => {
+    engine.applyFullStyle(b.dataset.preset as SkpStyleId);
+    sync();
+  });
+});
+document.querySelectorAll<HTMLButtonElement>('[data-hat]').forEach((b) => {
+  b.addEventListener('click', () => {
+    engine.customHat = null;
+    engine.setLoadout({ hat: b.dataset.hat as SkpStyleId });
+    sync();
+  });
+});
+document.querySelectorAll<HTMLButtonElement>('[data-body]').forEach((b) => {
+  b.addEventListener('click', () => {
+    engine.customBody = null;
+    engine.setLoadout({ body: b.dataset.body as SkpStyleId });
+    sync();
+  });
+});
+document.querySelectorAll<HTMLButtonElement>('[data-wtype]').forEach((b) => {
+  b.addEventListener('click', () => {
+    engine.customWeapon = null;
+    engine.setLoadout({ weaponType: b.dataset.wtype as SkpWeaponType });
+    sync();
+  });
+});
+document.querySelectorAll<HTMLButtonElement>('[data-wtier]').forEach((b) => {
+  b.addEventListener('click', () => {
+    engine.customWeapon = null;
+    engine.setLoadout({ weaponTier: Number(b.dataset.wtier) as 0 | 1 | 2 });
+    sync();
+  });
+});
+document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) => {
+  b.addEventListener('click', () => {
+    engine.paused = false;
+    engine.setAction(b.dataset.action as SkpAction);
+    sync();
+  });
+});
+document.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((b) => {
+  b.addEventListener('click', () => {
+    engine.speed = Number(b.dataset.speed);
+    sync();
+  });
+});
+
+$('btn-anchors').addEventListener('click', () => {
+  engine.showAnchors = !engine.showAnchors;
+  sync();
+});
+$('btn-pause').addEventListener('click', () => {
+  engine.paused = !engine.paused;
+  sync();
+});
+$('btn-upload').addEventListener('click', () => inpPng.click());
+inpPng.addEventListener('change', async () => {
+  const f = inpPng.files?.[0];
+  if (!f) return;
+  await engine.loadCustomPart(selCustom.value as 'hat' | 'body' | 'weapon', f);
+  inpPng.value = '';
+  sync();
+});
+$('btn-clear').addEventListener('click', () => {
+  engine.customHat = null;
+  engine.customBody = null;
+  engine.customWeapon = null;
+  sync();
+});
+
+engine.onChange = sync;
+sync();
+engine.start();
+
+declare global {
+  interface Window {
+    __skp: {
+      engine: SkpEngine;
+      setState: (o: {
+        hat?: SkpStyleId;
+        body?: SkpStyleId;
+        weaponType?: SkpWeaponType;
+        weaponTier?: 0 | 1 | 2;
+        action?: SkpAction;
+        viewMode?: SkpViewMode;
+        showAnchors?: boolean;
+        advanceSec?: number;
+      }) => void;
+    };
+  }
+}
+
+window.__skp = {
+  engine,
+  setState(o) {
+    engine.paused = true;
+    if (o.viewMode) engine.viewMode = o.viewMode;
+    if (o.showAnchors !== undefined) engine.showAnchors = o.showAnchors;
+    engine.setLoadout({
+      ...(o.hat ? { hat: o.hat } : {}),
+      ...(o.body ? { body: o.body } : {}),
+      ...(o.weaponType ? { weaponType: o.weaponType } : {}),
+      ...(o.weaponTier !== undefined ? { weaponTier: o.weaponTier } : {}),
+    });
+    if (o.action) engine.setAction(o.action);
+    const steps = Math.max(1, Math.round((o.advanceSec ?? 0.25) / (1 / 60)));
+    for (let i = 0; i < steps; i++) engine.step(1 / 60);
+    engine.render();
+    sync();
+  },
+};

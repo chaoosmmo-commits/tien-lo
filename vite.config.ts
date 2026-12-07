@@ -18,6 +18,7 @@ export default defineConfig({
         bac5: resolve(__dirname, 'bac5.html'),
         khungda: resolve(__dirname, 'khungda.html'),
         khoixam: resolve(__dirname, 'khoixam.html'),
+        skp: resolve(__dirname, 'skp.html'),
       },
     },
   },

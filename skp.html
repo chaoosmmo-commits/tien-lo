@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiên Lộ — Khung Chibi Soul Knight Prequel (6 Mảnh Siêu Gọn · 0% Bung Khớp)</title>
+    <link rel="stylesheet" href="./src/skp.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <h1>KHUNG CHIBI KIỂU SOUL KNIGHT PREQUEL · 6 MẢNH SIÊU GỌN (0% BUNG KHỚP)</h1>
+          <p>Chỉ gồm: Đầu · Mũ/Tóc (thay được) · Thân (thay được) · 2 Vòng Tròn Tay · 2 Chấm Chân · Vũ Khí (thay được)</p>
+        </div>
+        <div class="row">
+          <div class="pills">
+            <button class="btn is-active" data-view="pixel">Pixel Art</button>
+            <button class="btn" data-view="gray">Khối Xám 6 Mảnh</button>
+            <button class="btn" data-view="exploded">Tách 6 Mảnh</button>
+          </div>
+          <button id="btn-anchors" class="btn btn-outline">Soi Điểm Neo</button>
+          <div class="pills">
+            <button class="btn is-active" data-speed="1">1×</button>
+            <button class="btn" data-speed="0.4">0.4×</button>
+            <button class="btn" data-speed="0.2">0.2×</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="grid-main">
+        <section class="stage-col">
+          <div class="stage-frame">
+            <canvas id="skp-canvas" width="960" height="540"></canvas>
+            <div class="stage-hud">
+              <div id="hud-status" class="tag">6 Mảnh SKP (0 Bung Khớp)</div>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <div class="row">
+              <button class="btn btn-outline is-active" data-action="idle">[1] Đứng Thở</button>
+              <button class="btn btn-outline" data-action="run">[2] Chạy Lạch Bạch</button>
+              <button class="btn btn-outline" data-action="combo">[3] Liên Chiêu 3 Đòn</button>
+              <button class="btn btn-outline" data-action="ultimate">[4] Tuyệt Kỹ Tu Tiên</button>
+              <button class="btn btn-outline" data-action="hover">[5] Đạp Kiếm / Lơ Lửng</button>
+            </div>
+            <button id="btn-pause" class="btn btn-outline">⏸ Dừng</button>
+          </div>
+        </section>
+
+        <aside class="dock">
+          <div class="sec">
+            <div class="sec-title">1 · Bộ Trang Phục Nhanh (5 Bộ)</div>
+            <div class="g5">
+              <button class="sbtn gold" data-preset="pham">Phàm Nhân</button>
+              <button class="sbtn gold" data-preset="luyen_khi">Luyện Khí</button>
+              <button class="sbtn gold" data-preset="ket_dan">Kết Đan</button>
+              <button class="sbtn gold" data-preset="hoa_than">Hóa Thần</button>
+              <button class="sbtn gold" data-preset="knight">Hiệp Sĩ SKP</button>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-title">2 · Đổi Mũ / Tóc Tự Do (`hat`)</div>
+            <div class="g5">
+              <button class="sbtn is-active" data-hat="pham">Băng Đỏ</button>
+              <button class="sbtn" data-hat="luyen_khi">Ngọc Trâm</button>
+              <button class="sbtn" data-hat="ket_dan">Kim Quan</button>
+              <button class="sbtn" data-hat="hoa_than">Đế Miện</button>
+              <button class="sbtn" data-hat="knight">Mũ Sắt SKP</button>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-title">3 · Đổi Thân Áo / Giáp Tự Do (`body`)</div>
+            <div class="g5">
+              <button class="sbtn is-active" data-body="pham">Áo Bố Y</button>
+              <button class="sbtn" data-body="luyen_khi">Đạo Bào</button>
+              <button class="sbtn" data-body="ket_dan">Lôi Giáp</button>
+              <button class="sbtn" data-body="hoa_than">Tiên Đế</button>
+              <button class="sbtn" data-body="knight">Giáp SKP</button>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-title">4 · Đổi Vũ Khí (4 Dòng × 3 Bậc) — <span id="weapon-name" class="sub">Thiết Kiếm</span></div>
+            <div class="g4">
+              <button class="sbtn gold is-active" data-wtype="sword">Kiếm</button>
+              <button class="sbtn gold" data-wtype="spear">Thương</button>
+              <button class="sbtn gold" data-wtype="bow">Cung</button>
+              <button class="sbtn gold" data-wtype="unarmed">Tay Không</button>
+            </div>
+            <div class="g3" style="margin-top: 2px">
+              <button class="sbtn is-active" data-wtier="0">Bậc 1 · Phàm</button>
+              <button class="sbtn" data-wtier="1">Bậc 2 · Linh</button>
+              <button class="sbtn" data-wtier="2">Bậc 3 · Tiên</button>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-title">5 · Nạp Ảnh PNG Rời Vào 1 Trong 3 Ô</div>
+            <select id="sel-custom" class="sel" aria-label="Chọn ô nạp PNG">
+              <option value="hat">Ô Mũ / Tóc (hat)</option>
+              <option value="body">Ô Thân Áo / Giáp (body)</option>
+              <option value="weapon">Ô Vũ Khí (weapon)</option>
+            </select>
+            <div class="g2">
+              <button id="btn-upload" class="btn btn-gold">⬆ Nạp PNG</button>
+              <button id="btn-clear" class="btn btn-outline">✕ Xóa PNG</button>
+            </div>
+            <input id="inp-png" type="file" accept="image/png,image/webp" hidden />
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./src/skp/main.ts"></script>
+  </body>
+</html>
