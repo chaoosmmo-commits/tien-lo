@@ -1,0 +1,334 @@
+:root {
+  --bg: #050812;
+  --panel: #0b1224;
+  --panel-alt: #0d162b;
+  --border: #1e2c4a;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --gold: #eab308;
+  --gold-hi: #fde68a;
+  --bow: #34d399;
+  --sword: #38bdf8;
+  --spear: #fb923c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: radial-gradient(circle at 50% 0%, #0f1b38 0%, var(--bg) 68%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+}
+
+.tl-app {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 14px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tl-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.tl-brand h1 {
+  font-size: 14.5px;
+  color: var(--gold-hi);
+  letter-spacing: 0.3px;
+}
+
+.tl-brand p {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.tl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tl-lbl {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.tl-lbl.gold { color: var(--gold-hi); }
+
+.tl-btn {
+  border: 1px solid #2b3f66;
+  background: #13203d;
+  color: #dbeafe;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.tl-btn:hover { background: #1d315c; border-color: #60a5fa; }
+
+.tl-btn.active {
+  background: linear-gradient(180deg, #b45309, #78350f);
+  border-color: var(--gold-hi);
+  color: #fffbeb;
+}
+
+.tl-btn.gold { border-color: rgba(250, 204, 21, 0.55); color: var(--gold-hi); }
+.tl-btn.gold.active {
+  background: linear-gradient(180deg, #ca8a04, #854d0e);
+  color: #ffffff;
+}
+
+.tl-btn.jade { border-color: rgba(45, 212, 191, 0.55); color: #99f6e4; }
+.tl-btn.jade.active {
+  background: linear-gradient(180deg, #0d9488, #115e59);
+  border-color: #5eead4;
+  color: #ffffff;
+}
+
+.tl-btn.link { background: #1e293b; border-color: #475569; }
+.tl-btn.reset {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: #1f1a10;
+  color: #fde68a;
+}
+.tl-btn.reset:hover { background: #362912; border-color: #fde047; }
+
+.tl-stage-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--panel-alt);
+  border-bottom: 1px solid var(--border);
+}
+
+.tl-combat-bar {
+  border-bottom: none;
+  border-top: 1px solid rgba(234, 179, 8, 0.28);
+  background: #091020;
+}
+
+.tl-canvas-wrap {
+  position: relative;
+  background: #03060e;
+  display: flex;
+  justify-content: center;
+}
+
+.tl-stage-box {
+  position: relative;
+  width: 100%;
+  max-width: 1060px;
+}
+
+#tl-canvas {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: crosshair;
+}
+
+#tl-hud-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+
+.tl-hud-top {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tl-chip {
+  background: rgba(5, 9, 18, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.tl-chip b { color: var(--gold-hi); }
+
+/* === 3 ANCIENT WEAPON = CLASS SELECTION CARDS === */
+.tl-class-panel {
+  padding: 10px 12px;
+  background: #080f1e;
+  border-top: 1px solid var(--border);
+}
+
+.tl-class-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tl-class-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-hi);
+  letter-spacing: 0.25px;
+}
+
+.tl-class-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.tl-class-card {
+  text-align: left;
+  background: #0d162a;
+  border: 1px solid #243456;
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.12s, border-color 0.14s, background 0.14s;
+}
+
+.tl-class-card:hover {
+  transform: translateY(-1px);
+  background: #132140;
+}
+
+.tl-class-card[data-pick="bow"] { border-color: rgba(52, 211, 153, 0.42); }
+.tl-class-card[data-pick="sword"] { border-color: rgba(56, 189, 248, 0.42); }
+.tl-class-card[data-pick="spear"] { border-color: rgba(251, 146, 60, 0.42); }
+
+.tl-class-card.selected[data-pick="bow"] {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.22), rgba(6, 78, 59, 0.30));
+  border-color: var(--bow);
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.45);
+}
+
+.tl-class-card.selected[data-pick="sword"] {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.22), rgba(12, 74, 110, 0.32));
+  border-color: var(--sword);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+
+.tl-class-card.selected[data-pick="spear"] {
+  background: linear-gradient(180deg, rgba(251, 146, 60, 0.22), rgba(124, 45, 18, 0.32));
+  border-color: var(--spear);
+  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.45);
+}
+
+.tl-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.tl-card-name {
+  font-size: 13px;
+  font-weight: 800;
+}
+.tl-class-card[data-pick="bow"] .tl-card-name { color: var(--bow); }
+.tl-class-card[data-pick="sword"] .tl-card-name { color: var(--sword); }
+.tl-class-card[data-pick="spear"] .tl-card-name { color: var(--spear); }
+
+.tl-card-key {
+  font-size: 10.5px;
+  font-family: monospace;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #070d1a;
+  border: 1px solid #334155;
+  color: var(--gold-hi);
+}
+
+.tl-card-wpn {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.tl-card-desc {
+  font-size: 10.5px;
+  line-height: 1.38;
+  color: var(--muted);
+}
+
+.tl-card-ult {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+/* === 4-SLOT 3× PIXEL LOUPE SHOWCASE === */
+.tl-showcase-card {
+  background: var(--panel);
+  border: 1px solid rgba(45, 212, 191, 0.48);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tl-showcase-wrap {
+  background: #050914;
+  padding: 6px;
+}
+
+#tl-showcase-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border-radius: 7px;
+}
+
+@media (max-width: 780px) {
+  .tl-class-grid {
+    grid-template-columns: 1fr;
+  }
+}

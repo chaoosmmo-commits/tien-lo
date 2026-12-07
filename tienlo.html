@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiên Lộ — Khởi Nguyên: Phàm Nhân Tay Không → Chọn 1 Trong 3 Vũ Khí (Cung · Kiếm · Thương)</title>
+</head>
+<body>
+  <div class="tl-app">
+    <header class="tl-top">
+      <div class="tl-brand">
+        <h1>TIÊN LỘ · KHỞI NGUYÊN — PHÀM NHÂN TAY KHÔNG → CHỌN 1 TRONG 3 VŨ KHÍ ĐỊNH CLASS (CUNG · KIẾM · THƯƠNG)</h1>
+        <p>Khởi đầu bằng Phàm Nhân 70px (1:6.5 Katana ZERO) áo vải mộc tay không · Đi tới 3 Bệ Cổ Đá [A/D + E] hoặc bấm [1/2/3] để nhận Cung · Kiếm · Thương &amp; định Class tức thì · Cầm chặt 100% + Verlet Tóc/Áo + WebGL2 Mức 2!</p>
+      </div>
+      <div class="tl-row">
+        <a class="tl-btn jade" href="./longdai.html">← Thượng Cổ Long Đài (Combo A)</a>
+        <a class="tl-btn link" href="./index.html">Trang Chủ</a>
+      </div>
+    </header>
+
+    <!-- MAIN ORIGIN ALTAR & COMBAT STAGE -->
+    <section class="tl-stage-card">
+      <div class="tl-bar">
+        <div class="tl-row">
+          <span class="tl-lbl gold">Trạng thái:</span>
+          <span class="tl-chip"><b id="tl-status-badge">PHÀM NHÂN · TAY KHÔNG</b></span>
+          <button class="tl-btn reset" id="tl-reset-mortal">↺ Chọn Lại Class (Về Phàm Nhân Tay Không)</button>
+        </div>
+        <div class="tl-row">
+          <span class="tl-lbl">Trang phục:</span>
+          <button class="tl-btn active" data-outfit="mortal">Áo Phàm Nhân Mộc</button>
+          <button class="tl-btn jade" data-outfit="initiate">Đạo Bào Nhập Môn</button>
+          <button class="tl-btn" id="tl-hat">🎋 Nón Lá: TẮT</button>
+          <button class="tl-btn active" id="tl-l2">✨ Đèn Mức 2: BẬT</button>
+          <button class="tl-btn active" id="tl-mirror">Sàn Gương: BẬT</button>
+          <button class="tl-btn active" id="tl-bloom">Bloom: BẬT</button>
+          <button class="tl-btn" id="tl-slow">Chậm 0.35×</button>
+          <button class="tl-btn" id="tl-sfx">Âm Thanh: TẮT</button>
+        </div>
+      </div>
+
+      <div class="tl-canvas-wrap">
+        <div class="tl-stage-box">
+          <canvas id="tl-canvas" width="960" height="540"></canvas>
+          <canvas id="tl-hud-canvas" width="960" height="540"></canvas>
+          <div class="tl-hud-top">
+            <span class="tl-chip"><b id="tl-fps">60 FPS</b> · <b id="tl-phase-text">CHỌN VŨ KHÍ NHẬP ĐẠO</b></span>
+            <span class="tl-chip" id="tl-controls-chip">[A/D] Đi · [E] Nhận Bệ Đá · [1/2/3] Chọn Class · [J] Đánh · [K] Parry · [Shift] Lướt · [U] Tuyệt Kỹ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 ANCIENT WEAPON = CLASS SELECTION CARDS (ALWAYS VISIBLE TO PICK OR SWITCH!) -->
+      <div class="tl-class-panel">
+        <div class="tl-class-head">
+          <span class="tl-class-title">✦ CHỌN 1 TRONG 3 VŨ KHÍ CỔ TRÊN SƠN MÔN ĐÀI (CHỌN VŨ KHÍ = CHỌN CLASS TỨC THÌ):</span>
+          <span class="tl-lbl" id="tl-pick-hint">Hoặc dùng [A/D] điều khiển Phàm Nhân đi tới Bệ Đá bấm [E] / Click thẳng lên Bệ Đá!</span>
+        </div>
+        <div class="tl-class-grid">
+          <button class="tl-class-card" data-pick="bow" id="tl-card-bow">
+            <div class="tl-card-top">
+              <span class="tl-card-name">🏹 CLASS 1 · CUNG TU</span>
+              <span class="tl-card-key">[1] CHỌN</span>
+            </div>
+            <div class="tl-card-wpn">Vũ khí: Trường Cung Mộc Thiết + Ống Tên Lưng</div>
+            <div class="tl-card-desc">2 tay kéo dây cung thật co giãn · Liên kích 3 mũi tên (nhịp 3 lùi bước bắn tên xuyên phá) · Giữ khoảng cách linh hoạt.</div>
+            <div class="tl-card-ult">★ Tuyệt Kỹ [U]: Thất Tinh Liên Tiễn (Loạt 7 Tên Linh Khí)</div>
+          </button>
+
+          <button class="tl-class-card" data-pick="sword" id="tl-card-sword">
+            <div class="tl-card-top">
+              <span class="tl-card-name">⚔️ CLASS 2 · KIẾM TU</span>
+              <span class="tl-card-key">[2] CHỌN</span>
+            </div>
+            <div class="tl-card-wpn">Vũ khí: Thanh Phong Phàm Kiếm + Vỏ Kiếm Hông</div>
+            <div class="tl-card-desc">Cầm chặt chuôi 100% · Chém 3 nhịp vệt Smear trăng khuyết Katana ZERO · Phản Kiếm Parry chớp trắng-đen cực gắt.</div>
+            <div class="tl-card-ult">★ Tuyệt Kỹ [U]: Vạn Kiếm Quy Tông (28 Kiếm 3D→2D Xoáy Sin)</div>
+          </button>
+
+          <button class="tl-class-card" data-pick="spear" id="tl-card-spear">
+            <div class="tl-card-top">
+              <span class="tl-card-name">🔱 CLASS 3 · THƯƠNG TU</span>
+              <span class="tl-card-key">[3] CHỌN</span>
+            </div>
+            <div class="tl-card-wpn">Vũ khí: Huyền Thiết Trường Thương + Tua Đỏ Verlet</div>
+            <div class="tl-card-desc">2 tay khóa chắc cán thương dài · Tầm đâm vượt trội + Xung kích phá thế giáp Thủ Vệ cực mạnh.</div>
+            <div class="tl-card-ult">★ Tuyệt Kỹ [U]: Phá Quân Pháp Tướng (Pháp Tướng 3D→2D + Bát Quái)</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- LIVE COMBAT ACTION HOTBAR -->
+      <div class="tl-bar tl-combat-bar">
+        <div class="tl-row">
+          <span class="tl-lbl gold">Thao tác chiến đấu (Dùng được cả khi Tay Không &amp; sau khi Chọn Class):</span>
+        </div>
+        <div class="tl-row">
+          <button class="tl-btn" id="tl-act-attack">[J / LMB] Đánh 3 Nhịp</button>
+          <button class="tl-btn gold" id="tl-act-parry">[K / RMB] ⚡ Phản Đòn (Parry)</button>
+          <button class="tl-btn" id="tl-act-dash">[Shift] Lướt Tàn Ảnh</button>
+          <button class="tl-btn jade" id="tl-act-ult">[U] ✦ Tuyệt Kỹ Class</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-SLOT 3× PIXEL LOUPE COMPARISON STRIP -->
+    <section class="tl-showcase-card">
+      <div class="tl-bar">
+        <div class="tl-row">
+          <span class="tl-lbl gold">🔍 SOI CẬN 3× PIXEL · CÙNG 1 PHÀM NHÂN 70PX (1:6.5): TAY KHÔNG → CUNG TU → KIẾM TU → THƯƠNG TU</span>
+        </div>
+        <div class="tl-row">
+          <span class="tl-lbl">Động tác soi:</span>
+          <button class="tl-btn active" data-pose="idle">Đứng Thở</button>
+          <button class="tl-btn" data-pose="run">Chạy IK</button>
+          <button class="tl-btn jade" data-pose="attack">Đánh 3 Nhịp (Quyền/Cung/Kiếm/Thương)</button>
+          <button class="tl-btn gold" data-pose="parry">Thủ / Parry</button>
+          <button class="tl-btn" data-pose="dash">Lướt Tàn Ảnh</button>
+        </div>
+      </div>
+      <div class="tl-showcase-wrap">
+        <canvas id="tl-showcase-canvas" width="1140" height="330"></canvas>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="/src/tienlo/main.ts"></script>
+</body>
+</html>

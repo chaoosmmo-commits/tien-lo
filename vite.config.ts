@@ -14,6 +14,7 @@ export default defineConfig({
         upgrade3d: resolve(__dirname, 'upgrade3d.html'),
         longdai: resolve(__dirname, 'longdai.html'),
         pro2d3d: resolve(__dirname, 'pro2d3d.html'),
+        tienlo: resolve(__dirname, 'tienlo.html'),
       },
     },
   },
