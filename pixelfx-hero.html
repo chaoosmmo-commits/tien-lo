@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiên Lộ — Nhân Vật 100% Chuẩn pixelfx (3D Rig + Dual Buffer)</title>
+    <link rel="stylesheet" href="./src/pixelfx-hero/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="badge-pfx">100% PIXELFX</span>
+          <span>Nhân Vật Tu Tiên · Xương 3D Z-Buffer + Dual Buffer Color/Light</span>
+        </div>
+        <div id="angle-pill" class="angle-pill">🧘 ĐỨNG IM · ĐỐI DIỆN MÀN HÌNH (FRONT)</div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage-wrap">
+          <div class="stage-frame">
+            <canvas id="stage" title="Bấm vào sân khấu để đánh Liên Kích 3 Chiêu!"></canvas>
+            <div class="stage-hud">
+              <span id="hud-info">100% pixelfx · 192×120px</span>
+              <span id="hud-angle">Đứng đối diện màn hình (0° Front)</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <div class="card">
+            <div class="card-title">1. Hành Động (Đứng Đối Diện ↔ Đánh Góc Nghiêng)</div>
+            <div class="btn-grid">
+              <button class="btn primary" data-act="combo">⚔️ Liên Kích 3 Chiêu (Đánh Góc Nghiêng)</button>
+              <button class="btn active" data-act="idle">🧘 Đứng Im (Đối Diện)</button>
+              <button class="btn" data-act="ult">⚡ Tuyệt Kỹ Lôi Trảm</button>
+              <button class="btn" data-act="run">🏃 Chạy (Góc Nghiêng)</button>
+              <button class="btn" data-act="spin">🔄 Xoay 360° (3D Rig)</button>
+              <button class="btn" data-act="bow_shot">🏹 Bắn Cung</button>
+              <button class="btn" data-act="spear_thrust">🔱 Đâm Thương</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">2. Cảnh Giới & Bảng Màu pixelfx (0 PNG)</div>
+            <div class="btn-grid">
+              <button class="btn active" data-skin="truc_co_loi">⚡ Trúc Cơ Lôi Điện</button>
+              <button class="btn" data-skin="thanh_van">🌿 Thanh Vân Kiếm</button>
+              <button class="btn" data-skin="xich_diem">🔥 Xích Diễm Giáp</button>
+              <button class="btn" data-skin="dummy_stock">🤖 Dummy Gốc rig.js</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">3. Vũ Khí 3D Trong Z-Buffer</div>
+            <div class="btn-grid">
+              <button class="btn active" data-weapon="sword">🗡️ Linh Kiếm</button>
+              <button class="btn" data-weapon="greatsword">⚔️ Trọng Kiếm</button>
+              <button class="btn" data-weapon="spear">🔱 Trường Thương</button>
+              <button class="btn" data-weapon="bow">🏹 Linh Cung</button>
+              <button class="btn" data-weapon="unarmed" style="grid-column: span 2; text-align: center;">👊 Tay Không</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">4. Kiểm Định Kỹ Thuật pixelfx</div>
+            <div class="row">
+              <span>Xoay 360°</span>
+              <input id="yaw-slider" type="range" min="0" max="360" value="0" />
+              <span id="yaw-val" style="min-width: 48px; text-align: right;">Tự động</span>
+            </div>
+            <div class="btn-grid">
+              <button class="btn" id="btn-xray">🦴 X-Ray Xương 3D</button>
+              <button class="btn" id="btn-exploded">🧩 Tách Mảnh</button>
+              <button class="btn" id="btn-pause">⏯ Tạm Dừng</button>
+              <button class="btn export" id="btn-export">⬇ Xuất Sheet PNG</button>
+            </div>
+            <p class="note">
+              <strong>Chuẩn 100% pixelfx:</strong> Toàn bộ cơ thể, tóc/khăn bay 3D, vũ khí phát sáng và chiêu thức vẽ bằng
+              <strong>Z-buffer 3D + 2-Bone IK + 4-tone cel + 1px Ink</strong> trực tiếp vào 2 bộ đệm
+              <code>frame.color</code> &amp; <code>frame.light</code>. Phím tắt: <strong>Space/J</strong> đánh, <strong>K</strong> tuyệt kỹ, <strong>I</strong> đứng im.
+            </p>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./src/pixelfx-hero/main.ts"></script>
+  </body>
+</html>

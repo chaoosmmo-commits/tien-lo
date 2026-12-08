@@ -19,6 +19,7 @@ export default defineConfig({
         khungda: resolve(__dirname, 'khungda.html'),
         khoixam: resolve(__dirname, 'khoixam.html'),
         skp: resolve(__dirname, 'skp.html'),
+        pixelfxHero: resolve(__dirname, 'pixelfx-hero.html'),
       },
     },
   },
