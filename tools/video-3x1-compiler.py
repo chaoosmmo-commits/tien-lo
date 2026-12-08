@@ -24,14 +24,24 @@ CELL_SIZE = 128
 FOOT_Y = 114
 TARGET_H = 88  # Ideal 1:5.5 Xianxia hero height inside 128x128 cell
 
-# Exact 15s Side-Scrolling sampling timestamps (seconds)
+# Exact verified 15s Side-Scrolling sampling timestamps (seconds)
 TIMELINE = {
-    "idle":   [0.4, 1.0, 1.6, 2.2],
-    "run":    [2.8, 3.2, 3.6, 4.0, 4.4, 4.8],
-    "jump":   [5.4, 6.2, 7.0],
-    "combat": [7.9, 8.8, 9.7, 10.6],
-    "skills": [11.5, 12.5, 13.5, 14.5],
+    "idle":   [0.2, 0.8, 1.5, 2.1],
+    "run":    [3.0, 3.35, 3.7, 4.05, 4.4, 4.75],
+    "jump":   [5.4, 6.0, 6.55],
+    "combat": [7.5, 8.2, 9.2, 10.45],
+    "skills": [11.3, 12.3, 13.3, 14.6],
 }
+
+
+def mask_watermark(im: Image.Image) -> Image.Image:
+    """Mask out tiny bottom-right corner video watermark with pure #00FF00 before slicing."""
+    w, h = im.size
+    px = im.load()
+    for y in range(max(0, h - 72), h):
+        for x in range(max(0, w - 72), w):
+            px[x, y] = (0, 255, 0, 255)
+    return im
 
 
 def chroma_key_green(im: Image.Image) -> Image.Image:
@@ -114,7 +124,7 @@ def main() -> None:
             for idx, ts in enumerate(stamps):
                 fp = os.path.join(tmp, f"{anim}_{idx}.png")
                 extract_frame(args.video, ts, fp)
-                extracted[(anim, idx)] = Image.open(fp).convert("RGBA")
+                extracted[(anim, idx)] = mask_watermark(Image.open(fp).convert("RGBA"))
 
         sample = next(iter(extracted.values()))
         vw, vh = sample.size

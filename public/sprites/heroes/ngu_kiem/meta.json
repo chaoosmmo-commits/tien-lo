@@ -1,0 +1,45 @@
+{
+  "id": "ngu_kiem",
+  "standard": "TienLo-Hero-v1.0-SideScrolling",
+  "cellSize": 128,
+  "footY": 114,
+  "lockedScale": 0.2173,
+  "clippedFrames": 0,
+  "sheets": {
+    "idle": {
+      "frames": 4,
+      "size": [
+        512,
+        128
+      ]
+    },
+    "run": {
+      "frames": 6,
+      "size": [
+        768,
+        128
+      ]
+    },
+    "jump": {
+      "frames": 3,
+      "size": [
+        384,
+        128
+      ]
+    },
+    "combat": {
+      "frames": 4,
+      "size": [
+        512,
+        128
+      ]
+    },
+    "skills": {
+      "frames": 4,
+      "size": [
+        512,
+        128
+      ]
+    }
+  }
+}

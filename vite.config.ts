@@ -22,6 +22,7 @@ export default defineConfig({
         pixelfxHero: resolve(__dirname, 'pixelfx-hero.html'),
         madao: resolve(__dirname, 'madao.html'),
         phamnhan: resolve(__dirname, 'phamnhan.html'),
+        heroV1: resolve(__dirname, 'hero-v1.html'),
       },
     },
   },

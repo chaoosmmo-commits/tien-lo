@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiên Lộ — Nhân Vật Chính Thức Đợt 1 (Side-Scrolling · Đổi Skin & Vũ Khí)</title>
+    <link rel="stylesheet" href="./src/hero-v1/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="badge">TIÊN LỘ · HERO STANDARD V1.0</span>
+          <span>3 Nhân Vật Cắt Từ Video 15s (Tay Không + Gắn Vũ Khí Động + VFX pixelfx)</span>
+        </div>
+        <div id="status-pill" class="status-pill">Phàm Nhân · Áo Vải Gai · [IDLE]</div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage-wrap">
+          <div class="stage-frame">
+            <canvas id="stage" title="Bấm vào sân khấu hoặc nhấn J để đánh! A/D chạy, W/Space nhảy"></canvas>
+            <div class="stage-hud">
+              <span id="hud-left">Hero Standard v1.0 · 128×128</span>
+              <span id="hud-right">A/D Chạy · W/Space Nhảy · J Đánh · L Lướt · K Chiêu</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <div class="card">
+            <div class="card-title">1. Đổi Trang Phục / Skin Nguyên Bộ (Từ Video 15s)</div>
+            <div class="btn-grid">
+              <button class="btn full active" data-hero="pham_nhan_vai">🌾 Phàm Nhân · Áo Vải Gai</button>
+              <button class="btn full" data-hero="pham_nhan_non">👒 Phàm Nhân · Nón Lá Trúc</button>
+              <button class="btn full" data-hero="ngu_kiem">⚔️ Ngự Kiếm Tu · Thanh Vân (Class 1)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">2. Đổi Vũ Khí Động (Gắn Vào Khớp Tay)</div>
+            <div class="btn-grid">
+              <button class="btn active" data-weapon="iron_sword">🗡️ Thiết Kiếm</button>
+              <button class="btn" data-weapon="jade_sword">💎 Thanh Vân Kiếm</button>
+              <button class="btn" data-weapon="greatsword">⚔️ Trọng Kiếm</button>
+              <button class="btn" data-weapon="spear">🔱 Trường Thương</button>
+              <button class="btn" data-weapon="demon_scythe">🌙 Huyết Ma Liêm</button>
+              <button class="btn" data-weapon="unarmed">👊 Tay Không</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">3. Test Nhanh Toàn Bộ 21 Frame Animation</div>
+            <div class="btn-grid">
+              <button class="btn" data-act="combo">⚔️ Đánh 3 Chiêu (J)</button>
+              <button class="btn" data-act="jump">⬆️ Nhảy (W/Space)</button>
+              <button class="btn" data-act="dash">💨 Lướt Né (L)</button>
+              <button class="btn" data-act="guard">🛡️ Đỡ Đòn (Q)</button>
+              <button class="btn" data-act="cast">✨ Phóng Chiêu (K)</button>
+              <button class="btn" data-act="meditate">🧘 Tọa Thiền (N)</button>
+              <button class="btn full" data-act="idle">🌿 Đứng Im (Idle)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Chuẩn Vĩnh Viễn Đã Khóa</div>
+            <p class="note">
+              <strong>3 nhân vật × 21 frame</strong> cắt tự động từ đúng <strong>1 video 15 giây</strong> (0 viền xanh, 0 cắt mất đầu/chân).
+              Anh dùng phím <strong>A/D</strong> chạy thử qua lại trên sân khấu, bấm <strong>J/K/L/Space</strong> và đổi qua lại giữa <strong>3 Skin × 6 Vũ Khí</strong> xem mượt chưa nhé!
+            </p>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./src/hero-v1/main.ts"></script>
+  </body>
+</html>
