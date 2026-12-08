@@ -21,6 +21,7 @@ export default defineConfig({
         skp: resolve(__dirname, 'skp.html'),
         pixelfxHero: resolve(__dirname, 'pixelfx-hero.html'),
         madao: resolve(__dirname, 'madao.html'),
+        phamnhan: resolve(__dirname, 'phamnhan.html'),
       },
     },
   },

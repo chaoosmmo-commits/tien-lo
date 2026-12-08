@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiên Lộ — Phàm Nhân Khởi Nguyên (Chibi 100% pixelfx Hình Sin)</title>
+    <link rel="stylesheet" href="./src/phamnhan/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="badge-mortal">TIÊN LỘ · CHIBI PIXELFX</span>
+          <span>Phàm Nhân Khởi Nguyên · Chuẩn Hình Sin Mới (Sẵn Sàng Vào Map)</span>
+        </div>
+        <div id="angle-pill" class="angle-pill">🌿 ĐỨNG IM · ĐỐI DIỆN MÀN HÌNH (FRONT)</div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage-wrap">
+          <div class="stage-frame">
+            <canvas id="stage" title="Bấm vào sân khấu để đánh Liên Kích 3 Chiêu!"></canvas>
+            <div class="stage-hud">
+              <span id="hud-info">Phàm Nhân Chibi pixelfx</span>
+              <span id="hud-desc">Đứng đối diện màn hình · nhịp thở sóng sin</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <div class="card">
+            <div class="card-title">1. Hành Động (Đứng Đối Diện ↔ Đánh / Chạy Góc Nghiêng)</div>
+            <div class="btn-grid">
+              <button class="btn full" data-act="combo">⚔️ Liên Kích 3 Chiêu (Đánh Góc Nghiêng)</button>
+              <button class="btn active" data-act="idle">🌿 Đứng Im (Đối Diện)</button>
+              <button class="btn" data-act="run">🏃 Chạy Sóng Sin</button>
+              <button class="btn" data-act="dodge">💨 Lướt Né</button>
+              <button class="btn" data-act="meditate">✨ Tụ Khí Dẫn Linh</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">2. Vũ Khí Khởi Nguyên (Tay Không → 3 Phái)</div>
+            <div class="btn-grid">
+              <button class="btn active" data-weapon="unarmed">👊 Tay Không</button>
+              <button class="btn" data-weapon="wood_sword">🗡️ Kiếm Sắt Thô</button>
+              <button class="btn" data-weapon="bamboo_bow">🏹 Trúc Cung</button>
+              <button class="btn" data-weapon="wood_spear">🔱 Mộc Thương</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">3. Trang Phục & Mũ Phàm Nhân</div>
+            <div class="btn-grid">
+              <button class="btn full active" data-outfit="vai_gai">🌾 Áo Vải Gai Thôn Quê</button>
+              <button class="btn" data-outfit="vai_cham">🌊 Vải Chàm</button>
+              <button class="btn" data-outfit="son_cuoc">🍂 Nâu Sơn Cước</button>
+              <button class="btn active" data-hat="none">👤 Búi Tóc Trâm Gỗ</button>
+              <button class="btn" data-hat="bamboo_hat">👒 Nón Lá Trúc</button>
+              <button class="btn full" data-hat="headband">🎀 Băng Đô Vải Chàm</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">4. Kiểm Tra Xoay 360° & Xuất Sheet</div>
+            <div class="row">
+              <span>Xoay 360°</span>
+              <input id="yaw-slider" type="range" min="0" max="360" value="0" />
+              <span id="yaw-val" style="min-width: 48px; text-align: right;">Tự động</span>
+            </div>
+            <div class="btn-grid">
+              <button class="btn" id="btn-pause">⏯ Tạm Dừng</button>
+              <button class="btn export" id="btn-export">⬇ Xuất Sheet PNG</button>
+            </div>
+            <p class="note">
+              <strong>Chuẩn nhân vật chính thức của Tiên Lộ:</strong> Đầu Chibi to rõ mắt, thân vai rộng eo thon không tay áo,
+              <strong>2 bàn tay tròn trơn</strong>, 2 chân chấm nhỏ, chuyển động hình sin mượt 100% <code>pixelfx</code>.
+              Phím tắt: <strong>Space/J</strong> đánh · <strong>R</strong> chạy · <strong>D</strong> lướt né · <strong>N</strong> tụ khí.
+            </p>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./src/phamnhan/main.ts"></script>
+  </body>
+</html>
