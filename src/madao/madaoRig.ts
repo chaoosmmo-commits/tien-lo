@@ -9,6 +9,7 @@ import { hex, rgb } from "../pixelfx/core/color.js";
 
 export type MaDaoSkinId = "huyet_nguyet" | "u_minh" | "hon_don";
 export type MaDaoWeaponId = "scythe" | "demon_blade" | "claws";
+export type MaDaoBodyMode = "chibi" | "tall";
 
 export interface MaDaoPose {
   x?: number;
@@ -35,6 +36,7 @@ export interface MaDaoPose {
   toeF?: boolean;
   toeB?: boolean;
   weapon?: MaDaoWeaponId;
+  bodyMode?: MaDaoBodyMode;
   sa?: number;
   wl?: number;
   wz?: number;
@@ -744,6 +746,116 @@ function turnAll(S: ReturnType<typeof solve>, a: number) {
   S.axis = P(S.axis); S.side = P(S.side);
 }
 
+function drawMaDaoChibiBody(S: ReturnType<typeof solve>, skin: MaDaoSkin) {
+  const { B, q } = S;
+  const t = q.sinT ?? 0;
+  const amp = q.sinAmp ?? 1;
+  const glowAmt = q.glow ?? 1;
+  const R = B.chest.R;
+  const Rh = B.head.R;
+
+  // Chibi anchor points (compact ~30px body + big iconic head + curved horns!)
+  const pelvis: V3 = [B.pelvis.t[0] * 0.7, 9.5 - (q.crouch ?? 0) * 0.45, B.pelvis.t[2] * 0.7];
+  const chest: V3 = add(pelvis, mv(R, [0, 5.2, 0]));
+  const head: V3 = add(chest, mv(Rh, [0.2, 9.8, 0]));
+
+  // 1. Floating 3D Demonic Rune Halo behind chibi back
+  const haloCenter = add(chest, mv(R, [-6.0, 7.2 + Math.sin(t * 2.4) * 1.4, 0]));
+  const haloR = 11.2;
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2 + t * 1.25;
+    const lp: V3 = [Math.sin(a * 2 + t * 2) * 0.7, Math.cos(a) * haloR, Math.sin(a) * haloR];
+    const wp = add(haloCenter, mv(R, lp));
+    if (i % 6 === 0) {
+      sphere(wp, 1.35, PART.halo, MAT.direct, skin.bladeHi, skin.haloColor);
+    } else if (i % 2 === 0) {
+      plot((OY - Math.round(wp[1])) * BW + (OX + Math.round(wp[0])), wp[2], 2, PART.halo, MAT.direct, skin.haloColor, skin.haloColor);
+    }
+  }
+
+  // 2. Inverted-Trapezoid Broad-Shoulder Chibi Torso (wide shoulders tapering to slim waist, NO arms/sleeves!)
+  ellipsoid(add(chest, mv(R, [0, 1.6, 0])), R, [3.6, 3.4, 6.2], PART.chest, MAT.armor);
+  ellipsoid(add(pelvis, mv(R, [0, 2.2, 0])), R, [3.1, 3.0, 4.6], PART.waist, MAT.cloth);
+  ellipsoid(add(pelvis, mv(R, [0.1, 0.2, 0])), R, [3.2, 1.25, 4.3], PART.pelvis, MAT.accent);
+  // Glowing waist rune & chest sigil
+  sphere(add(chest, mv(R, [3.5, 1.4, 0])), 1.2, PART.chest, MAT.direct, skin.eye, glowAmt > 0.2 ? skin.eyeGlow : 0);
+  // High upturned chibi demon collar
+  sweep(add(chest, mv(R, [-1.4, 3.4, 4.0])), add(chest, mv(R, [-2.4, 6.8, 5.2])), 1.4, 0.75, PART.chest, MAT.cloth);
+  sweep(add(chest, mv(R, [-1.4, 3.4, -4.0])), add(chest, mv(R, [-2.4, 6.8, -5.2])), 1.4, 0.75, PART.chest, MAT.cloth);
+
+  // 3. 3-Tail Tattered Chibi Demon Cape with Traveling Sinusoidal Waves
+  for (const [zBase, phase, lenScale] of [[-4.0, 0.0, 0.95], [0, 0.9, 1.15], [4.0, 1.8, 0.95]] as [number, number, number][]) {
+    let p0 = add(chest, mv(R, [-2.8, 2.6, zBase]));
+    for (let s = 1; s <= 4; s++) {
+      const waveX = Math.sin(t * 4.0 - s * 0.95 + phase) * 2.4 * amp;
+      const waveZ = Math.cos(t * 3.0 - s * 0.8 + phase) * 1.6 * amp;
+      const p1 = add(p0, mv(R, [-2.4 + waveX * 0.55, -3.2 * lenScale + Math.sin(t * 4.0 - s) * 0.5, waveZ * 0.55]));
+      sweep(p0, p1, 2.1 - s * 0.28, 1.7 - s * 0.32, PART.cape, s === 4 ? MAT.accent : MAT.cloth);
+      p0 = p1;
+    }
+  }
+
+  // 4. BIG ICONIC CHIBI HEAD + Uncovered Glowing Eyes + Curved Horns + 3-Strand Sinusoidal Hair
+  ellipsoid(head, Rh, [5.1, 4.9, 5.2], PART.head, MAT.skin);
+  ellipsoid(add(head, mv(Rh, [1.2, -0.5, 0])), Rh, [4.3, 4.2, 4.4], PART.face, MAT.skin);
+  // High demon hair crown (strictly above eyebrows -> eyes 100% uncovered!)
+  ellipsoid(add(head, mv(Rh, [-0.9, 2.1, 0])), Rh, [5.6, 4.4, 5.7], PART.hair, MAT.hair);
+  // Side hair framing cheeks (behind eye plane)
+  sweep(add(head, mv(Rh, [-0.2, 2.2, 4.8])), add(head, mv(Rh, [-0.8, -3.4, 5.0])), 1.5, 0.9, PART.hair, MAT.hair);
+  sweep(add(head, mv(Rh, [-0.2, 2.2, -4.8])), add(head, mv(Rh, [-0.8, -3.4, -5.0])), 1.5, 0.9, PART.hair, MAT.hair);
+
+  // Curved 3D Demon Horns sweeping up from the big chibi head!
+  for (const hz of [-1, 1]) {
+    const hBase = add(head, mv(Rh, [0.5, 4.0, hz * 3.6]));
+    const hMid = add(head, mv(Rh, [1.0, 7.6, hz * 6.4]));
+    const hTip = add(head, mv(Rh, [-0.6, 10.6, hz * 5.2]));
+    sweep(hBase, hMid, 1.65, 1.05, PART.horn, MAT.horn);
+    sweep(hMid, hTip, 1.05, 0.4, PART.horn, MAT.horn);
+  }
+
+  // 3 Flowing Sinusoidal Long Hair Strands trailing behind chibi head
+  for (const [hz, ph] of [[-3.2, 0.4], [0, 0.0], [3.2, 1.2]] as [number, number][]) {
+    let hp = add(head, mv(Rh, [-4.2, 1.8, hz]));
+    for (let s = 1; s <= 3; s++) {
+      const wx = Math.sin(t * 4.4 - s * 1.0 + ph) * 2.2 * amp;
+      const wz = Math.cos(t * 3.4 - s * 0.9 + ph) * 1.4 * amp;
+      const hn = add(hp, mv(R, [-2.2 + wx * 0.5, -3.8, wz * 0.5]));
+      sweep(hp, hn, 1.8 - s * 0.3, 1.4 - s * 0.35, PART.hair, MAT.hair);
+      hp = hn;
+    }
+  }
+
+  // BIG EXPRESSIVE GLOWING CHIBI EYES (2x3 crisp pixels, 100% uncovered!)
+  const faceFwd = mv(Rh, [1, 0, 0]);
+  if (faceFwd[2] > -0.15) {
+    for (const ez of [-2.1, 2.1]) {
+      const ep = add(head, mv(Rh, [5.25, -0.6, ez]));
+      const wx = Math.round(ep[0]), wy = Math.round(ep[1]);
+      for (const dy of [-1, 0, 1]) {
+        const col = dy === -1 ? skin.bladeHi : skin.eye;
+        plot((OY - (wy + dy)) * BW + (OX + wx), ep[2] + 0.9, 2, PART.face, MAT.direct, col, skin.eyeGlow);
+        plot((OY - (wy + dy)) * BW + (OX + wx + (ez > 0 ? -1 : 1)), ep[2] + 0.85, 2, PART.face, MAT.direct, skin.eye, skin.eyeGlow);
+      }
+    }
+  }
+
+  // 5. PURE ROUND CIRCLE CHIBI HANDS (Soul Knight Prequel style — NO forearm, NO bracer, NO armor!)
+  const nearHand: V3 = [S.armN.end[0] * 0.82, Math.max(4, S.armN.end[1] * 0.68), S.armN.end[2] * 0.9];
+  const farHand: V3 = [S.armF.end[0] * 0.82, Math.max(4, S.armF.end[1] * 0.68), S.armF.end[2] * 0.9];
+  sphere(nearHand, 2.45, PART.handN, MAT.skin);
+  sphere(farHand, 2.35, PART.handF, MAT.skin);
+
+  // 6. TINY CHIBI FOOT DOTS (Soul Knight Prequel style!)
+  const footN: V3 = [S.legN.end[0] * 0.72, Math.max(1.8, S.legN.end[1] * 0.55), S.legN.end[2] * 0.85];
+  const footF: V3 = [S.legF.end[0] * 0.72, Math.max(1.8, S.legF.end[1] * 0.55), S.legF.end[2] * 0.85];
+  sphere(footN, 1.95, PART.footN, MAT.armor);
+  sphere(footF, 1.9, PART.footF, MAT.armor);
+
+  // Return chibi hand positions for weapon anchoring
+  S.armN.end = nearHand;
+  S.armF.end = farHand;
+}
+
 export function renderMaDaoPose(pose: MaDaoPose, skinId: MaDaoSkinId = "huyet_nguyet"): MaDaoPixels {
   const skin = MADAO_SKINS[skinId];
   const S = solve(pose);
@@ -753,7 +865,11 @@ export function renderMaDaoPose(pose: MaDaoPose, skinId: MaDaoSkinId = "huyet_ng
   const air = (q.y ?? 0) < -0.5;
   clipBody = !air;
   clipWeapon = !air;
-  drawMaDaoBody(S, skin);
+  if ((q.bodyMode ?? "chibi") === "chibi") {
+    drawMaDaoChibiBody(S, skin);
+  } else {
+    drawMaDaoBody(S, skin);
+  }
   clipBody = false;
   const tip = drawMaDaoWeapon(S.wId, S.armN.end, S.armF.end, S.axis, S.side, skin);
   clipWeapon = false;

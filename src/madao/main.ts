@@ -7,6 +7,7 @@ import {
   MADAO_SKINS,
   blitMaDaoToFrame,
   renderMaDaoPose,
+  type MaDaoBodyMode,
   type MaDaoPose,
   type MaDaoSkinId,
   type MaDaoWeaponId,
@@ -63,6 +64,7 @@ function bakeAbyssBackground(skinId: MaDaoSkinId) {
 }
 
 const state = {
+  bodyMode: "chibi" as MaDaoBodyMode,
   skin: "huyet_nguyet" as MaDaoSkinId,
   weapon: "scythe" as MaDaoWeaponId,
   act: "sin_idle" as MaDaoActId,
@@ -93,7 +95,7 @@ function renderOneFrame() {
   const def = MADAO_ACTS[state.act];
   const skin = MADAO_SKINS[state.skin];
   const ev = def.evaluate(state.t, state.weapon);
-  const pose: MaDaoPose = { ...ev.pose, weapon: state.weapon };
+  const pose: MaDaoPose = { ...ev.pose, weapon: state.weapon, bodyMode: state.bodyMode };
   if (state.manualYaw !== null) pose.yaw = state.manualYaw;
 
   clearFrame(frame);
@@ -117,7 +119,7 @@ function renderOneFrame() {
   if (ev.ghosts.length) {
     const gCol = hex(skin.fxPalette[2]);
     ev.ghosts.forEach((gp, idx) => {
-      const gPose: MaDaoPose = { ...gp, weapon: state.weapon };
+      const gPose: MaDaoPose = { ...gp, weapon: state.weapon, bodyMode: state.bodyMode };
       if (state.manualYaw !== null) gPose.yaw = state.manualYaw;
       const gRes = renderMaDaoPose(gPose, state.skin);
       blitMaDaoToFrame(frame, gRes, HERO_X + (gPose.x ?? 0), HERO_Y + (gPose.y ?? 0), {
@@ -183,7 +185,7 @@ function exportSpriteSheet() {
   for (let i = 0; i < count; i++) {
     const t = (i / count) * def.duration;
     const ev = def.evaluate(t, state.weapon);
-    const pose: MaDaoPose = { ...ev.pose, weapon: state.weapon };
+    const pose: MaDaoPose = { ...ev.pose, weapon: state.weapon, bodyMode: state.bodyMode };
     clearFrame(f);
     const p = painterFor(f);
     const hx = Math.floor(cw / 2) - 4 + (pose.x ?? 0) * 0.45;
@@ -195,12 +197,15 @@ function exportSpriteSheet() {
     sctx.putImageData(idata, (i % cols) * cw, Math.floor(i / cols) * ch);
   }
   const a = document.createElement("a");
-  a.download = `pixelfx_madao_${state.skin}_${state.act}_${cols}x${rows}.png`;
+  a.download = `pixelfx_madao_${state.bodyMode}_${state.skin}_${state.act}_${cols}x${rows}.png`;
   a.href = sheet.toDataURL("image/png");
   a.click();
 }
 
 function syncButtons() {
+  document.querySelectorAll<HTMLButtonElement>("[data-body]").forEach((b) =>
+    b.classList.toggle("active", b.dataset.body === state.bodyMode)
+  );
   document.querySelectorAll<HTMLButtonElement>("[data-act]").forEach((b) =>
     b.classList.toggle("active", b.dataset.act === state.act)
   );
@@ -214,6 +219,12 @@ function syncButtons() {
   document.getElementById("btn-pause")?.classList.toggle("active", state.paused);
 }
 
+document.querySelectorAll<HTMLButtonElement>("[data-body]").forEach((b) =>
+  b.addEventListener("click", () => {
+    state.bodyMode = b.dataset.body as MaDaoBodyMode;
+    syncButtons();
+  })
+);
 document.querySelectorAll<HTMLButtonElement>("[data-act]").forEach((b) =>
   b.addEventListener("click", () => setAct(b.dataset.act as MaDaoActId))
 );
