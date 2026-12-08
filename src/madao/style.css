@@ -1,0 +1,205 @@
+:root {
+  --bg: #070309;
+  --panel: #110814;
+  --panel2: #190d1f;
+  --border: #3d1c3c;
+  --crimson: #ff3b62;
+  --gold: #ffcf66;
+  --text: #f7edf5;
+  --muted: #b093ab;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+}
+
+#app {
+  display: grid;
+  grid-template-rows: 48px 1fr;
+  height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.badge-demon {
+  background: #3b0a1c;
+  color: #ff758f;
+  border: 1px solid #a81c45;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.angle-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #7d2444;
+  background: #2b0b1a;
+  color: #ff99ad;
+  white-space: nowrap;
+}
+
+.angle-pill.side {
+  border-color: #d48926;
+  background: #381808;
+  color: var(--gold);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 316px;
+  min-height: 0;
+}
+
+.stage-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #050207;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.stage-frame {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0a040d;
+  box-shadow: 0 14px 48px rgba(0, 0, 0, 0.8);
+}
+
+#stage {
+  display: block;
+  width: 768px;
+  height: 480px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+}
+
+.stage-hud {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.stage-hud span {
+  background: rgba(12, 4, 15, 0.88);
+  border: 1px solid #401b3d;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.sidebar {
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--gold);
+}
+
+.btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.btn {
+  appearance: none;
+  background: #24112b;
+  color: var(--text);
+  border: 1px solid #4d2452;
+  border-radius: 6px;
+  padding: 7px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.btn:hover { background: #33173d; border-color: #82387d; }
+.btn.active { background: #4a122e; border-color: var(--crimson); color: #fff; }
+.btn.full { grid-column: span 2; text-align: center; }
+.btn.ult { background: #4d0d22; border-color: #ff476c; color: #fff; }
+.btn.export { background: #14362a; border-color: #34b589; color: #c2ffea; text-align: center; }
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.row input[type="range"] { flex: 1; accent-color: var(--crimson); }
+
+.note {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.note strong { color: var(--text); }
+
+@media (max-width: 980px) {
+  .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .sidebar { border-left: none; border-top: 1px solid var(--border); max-height: 40vh; }
+  #stage { width: min(94vw, 640px); height: auto; aspect-ratio: 16 / 10; }
+}

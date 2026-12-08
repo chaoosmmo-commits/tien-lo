@@ -20,6 +20,7 @@ export default defineConfig({
         khoixam: resolve(__dirname, 'khoixam.html'),
         skp: resolve(__dirname, 'skp.html'),
         pixelfxHero: resolve(__dirname, 'pixelfx-hero.html'),
+        madao: resolve(__dirname, 'madao.html'),
       },
     },
   },

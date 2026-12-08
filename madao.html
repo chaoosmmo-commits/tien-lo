@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiên Lộ — Ma Đạo Tu Tiên 100% pixelfx (Chuyển Động Hình Sin + Tuyệt Kỹ Bá Cháy)</title>
+    <link rel="stylesheet" href="./src/madao/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="badge-demon">100% PIXELFX · MA ĐẠO</span>
+          <span>Huyết Nguyệt Ma Tôn · Chuyển Động Hình Sin 3D + Tuyệt Kỹ Dual-Buffer</span>
+        </div>
+        <div id="angle-pill" class="angle-pill">🌙 LƠ LỬNG SÓNG SIN · ĐỐI DIỆN MÀN HÌNH</div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage-wrap">
+          <div class="stage-frame">
+            <canvas id="stage" title="Bấm vào sân khấu để tung Liên Trảm / Tuyệt Kỹ Huyết Nguyệt!"></canvas>
+            <div class="stage-hud">
+              <span id="hud-info">100% pixelfx Ma Đạo</span>
+              <span id="hud-desc">Đứng đối diện màn hình · bay lượn sóng sin</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <div class="card">
+            <div class="card-title">1. Tuyệt Kỹ Ma Đạo & Chuyển Động Hình Sin</div>
+            <div class="btn-grid">
+              <button class="btn full ult" data-act="blood_moon_ult">🔥 Thôn Thiên Ma Trận (ULT Huyết Nguyệt)</button>
+              <button class="btn full" data-act="blood_combo">⚔️ Huyết Nguyệt Liên Trảm (3 Chiêu)</button>
+              <button class="btn active" data-act="sin_idle">🌙 Lơ Lửng Sóng Sin</button>
+              <button class="btn" data-act="sin_dash">💨 Quỷ Bộ Sóng Sin</button>
+              <button class="btn full" data-act="soul_vortex">🌀 Vạn Quỷ Phệ Hồn (Xoay 360°)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">2. Hình Thái Ma Đạo (0 PNG · 100% pixelfx)</div>
+            <div class="btn-grid">
+              <button class="btn full active" data-skin="huyet_nguyet">🩸 Huyết Nguyệt Ma Tôn (Đỏ-Bạc)</button>
+              <button class="btn" data-skin="u_minh">👻 U Minh Quỷ Đế</button>
+              <button class="btn" data-skin="hon_don">🌌 Hỗn Độn Hoàng</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">3. Ma Binh 3D Phát Sáng</div>
+            <div class="btn-grid">
+              <button class="btn active" data-weapon="scythe">🌙 Huyết Sát Ma Liêm</button>
+              <button class="btn" data-weapon="demon_blade">⚔️ Thôn Thiên Kiếm</button>
+              <button class="btn full" data-weapon="claws">🩸 Song Thủ U Minh Ma Trảo</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">4. Điều Khiển & Xuất Sprite Sheet</div>
+            <div class="row">
+              <span>Xoay 360°</span>
+              <input id="yaw-slider" type="range" min="0" max="360" value="0" />
+              <span id="yaw-val" style="min-width: 48px; text-align: right;">Tự động</span>
+            </div>
+            <div class="btn-grid">
+              <button class="btn active" id="btn-wave">〰️ Hiện Sóng Sin</button>
+              <button class="btn" id="btn-pause">⏯ Tạm Dừng</button>
+              <button class="btn full export" id="btn-export">⬇ Xuất Sprite Sheet PNG (12fps)</button>
+            </div>
+            <p class="note">
+              <strong>Chuẩn 100% pixelfx:</strong> Áo choàng 3 đuôi, tóc bạc 3 dải, ma hoàn sau lưng và quỹ đạo bay đều chạy
+              <strong>sóng hình sin truyền pha 3D</strong>, đánh chuyển mượt từ <strong>Đối diện → Góc nghiêng 3/4</strong>.
+              Phím tắt: <strong>Space/J</strong> Liên Trảm · <strong>K</strong> ULT Huyết Nguyệt · <strong>D</strong> Quỷ Bộ · <strong>V</strong> Phệ Hồn.
+            </p>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./src/madao/main.ts"></script>
+  </body>
+</html>
