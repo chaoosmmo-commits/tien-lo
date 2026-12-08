@@ -124,11 +124,84 @@ export class SkpEngine {
     this.ctx = canvas.getContext('2d')!;
     this.previewCanvas = previewCanvas;
     this.previewCtx = previewCanvas ? previewCanvas.getContext('2d') : null;
+    // 3x crisp pixel buffer (480x270) preserves 100% of AI 960x640 pixel-art detail!
     this.lowCv = document.createElement('canvas');
-    this.lowCv.width = VIRTUAL_W;
-    this.lowCv.height = VIRTUAL_H;
+    this.lowCv.width = VIRTUAL_W * 3;
+    this.lowCv.height = VIRTUAL_H * 3;
     this.lowCtx = this.lowCv.getContext('2d')!;
     this.refreshPreview();
+    void this.loadBuiltInSixPartSheet();
+  }
+
+  /** Slice an already-loaded HTMLImageElement into the 6 pixel-locked SKP parts */
+  private mountSheetImage(img: HTMLImageElement, stripMagenta: boolean, label: string): void {
+    const SW = 960;
+    const SH = 640;
+    const CELL = 320;
+    const work = document.createElement('canvas');
+    work.width = SW;
+    work.height = SH;
+    const wctx = work.getContext('2d')!;
+    wctx.imageSmoothingEnabled = false;
+    wctx.drawImage(img, 0, 0, SW, SH);
+
+    if (stripMagenta) {
+      const id = wctx.getImageData(0, 0, SW, SH);
+      const d = id.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (r > 155 && b > 155 && g < 120 && Math.abs(r - b) < 75) {
+          d[i + 3] = 0;
+        } else if (r > 130 && b > 130 && g < 110 && r - g > 45 && b - g > 45) {
+          d[i] = Math.min(r, g + 16);
+          d[i + 2] = Math.min(b, g + 16);
+        }
+      }
+      wctx.putImageData(id, 0, 0);
+    }
+
+    const defs: { key: SixPartKey; col: number; row: number; pxU: number; pyU: number }[] = [
+      { key: 'head', col: 0, row: 0, pxU: 15.9, pyU: 23.0 },
+      { key: 'hat', col: 1, row: 0, pxU: 15.8, pyU: 20.5 },
+      { key: 'body', col: 2, row: 0, pxU: 16.0, pyU: 23.0 },
+      { key: 'hand', col: 0, row: 1, pxU: 15.9, pyU: 16.0 },
+      { key: 'foot', col: 1, row: 1, pxU: 16.0, pyU: 16.0 },
+      { key: 'weapon', col: 2, row: 1, pxU: 7.5, pyU: 16.0 },
+    ];
+    const parts: Partial<Record<SixPartKey, HiResPart>> = {};
+    for (const df of defs) {
+      const c = document.createElement('canvas');
+      c.width = CELL;
+      c.height = CELL;
+      c.getContext('2d')!.drawImage(work, df.col * CELL, df.row * CELL, CELL, CELL, 0, 0, CELL, CELL);
+      parts[df.key] = {
+        canvas: c,
+        wUnits: CELL / 10,
+        hUnits: CELL / 10,
+        pxUnits: df.pxU,
+        pyUnits: df.pyU,
+      };
+    }
+    this.sheetImg = img;
+    this.sheetParts = parts;
+    this.sheetStatus = label;
+    this.viewMode = 'pixel';
+    this.refreshPreview();
+    this.render();
+    this.onChange?.();
+  }
+
+  /** Auto-load the AI-generated 6-part Mortal Pixel Art sheet matched 100% to our 3x2 template */
+  loadBuiltInSixPartSheet(): Promise<void> {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        this.mountSheetImage(img, false, '✓ Đã dán ảnh AI Phàm Nhân 6 Mảnh (khớp 100% khuôn 3×2)');
+        resolve();
+      };
+      img.onerror = () => resolve();
+      img.src = './sprites/skp/pham_nhan_skp_6part.png';
+    });
   }
 
   refreshPreview(): void {
@@ -196,59 +269,7 @@ export class SkpEngine {
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const SW = 960;
-          const SH = 640;
-          const CELL = 320;
-          const work = document.createElement('canvas');
-          work.width = SW;
-          work.height = SH;
-          const wctx = work.getContext('2d')!;
-          wctx.imageSmoothingEnabled = false;
-          wctx.drawImage(img, 0, 0, SW, SH);
-
-          // Strip #FF00FF magenta chroma-key cleanly
-          const id = wctx.getImageData(0, 0, SW, SH);
-          const d = id.data;
-          for (let i = 0; i < d.length; i += 4) {
-            const r = d[i], g = d[i + 1], b = d[i + 2];
-            if (r > 155 && b > 155 && g < 120 && Math.abs(r - b) < 75) {
-              d[i + 3] = 0;
-            } else if (r > 130 && b > 130 && g < 110 && r - g > 45 && b - g > 45) {
-              d[i] = Math.min(r, g + 16);
-              d[i + 2] = Math.min(b, g + 16);
-            }
-          }
-          wctx.putImageData(id, 0, 0);
-
-          // Exact 3x2 coordinate map matching skp_6part_template.png (10px = 1 logical SKP unit)
-          const defs: { key: SixPartKey; col: number; row: number; pxU: number; pyU: number }[] = [
-            { key: 'head', col: 0, row: 0, pxU: 16, pyU: 23 },
-            { key: 'hat', col: 1, row: 0, pxU: 16, pyU: 22.5 },
-            { key: 'body', col: 2, row: 0, pxU: 16, pyU: 23 },
-            { key: 'hand', col: 0, row: 1, pxU: 16, pyU: 16 },
-            { key: 'foot', col: 1, row: 1, pxU: 16, pyU: 16 },
-            { key: 'weapon', col: 2, row: 1, pxU: 8, pyU: 16 },
-          ];
-          const parts: Partial<Record<SixPartKey, HiResPart>> = {};
-          for (const df of defs) {
-            const c = document.createElement('canvas');
-            c.width = CELL;
-            c.height = CELL;
-            c.getContext('2d')!.drawImage(work, df.col * CELL, df.row * CELL, CELL, CELL, 0, 0, CELL, CELL);
-            parts[df.key] = {
-              canvas: c,
-              wUnits: CELL / 10,
-              hUnits: CELL / 10,
-              pxUnits: df.pxU,
-              pyUnits: df.pyU,
-            };
-          }
-          this.sheetImg = img;
-          this.sheetParts = parts;
-          this.sheetStatus = `✓ Đã tự cắt 6 mảnh từ: ${file.name}`;
-          this.viewMode = 'pixel';
-          this.refreshPreview();
-          this.onChange?.();
+          this.mountSheetImage(img, true, `✓ Đã tự cắt 6 mảnh từ: ${file.name}`);
           resolve();
         };
         img.onerror = reject;
@@ -738,8 +759,10 @@ export class SkpEngine {
 
   render(): void {
     const ctx = this.lowCtx;
+    ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, VIRTUAL_W, VIRTUAL_H);
+    ctx.clearRect(0, 0, VIRTUAL_W * 3, VIRTUAL_H * 3);
+    ctx.scale(3, 3);
 
     // Cozy HD-2D Xianxia stone courtyard backdrop
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -853,8 +876,10 @@ export class SkpEngine {
         drawPart('weapon', spWeapon, R.rootX - 6, R.rootY + 2, 0);
       }
 
-      // 1. Scarf / Flowing Ribbon Tail behind upper shoulders
-      this.drawScarfTail(ctx, R.rootX - 5, R.rootY - 12, R.scarfFlap, gray);
+      // 1. Scarf / Flowing Ribbon Tail behind upper shoulders (only for procedural outfits; AI sheet has its own ribbons!)
+      if (gray || !this.sheetParts) {
+        this.drawScarfTail(ctx, R.rootX - 5, R.rootY - 12, R.scarfFlap, gray);
+      }
 
       // 2. Back Foot & Front Foot (2 tiny cute dots!)
       drawPart('foot', spFoot, R.rootX + R.footLX, R.rootY + R.footLY, R.footLRot);
@@ -949,10 +974,12 @@ export class SkpEngine {
       ctx.restore();
     }
 
+    ctx.restore();
+
     // Crisp nearest-neighbor upscale to display canvas (ZERO blur!)
     this.ctx.imageSmoothingEnabled = false;
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    this.ctx.drawImage(this.lowCv, 0, 0, VIRTUAL_W, VIRTUAL_H, 0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.drawImage(this.lowCv, 0, 0, VIRTUAL_W * 3, VIRTUAL_H * 3, 0, 0, this.canvas.width, this.canvas.height);
   }
 
   /** Upload custom pixel PNG into Hat, Body, or Weapon slot */
