@@ -60,15 +60,23 @@ document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => {
     sync();
   });
 });
+$('btn-ai-thunder').addEventListener('click', () => {
+  $('btn-ai-thunder').classList.add('is-active');
+  $('btn-ai-mortal').classList.remove('is-active');
+  void engine.loadBuiltInSixPartSheet('truc_co_loi');
+});
+$('btn-ai-mortal').addEventListener('click', () => {
+  $('btn-ai-mortal').classList.add('is-active');
+  $('btn-ai-thunder').classList.remove('is-active');
+  void engine.loadBuiltInSixPartSheet('pham');
+});
 document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
   b.addEventListener('click', () => {
     const st = b.dataset.preset as SkpStyleId;
-    if (st === 'pham') {
-      void engine.loadBuiltInSixPartSheet();
-    } else {
-      engine.sheetParts = null;
-      engine.sheetImg = null;
-    }
+    $('btn-ai-thunder').classList.remove('is-active');
+    $('btn-ai-mortal').classList.remove('is-active');
+    engine.sheetParts = null;
+    engine.sheetImg = null;
     engine.applyFullStyle(st);
     engine.refreshPreview();
     sync();

@@ -161,10 +161,11 @@ export class SkpEngine {
     }
 
     const defs: { key: SixPartKey; col: number; row: number; pxU: number; pyU: number }[] = [
-      { key: 'head', col: 0, row: 0, pxU: 15.9, pyU: 23.0 },
-      { key: 'hat', col: 1, row: 0, pxU: 15.8, pyU: 20.5 },
+      { key: 'head', col: 0, row: 0, pxU: 16.0, pyU: 23.0 },
+      // High forehead alignment (pyU=22.6) keeps bangs & crowns cleanly ABOVE the eyes!
+      { key: 'hat', col: 1, row: 0, pxU: 16.0, pyU: 22.6 },
       { key: 'body', col: 2, row: 0, pxU: 16.0, pyU: 23.0 },
-      { key: 'hand', col: 0, row: 1, pxU: 15.9, pyU: 16.0 },
+      { key: 'hand', col: 0, row: 1, pxU: 16.0, pyU: 16.0 },
       { key: 'foot', col: 1, row: 1, pxU: 16.0, pyU: 16.0 },
       { key: 'weapon', col: 2, row: 1, pxU: 7.5, pyU: 16.0 },
     ];
@@ -191,16 +192,30 @@ export class SkpEngine {
     this.onChange?.();
   }
 
-  /** Auto-load the AI-generated 6-part Mortal Pixel Art sheet matched 100% to our 3x2 template */
-  loadBuiltInSixPartSheet(): Promise<void> {
+  /** Auto-load a built-in AI 6-part sheet ('truc_co_loi' | 'pham') matched 100% to our 3x2 template */
+  loadBuiltInSixPartSheet(preset: 'truc_co_loi' | 'pham' = 'truc_co_loi'): Promise<void> {
+    const isThunder = preset === 'truc_co_loi';
+    if (isThunder) {
+      this.loadout = { ...this.loadout, hat: 'ket_dan', body: 'ket_dan', weaponType: 'sword', weaponTier: 1 };
+    } else {
+      this.loadout = { ...this.loadout, hat: 'pham', body: 'pham', weaponType: 'sword', weaponTier: 0 };
+    }
     return new Promise((resolve) => {
       const img = new Image();
       img.onload = () => {
-        this.mountSheetImage(img, false, '✓ Đã dán ảnh AI Phàm Nhân 6 Mảnh (khớp 100% khuôn 3×2)');
+        this.mountSheetImage(
+          img,
+          false,
+          isThunder
+            ? '✓ Đang dùng Skin AI: Trúc Cơ Kỳ · Lôi Điện (6 mảnh khớp 100% khuôn 3×2)'
+            : '✓ Đang dùng Skin AI: Phàm Nhân (6 mảnh khớp 100% khuôn 3×2)',
+        );
         resolve();
       };
       img.onerror = () => resolve();
-      img.src = './sprites/skp/pham_nhan_skp_6part.png';
+      img.src = isThunder
+        ? './sprites/skp/truc_co_loi_dien_6part.png'
+        : './sprites/skp/pham_nhan_skp_6part.png';
     });
   }
 
@@ -888,11 +903,12 @@ export class SkpEngine {
       // 3. Elongated Balanced Body / Armor (12px tall!)
       drawPart('body', spBody, R.rootX, R.rootY - 3, R.bodyTilt, R.bodySqX, R.bodySqY);
 
-      // 4. Big Adorable Head + Swappable Hat/Hair perched cleanly atop taller torso!
+      // 4. Big Adorable Head + Swappable Hat/Hair perched cleanly ABOVE eyes!
       const headX = R.rootX + Math.sin(R.bodyTilt) * 11;
       const headY = R.rootY - 14 + R.headBob;
       drawPart('head', spHead, headX, headY, R.headTilt, R.bodySqX, R.bodySqY);
-      drawPart('hat', spHat, headX, headY - 2, R.headTilt, R.bodySqX, R.bodySqY);
+      const hatOffY = !gray && this.sheetParts?.hat ? -3.8 : -2;
+      drawPart('hat', spHat, headX, headY + hatOffY, R.headTilt, R.bodySqX, R.bodySqY);
 
       // 5. Left Floating Round Hand
       drawPart('hand', spHand, R.rootX + R.handLX, R.rootY + R.handLY - 2);
