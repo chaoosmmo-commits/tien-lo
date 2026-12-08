@@ -141,9 +141,10 @@ $('btn-pause').addEventListener('click', () => {
   sync();
 });
 $('btn-dl-template').addEventListener('click', () => {
+  const wk = engine.loadout.weaponType === 'spear' ? 'spear' : engine.loadout.weaponType === 'bow' ? 'bow' : 'sword';
   const a = document.createElement('a');
-  a.href = './sprites/skp/skp_6part_template.png';
-  a.download = 'skp_khuon_6_manh_960x640_FF00FF.png';
+  a.href = `./sprites/skp/v2_frame_${wk}.png`;
+  a.download = `skp_v2_khuon_5_manh_${wk}_960x640_FF00FF.png`;
   a.click();
 });
 $('btn-upload-sheet').addEventListener('click', () => inpSheet.click());

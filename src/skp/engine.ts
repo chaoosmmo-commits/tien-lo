@@ -160,15 +160,31 @@ export class SkpEngine {
       wctx.putImageData(id, 0, 0);
     }
 
-    const defs: { key: SixPartKey; col: number; row: number; pxU: number; pyU: number }[] = [
-      { key: 'head', col: 0, row: 0, pxU: 16.0, pyU: 23.0 },
-      // High forehead alignment (pyU=22.6) keeps bangs & crowns cleanly ABOVE the eyes!
-      { key: 'hat', col: 1, row: 0, pxU: 16.0, pyU: 22.6 },
-      { key: 'body', col: 2, row: 0, pxU: 16.0, pyU: 23.0 },
-      { key: 'hand', col: 0, row: 1, pxU: 16.0, pyU: 16.0 },
-      { key: 'foot', col: 1, row: 1, pxU: 16.0, pyU: 16.0 },
-      { key: 'weapon', col: 2, row: 1, pxU: 7.5, pyU: 16.0 },
-    ];
+    // Auto-detect v2 5-part layout (bottom-right cell empty!) vs legacy 6-part layout
+    let brOpaque = 0;
+    const brData = wctx.getImageData(2 * CELL + 20, CELL + 20, CELL - 40, CELL - 40).data;
+    for (let i = 3; i < brData.length; i += 16) {
+      if (brData[i] > 20) brOpaque++;
+    }
+    const isV2 = brOpaque < 25;
+
+    const defs: { key: SixPartKey; col: number; row: number; pxU: number; pyU: number }[] = isV2
+      ? [
+          // V2 5-Part Master Frame: (0,0) Unified Head+Hair+Hat | (1,0) Inverted-Trapezoid Body | (2,0) Weapon | (0,1) Pure Round Hand | (1,1) Foot Dot
+          { key: 'head', col: 0, row: 0, pxU: 16.0, pyU: 24.0 },
+          { key: 'body', col: 1, row: 0, pxU: 16.0, pyU: 24.0 },
+          { key: 'weapon', col: 2, row: 0, pxU: 7.5, pyU: 17.0 },
+          { key: 'hand', col: 0, row: 1, pxU: 16.0, pyU: 16.0 },
+          { key: 'foot', col: 1, row: 1, pxU: 16.0, pyU: 16.0 },
+        ]
+      : [
+          { key: 'head', col: 0, row: 0, pxU: 16.0, pyU: 23.0 },
+          { key: 'hat', col: 1, row: 0, pxU: 16.0, pyU: 22.6 },
+          { key: 'body', col: 2, row: 0, pxU: 16.0, pyU: 23.0 },
+          { key: 'hand', col: 0, row: 1, pxU: 16.0, pyU: 16.0 },
+          { key: 'foot', col: 1, row: 1, pxU: 16.0, pyU: 16.0 },
+          { key: 'weapon', col: 2, row: 1, pxU: 7.5, pyU: 16.0 },
+        ];
     const parts: Partial<Record<SixPartKey, HiResPart>> = {};
     for (const df of defs) {
       const c = document.createElement('canvas');
@@ -185,7 +201,7 @@ export class SkpEngine {
     }
     this.sheetImg = img;
     this.sheetParts = parts;
-    this.sheetStatus = label;
+    this.sheetStatus = isV2 ? `${label} [Khung v2 · 5 Mảnh]` : label;
     this.viewMode = 'pixel';
     this.refreshPreview();
     this.render();
@@ -903,12 +919,15 @@ export class SkpEngine {
       // 3. Elongated Balanced Body / Armor (12px tall!)
       drawPart('body', spBody, R.rootX, R.rootY - 3, R.bodyTilt, R.bodySqX, R.bodySqY);
 
-      // 4. Big Adorable Head + Swappable Hat/Hair perched cleanly ABOVE eyes!
+      // 4. Big Adorable Head (+ separate Hat only if not using unified v2 5-part Head+Hair+Hat!)
       const headX = R.rootX + Math.sin(R.bodyTilt) * 11;
       const headY = R.rootY - 14 + R.headBob;
       drawPart('head', spHead, headX, headY, R.headTilt, R.bodySqX, R.bodySqY);
-      const hatOffY = !gray && this.sheetParts?.hat ? -3.8 : -2;
-      drawPart('hat', spHat, headX, headY + hatOffY, R.headTilt, R.bodySqX, R.bodySqY);
+      const isUnifiedV2Head = !gray && Boolean(this.sheetParts?.head) && !this.sheetParts?.hat;
+      if (!isUnifiedV2Head) {
+        const hatOffY = !gray && this.sheetParts?.hat ? -3.8 : -2;
+        drawPart('hat', spHat, headX, headY + hatOffY, R.headTilt, R.bodySqX, R.bodySqY);
+      }
 
       // 5. Left Floating Round Hand
       drawPart('hand', spHand, R.rootX + R.handLX, R.rootY + R.handLY - 2);
