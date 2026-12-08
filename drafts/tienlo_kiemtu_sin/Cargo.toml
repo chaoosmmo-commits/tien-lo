@@ -1,0 +1,11 @@
+[package]
+name = "tienlo_kiemtu_sin"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+beanfx = { path = "kit", package = "beanfx-tienlo_kiemtu_sin" }
+
+[profile.release]
+opt-level = 3

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiên Lộ — Thanh Vân Kiếm Tu (100% Pure Code Rust beanfx · Side-Scrolling)</title>
+    <link rel="stylesheet" href="./src/beanfx-hero/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="badge">BAENV / BEANFX v2.5 · RUST PURE CODE</span>
+          <span>Thanh Vân Kiếm Tu — 2D Pixel Art Hình Sin · Dual-Buffer Color + Light · 72 Frame Side-Scrolling</span>
+        </div>
+        <div id="status-pill" class="status-pill">IDLE · Frame 0/71 · 16 FPS</div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage-wrap">
+          <div class="stage-frame">
+            <canvas id="stage" title="Click hoặc nhấn J đánh 3 liên kích · A/D chạy · W/Space nhảy · L/Shift lướt"></canvas>
+            <div class="stage-hud">
+              <span id="hud-left">beanfx 168×124 · 72f @ 16fps · Dual-Buffer Lighter</span>
+              <span id="hud-right">A/D Chạy · W/Space Nhảy · J / Click Liên Kích 3 Đòn · L Lướt Hình Sin</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <div class="card">
+            <div class="card-title">1. Điều Khiển & 7 Trạng Thái Animation</div>
+            <div class="btn-grid">
+              <button class="btn active" data-state="idle">🌿 Đứng Im (Idle)</button>
+              <button class="btn" data-state="run">🏃 Chạy Ngang (Run)</button>
+              <button class="btn" data-state="jump">⬆️ Nhảy (Jump)</button>
+              <button class="btn" data-state="dash">💨 Thuấn Bộ (Dash)</button>
+              <button class="btn" data-state="attack1">⚔️ Trảm 1 (Ngang)</button>
+              <button class="btn" data-state="attack2">🐉 Trảm 2 (Thượng)</button>
+              <button class="btn full gold" data-state="attack3">⚡ Trảm 3 (Phá Thiên Song Nguyệt)</button>
+              <button class="btn full" id="btn-combo-demo">▶ Tự Chạy Chuỗi Combo 7 Trạng Thái</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">2. Góc Nhìn & Kênh Dual-Buffer (beanfx)</div>
+            <div class="btn-grid-3" style="margin-bottom: 6px;">
+              <button class="btn active" data-zoom="2.2">2.2× Game</button>
+              <button class="btn" data-zoom="3.5">3.5× Cận</button>
+              <button class="btn" data-zoom="5.0">5× Soi Pixel</button>
+            </div>
+            <div class="btn-grid-3">
+              <button class="btn active" data-layer="both">Color+Light</button>
+              <button class="btn" data-layer="color">Chỉ Color</button>
+              <button class="btn" data-layer="light">Chỉ Light</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">3. Soi Khung Hình (Frame Step) & Tốc Độ</div>
+            <div class="btn-grid-3" style="margin-bottom: 6px;">
+              <button class="btn" id="btn-prev">◀ -1f</button>
+              <button class="btn" id="btn-pause">⏸ Dừng</button>
+              <button class="btn" id="btn-next">+1f ▶</button>
+            </div>
+            <div class="btn-grid-3">
+              <button class="btn" data-speed="0.35">0.35× Chậm</button>
+              <button class="btn active" data-speed="1.0">1.0× Chuẩn</button>
+              <button class="btn" data-speed="1.35">1.35× Nhanh</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">4. Thông Số Biên Dịch (100% Rust Code)</div>
+            <div class="meta-row"><span>Engine</span><strong>baenv/beanfx 2.5.0 (Rust)</strong></div>
+            <div class="meta-row"><span>Kích thước ô</span><strong>168 × 124 px · 72 frames</strong></div>
+            <div class="meta-row"><span>Hit-Stop & Shake</span><strong>3 đòn (f36, f46, f57)</strong></div>
+            <div class="meta-row"><span>Chuyển động Sin</span><strong>Tóc 6 lọn · Tiên Đái · Vạt · Tay</strong></div>
+            <div class="meta-row"><span>Kiểm định beanfx</span><strong>checks: clean (0 lỗi)</strong></div>
+            <div class="btn-grid" style="margin-top: 8px;">
+              <a class="btn" href="./sprites/beanfx/tienlo_kiemtu_sin.png" download>⬇ Sheet PNG</a>
+              <a class="btn" href="./sprites/beanfx/tienlo_kiemtu_sin.json" download>⬇ Aseprite JSON</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <p class="note">
+              <strong>100% vẽ bằng thuật toán Rust (`beanfx`)</strong> — 0 ảnh AI! Tóc dài 6 lọn, Tiên Đái, vạt áo & tua kiếm chạy sóng <strong>hình sin đa tần số</strong>, khớp chân/tay <strong>IK 2 xương</strong>, tay áo Bezier trễ nhịp & kênh <strong>Dual-Buffer Light</strong> tách rời phát sáng chuẩn game Side-Scrolling.
+            </p>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./src/beanfx-hero/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,256 @@
+:root {
+  --bg: #070d14;
+  --panel: #0d1722;
+  --panel-alt: #11202e;
+  --border: #204152;
+  --accent: #3ef2d2;
+  --accent-dim: #17786d;
+  --gold: #f5cd6b;
+  --text: #e6f4f1;
+  --muted: #8fb0b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #0a121c;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #cfe8e4;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: #10333a;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+}
+
+.status-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #102532;
+  border: 1px solid #2b6975;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  flex: 1;
+  min-height: 0;
+}
+
+.stage-wrap {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.stage-frame {
+  position: relative;
+  flex: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #08101a;
+  display: flex;
+  flex-direction: column;
+}
+
+#stage {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: crosshair;
+}
+
+.stage-hud {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  font-size: 12px;
+}
+
+.stage-hud span {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(7, 15, 24, 0.88);
+  border: 1px solid rgba(62, 242, 210, 0.35);
+  color: #d5f5ef;
+}
+
+.sidebar {
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.btn-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid #254d5f;
+  background: #0d1d2b;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.12s, background 0.12s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  background: #132c3d;
+}
+
+.btn.active {
+  border-color: var(--accent);
+  background: #133c44;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(62, 242, 210, 0.45);
+}
+
+.btn.gold {
+  border-color: #9e7728;
+  background: #2b210e;
+  color: var(--gold);
+}
+
+.btn.gold:hover,
+.btn.gold.active {
+  border-color: var(--gold);
+  background: #3d2e12;
+  color: #fff3c4;
+}
+
+.btn.full {
+  grid-column: 1 / -1;
+}
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(32, 65, 82, 0.6);
+}
+
+.meta-row:last-child {
+  border-bottom: none;
+}
+
+.meta-row strong {
+  color: var(--accent);
+}
+
+.note {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #b6d0d4;
+}
+
+.note strong {
+  color: var(--gold);
+}
+
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: 58% 42%;
+  }
+  .sidebar {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+}

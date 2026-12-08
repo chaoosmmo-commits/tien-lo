@@ -23,6 +23,7 @@ export default defineConfig({
         madao: resolve(__dirname, 'madao.html'),
         phamnhan: resolve(__dirname, 'phamnhan.html'),
         heroV1: resolve(__dirname, 'hero-v1.html'),
+        beanfxHero: resolve(__dirname, 'beanfx-hero.html'),
       },
     },
   },
