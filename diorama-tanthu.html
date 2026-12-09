@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiên Lộ — 3D Diorama Phàm Nhân "Tân Thủ" (Blender 4.0 Cycles + 3D WebGL)</title>
+    <link rel="stylesheet" href="./src/diorama-tanthu/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="badge">BLENDER 4.0 PYTHON · STYLIZED WUXIA DIORAMA</span>
+          <span>Phàm Nhân "Tân Thủ" — 5 Collections · Hand-Painted AO PBR + Freestyle + GLB 3D</span>
+        </div>
+        <div id="status-pill" class="status-pill">Đang tải Blender Render & 3D GLB...</div>
+      </header>
+
+      <main class="workspace">
+        <section class="viewport-wrap">
+          <div class="tabs-bar">
+            <button class="tab-btn active" data-tab="render">🎨 Ảnh Render Blender Cycles (AgX + Freestyle)</button>
+            <button class="tab-btn" data-tab="live3d">🧊 Xoay 3D Trực Tiếp (.GLB) & Test Pixel 2D</button>
+            <button class="tab-btn" data-tab="compare">⚖️ So Sánh Ảnh Gốc vs Blender 3D</button>
+          </div>
+
+          <div class="panel-view active" id="view-render">
+            <div class="render-stage">
+              <img id="render-img" src="./diorama-tanthu/render_final_iso.png" alt="Blender Cycles Isometric Render" />
+              <div class="render-thumbs">
+                <button class="thumb active" data-src="./diorama-tanthu/render_final_iso.png">1. Isometric Toàn Cảnh</button>
+                <button class="thumb" data-src="./diorama-tanthu/render_closeup_hero.png">2. Cận Cảnh Phàm Nhân</button>
+                <button class="thumb" data-src="./diorama-tanthu/render_back_backpack.png">3. Góc Sau (Gùi & Chiếu Cói)</button>
+                <button class="thumb" data-src="./diorama-tanthu/render_side_scroll.png">4. Góc Game Side-Scrolling</button>
+                <button class="thumb" data-src="./diorama-tanthu/render_stage12_env.png">5. Giai Đoạn 1+2 (Môi Trường)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-view" id="view-live3d">
+            <div class="canvas-shell">
+              <canvas id="gl-stage"></canvas>
+              <div class="stage-overlay">
+                <span id="cam-label">Chuột trái: Xoay 360° · Lăn chuột: Zoom · Chuột phải: Di chuyển</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-view" id="view-compare">
+            <div class="compare-grid">
+              <figure class="compare-card">
+                <figcaption>ẢNH MẪU GỐC (Concept Art)</figcaption>
+                <img src="./diorama-tanthu/ref_concept.png" alt="Concept Art" />
+              </figure>
+              <figure class="compare-card">
+                <figcaption>BLENDER 4.0 PYTHON (100% Code bpy · Cycles AgX + Freestyle)</figcaption>
+                <img src="./diorama-tanthu/render_final_iso.png" alt="Blender 3D Render" />
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <div class="card">
+            <div class="card-title">1. Góc Camera 3D & Chế Độ Render 2D</div>
+            <div class="btn-grid">
+              <button class="btn active" data-cam="iso">📐 True Isometric</button>
+              <button class="btn" data-cam="closeup">🔎 Cận Mặt & Áo</button>
+              <button class="btn" data-cam="back">🎒 Góc Sau (Gùi)</button>
+              <button class="btn" data-cam="side">🎮 Side-Scrolling</button>
+              <button class="btn full gold" id="btn-pixel-mode">👾 Bật/Tắt Lọc Pixel Art 2D (Dead Cells)</button>
+              <button class="btn full" id="btn-autorot">🔄 Tự Xoay Turntable 360°</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">2. Bật / Tắt 5 Collections Chuẩn Blender</div>
+            <div class="btn-grid">
+              <button class="btn active" data-col="terrain">⛰️ 02_Terrain</button>
+              <button class="btn active" data-col="props">🎋 03_Props</button>
+              <button class="btn active" data-col="hero">🧍 04_Character</button>
+              <button class="btn active" data-col="ring">✨ 05_UI_Ring</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">3. Thông Số Mô Hình Blender 4.0</div>
+            <div class="meta-row"><span>Engine & Color</span><strong>Cycles CPU · AgX + Freestyle</strong></div>
+            <div class="meta-row"><span>Khối đất Diorama</span><strong>3.2m × 3.2m × 0.46m</strong></div>
+            <div class="meta-row"><span>Nhân vật Phàm Nhân</span><strong>1.75m Stylized Layered Mesh</strong></div>
+            <div class="meta-row"><span>Biển "Tân Thủ"</span><strong>3D Extruded Unicode Mesh</strong></div>
+            <div class="meta-row"><span>Thay nhân vật GLB</span><strong>--import-glb &lt;file.glb&gt;</strong></div>
+            <div class="btn-grid" style="margin-top: 8px;">
+              <a class="btn gold" href="./diorama-tanthu/tan_thu_diorama.glb" download>⬇ Tải 3D .GLB</a>
+              <a class="btn" href="./diorama-tanthu/render_final_iso.png" download>⬇ Tải Render PNG</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <p class="note">
+              Toàn bộ mô hình được sinh <strong>100% bằng script Blender Python (`bpy`) mô-đun</strong> chia rõ 5 Collections.
+              Anh có thể dùng ngay bộ <strong>Giai đoạn 1 & 2 (Khối đất, Camera Isometric, Ánh sáng, Tre, Rào, Đèn lồng, Biển "Tân Thủ", Vòng UI)</strong> làm sân khấu chuẩn và thay bất kỳ file <code>.glb</code> nào từ Tripo3D / Meshy / Hunyuan3D bằng 1 lệnh!
+            </p>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./src/diorama-tanthu/main.ts"></script>
+  </body>
+</html>
