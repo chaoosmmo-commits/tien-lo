@@ -25,6 +25,7 @@ export default defineConfig({
         heroV1: resolve(__dirname, 'hero-v1.html'),
         beanfxHero: resolve(__dirname, 'beanfx-hero.html'),
         dioramaTanthu: resolve(__dirname, 'diorama-tanthu.html'),
+        blenderHeroGame: resolve(__dirname, 'blender-hero-game.html'),
       },
     },
   },

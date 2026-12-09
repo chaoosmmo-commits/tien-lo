@@ -6,5 +6,5 @@ dist/
 drafts/*/out/
 drafts/*/target/
 blender/*/renders/
-
-
+**/__pycache__/
+*.pyc
